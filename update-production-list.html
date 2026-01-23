@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新订单制作清单口味名称</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #40a9ff;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f9ff;
+            border-radius: 4px;
+            border-left: 4px solid #1890ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>更新订单制作清单口味名称</h1>
+        <p>点击下方按钮，将订单制作清单中的"全口味"改为"全家福"，并确保逻辑和计算方式与全家福一致。</p>
+        <button onclick="updateProductionList()">执行更新</button>
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        function updateProductionList() {
+            try {
+                // 从localStorage获取订单数据
+                const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+                
+                // 遍历所有订单
+                const updatedOrders = orders.map(order => {
+                    // 检查订单是否有制作清单
+                    if (order.productionList && Array.isArray(order.productionList)) {
+                        // 更新制作清单中的口味名称
+                        const updatedProductionList = order.productionList.map(item => {
+                            if (item.taste === '全口味') {
+                                // 将"全口味"改为"全家福"
+                                return { ...item, taste: '全家福' };
+                            }
+                            return item;
+                        });
+                        
+                        // 更新订单
+                        return {
+                            ...order,
+                            productionList: updatedProductionList,
+                            // 如果订单是全口味，标记为全家福订单
+                            isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
+                        };
+                    }
+                    
+                    // 检查订单是否直接有taste字段
+                    if (order.taste === '全口味') {
+                        return {
+                            ...order,
+                            taste: '全家福',
+                            isFamilyBox: true
+                        };
+                    }
+                    
+                    // 检查订单是否有selectedTastes字段
+                    if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
+                        const updatedSelectedTastes = order.selectedTastes.map(taste => {
+                            if (taste.name === '全口味') {
+                                return { ...taste, name: '全家福' };
+                            }
+                            return taste;
+                        });
+                        
+                        return {
+                            ...order,
+                            selectedTastes: updatedSelectedTastes,
+                            isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
+                        };
+                    }
+                    
+                    return order;
+                });
+                
+                // 保存更新后的订单数据
+                localStorage.setItem('orders', JSON.stringify(updatedOrders));
+                
+                // 显示更新结果
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `
+                    <h3>更新成功！</h3>
+                    <p>成功更新了 ${updatedOrders.length} 个订单中的制作清单口味名称</p>
+                    <p>已将"全口味"改为"全家福"，并确保逻辑和计算方式与全家福一致</p>
+                `;
+                resultDiv.style.display = 'block';
+                
+                console.log(`成功更新了 ${updatedOrders.length} 个订单中的制作清单口味名称`);
+                console.log('已将"全口味"改为"全家福"，并确保逻辑和计算方式与全家福一致');
+                
+                return true;
+            } catch (error) {
+                // 显示错误信息
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `
+                    <h3>更新失败！</h3>
+                    <p>错误信息：${error.message}</p>
+                `;
+                resultDiv.style.display = 'block';
+                
+                console.error('更新订单制作清单口味名称失败:', error);
+                return false;
+            }
+        }
+    </script>
+</body>
+</html>

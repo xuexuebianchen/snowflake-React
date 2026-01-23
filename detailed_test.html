@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详细订单筛选测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 3px;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #f2f2f2;
+            position: sticky;
+            top: 0;
+        }
+        .order-details {
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 11px;
+        }
+        .tz-info {
+            background-color: #e8f4f8;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>详细订单筛选测试</h1>
+
+    <div class="tz-info">
+        <h3>时区信息</h3>
+        <p>本地时间: <span id="local-time"></span></p>
+        <p>UTC时间: <span id="utc-time"></span></p>
+        <p>本地时区偏移(分钟): <span id="tz-offset"></span></p>
+        <p>本地时区: <span id="timezone"></span></p>
+    </div>
+
+    <div class="test-section">
+        <h2>1. 所有订单数据</h2>
+        <button onclick="showAllOrders()">显示所有订单</button>
+        <div id="all-orders-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. 按日期筛选测试</h2>
+        <div>
+            <label for="start-date">开始日期:</label>
+            <input type="date" id="start-date" value="2026-01-18">
+            <label for="end-date">结束日期:</label>
+            <input type="date" id="end-date" value="2026-01-18">
+            <button onclick="testFilter()">测试筛选</button>
+        </div>
+        <div id="filter-test-result" class="test-result"></div>
+    </div>
+
+    <script>
+        // 显示时区信息
+        function showTimezoneInfo() {
+            const now = new Date();
+            document.getElementById('local-time').textContent = now.toString();
+            document.getElementById('utc-time').textContent = now.toUTCString();
+            document.getElementById('tz-offset').textContent = now.getTimezoneOffset();
+            document.getElementById('timezone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        }
+
+        // 显示所有订单
+        function showAllOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const resultDiv = document.getElementById('all-orders-result');
+            
+            resultDiv.innerHTML = `
+                <p>总订单数: ${orders.length}</p>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期(orderDate)</th>
+                        <th>创建时间(createdAt)</th>
+                        <th>订单日期(转换后)</th>
+                        <th>创建时间(转换后)</th>
+                        <th>详细信息</th>
+                    </tr>
+                    ${orders.map(order => {
+                        let orderDateConverted = 'N/A';
+                        let createdAtConverted = 'N/A';
+                        
+                        try {
+                            if (order.orderDate) {
+                                const [year, month, day] = order.orderDate.split('-').map(Number);
+                                const date = new Date(year, month - 1, day);
+                                orderDateConverted = date.toString();
+                            }
+                        } catch (e) {
+                            orderDateConverted = '错误: ' + e.message;
+                        }
+                        
+                        try {
+                            if (order.createdAt) {
+                                createdAtConverted = new Date(order.createdAt).toString();
+                            }
+                        } catch (e) {
+                            createdAtConverted = '错误: ' + e.message;
+                        }
+                        
+                        return `
+                            <tr>
+                                <td>${order.id}</td>
+                                <td>${order.customerName || 'N/A'}</td>
+                                <td>${order.orderDate || 'N/A'}</td>
+                                <td>${order.createdAt || 'N/A'}</td>
+                                <td>${orderDateConverted}</td>
+                                <td>${createdAtConverted}</td>
+                                <td><pre class="order-details">${JSON.stringify(order, null, 2)}</pre></td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </table>
+            `;
+        }
+
+        // 测试筛选逻辑
+        function testFilter() {
+            const startDateStr = document.getElementById('start-date').value;
+            const endDateStr = document.getElementById('end-date').value;
+            
+            if (!startDateStr || !endDateStr) {
+                alert('请选择开始和结束日期');
+                return;
+            }
+
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            
+            // 转换用户选择的日期
+            const userStart = new Date(startDateStr);
+            const userEnd = new Date(endDateStr);
+            const userEndOfDay = new Date(userEnd);
+            userEndOfDay.setHours(23, 59, 59, 999);
+            
+            console.log('用户选择的日期范围:');
+            console.log('开始:', userStart.toString());
+            console.log('结束:', userEndOfDay.toString());
+
+            // 模拟当前的筛选逻辑
+            const filtered = orders.filter(order => {
+                console.log('\n处理订单:', order.id, order.customerName);
+                
+                let orderDate;
+                
+                if (order.orderDate) {
+                    try {
+                        const [year, month, day] = order.orderDate.split('-').map(Number);
+                        orderDate = new Date(year, month - 1, day);
+                        console.log('使用orderDate:', order.orderDate, '转换后:', orderDate.toString());
+                    } catch (error) {
+                        console.error('orderDate格式错误:', order.orderDate, error);
+                        if (order.createdAt) {
+                            orderDate = new Date(order.createdAt);
+                            console.log('回退到createdAt:', order.createdAt, '转换后:', orderDate.toString());
+                        }
+                    }
+                } else if (order.createdAt) {
+                    orderDate = new Date(order.createdAt);
+                    console.log('直接使用createdAt:', order.createdAt, '转换后:', orderDate.toString());
+                } else {
+                    console.log('没有日期字段，跳过');
+                    return false;
+                }
+                
+                if (!(orderDate instanceof Date) || isNaN(orderDate)) {
+                    console.log('日期无效，跳过');
+                    return false;
+                }
+                
+                const isInRange = orderDate >= userStart && orderDate <= userEndOfDay;
+                console.log('是否在范围内:', isInRange);
+                
+                return isInRange;
+            });
+
+            // 显示结果
+            const resultDiv = document.getElementById('filter-test-result');
+            resultDiv.innerHTML = `
+                <h3>筛选参数:</h3>
+                <p>开始日期(用户选择): ${startDateStr}</p>
+                <p>结束日期(用户选择): ${endDateStr}</p>
+                <p>开始日期(转换后): ${userStart.toString()}</p>
+                <p>结束日期(转换后，含当天23:59:59): ${userEndOfDay.toString()}</p>
+                
+                <h3>筛选结果:</h3>
+                <p>总订单数: ${orders.length}</p>
+                <p>筛选后订单数: ${filtered.length}</p>
+                
+                <h4>筛选出的订单:</h4>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期</th>
+                        <th>创建时间</th>
+                    </tr>
+                    ${filtered.map(order => `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.customerName}</td>
+                            <td>${order.orderDate || 'N/A'}</td>
+                            <td>${order.createdAt || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                
+                <h4>被排除的订单:</h4>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期</th>
+                        <th>创建时间</th>
+                        <th>订单日期(转换后)</th>
+                        <th>创建时间(转换后)</th>
+                    </tr>
+                    ${orders.filter(order => !filtered.includes(order)).map(order => {
+                        let orderDateConverted = 'N/A';
+                        let createdAtConverted = 'N/A';
+                        
+                        try {
+                            if (order.orderDate) {
+                                const [year, month, day] = order.orderDate.split('-').map(Number);
+                                orderDateConverted = new Date(year, month - 1, day).toString();
+                            }
+                        } catch (e) {
+                            orderDateConverted = '错误';
+                        }
+                        
+                        try {
+                            if (order.createdAt) {
+                                createdAtConverted = new Date(order.createdAt).toString();
+                            }
+                        } catch (e) {
+                            createdAtConverted = '错误';
+                        }
+                        
+                        return `
+                            <tr>
+                                <td>${order.id}</td>
+                                <td>${order.customerName}</td>
+                                <td>${order.orderDate || 'N/A'}</td>
+                                <td>${order.createdAt || 'N/A'}</td>
+                                <td>${orderDateConverted}</td>
+                                <td>${createdAtConverted}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </table>
+            `;
+        }
+
+        // 页面加载时自动显示信息
+        window.onload = function() {
+            showTimezoneInfo();
+            showAllOrders();
+        };
+    </script>
+</body>
+</html>

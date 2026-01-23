@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单筛选测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 3px;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <h1>订单筛选测试</h1>
+
+    <div class="test-section">
+        <h2>1. 查看订单数据</h2>
+        <button onclick="showOrders()">显示所有订单</button>
+        <div id="orders-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. 测试日期范围筛选</h2>
+        <div>
+            <label for="start-date">开始日期:</label>
+            <input type="date" id="start-date" value="2026-01-18">
+            <label for="end-date">结束日期:</label>
+            <input type="date" id="end-date" value="2026-01-19">
+            <button onclick="testFilter()">测试筛选</button>
+        </div>
+        <div id="filter-result" class="test-result"></div>
+    </div>
+
+    <script>
+        // 模拟applyFilters函数的筛选逻辑
+        function testFilter() {
+            const startDateStr = document.getElementById('start-date').value;
+            const endDateStr = document.getElementById('end-date').value;
+            
+            if (!startDateStr || !endDateStr) {
+                alert('请选择开始和结束日期');
+                return;
+            }
+
+            // 获取订单数据
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            
+            // 转换日期
+            const start = new Date(startDateStr);
+            const end = new Date(endDateStr);
+            
+            // 设置结束日期为当天的23:59:59
+            const endOfDay = new Date(end);
+            endOfDay.setHours(23, 59, 59, 999);
+
+            // 筛选订单
+            const filtered = orders.filter(order => {
+                // 检查订单是否有orderDate字段
+                const orderDateStr = order.orderDate;
+                if (!orderDateStr) {
+                    console.log('订单缺少orderDate字段:', order);
+                    return false;
+                }
+                
+                console.log('订单日期字符串:', orderDateStr);
+                
+                // 尝试将订单日期转换为Date对象
+                let orderDate;
+                try {
+                    // 方法1: 直接转换
+                    orderDate = new Date(orderDateStr);
+                    console.log('直接转换日期:', orderDate);
+                    
+                    // 方法2: 手动拆分
+                    const [year, month, day] = orderDateStr.split('-').map(Number);
+                    const manualDate = new Date(year, month - 1, day);
+                    console.log('手动拆分日期:', manualDate);
+                    
+                    orderDate = manualDate;
+                } catch (error) {
+                    console.error('日期转换失败:', orderDateStr, error);
+                    return false;
+                }
+
+                // 检查日期是否在范围内
+                const isInRange = orderDate >= start && orderDate <= endOfDay;
+                console.log('订单ID:', order.id, '客户:', order.customerName, '日期:', orderDate, '在范围内:', isInRange);
+                
+                return isInRange;
+            });
+
+            // 显示结果
+            const resultDiv = document.getElementById('filter-result');
+            resultDiv.innerHTML = `
+                <p>开始日期: ${start.toISOString()}</p>
+                <p>结束日期: ${endOfDay.toISOString()}</p>
+                <p>总订单数: ${orders.length}</p>
+                <p>筛选后订单数: ${filtered.length}</p>
+                <h3>筛选结果:</h3>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期</th>
+                    </tr>
+                    ${filtered.map(order => `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.customerName}</td>
+                            <td>${order.orderDate}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+
+        // 显示所有订单
+        function showOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const resultDiv = document.getElementById('orders-result');
+            
+            resultDiv.innerHTML = `
+                <p>总订单数: ${orders.length}</p>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期</th>
+                        <th>创建时间</th>
+                    </tr>
+                    ${orders.map(order => `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.customerName}</td>
+                            <td>${order.orderDate || 'N/A'}</td>
+                            <td>${order.createdAt || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+
+        // 页面加载时自动显示订单
+        window.onload = function() {
+            showOrders();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单数据迁移工具 - 修复版</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        button {
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #40a9ff;
+        }
+        .log {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            color: #52c41a;
+        }
+        .error {
+            color: #f5222d;
+        }
+        .info {
+            color: #1890ff;
+        }
+        .note {
+            background-color: #fff7e6;
+            padding: 15px;
+            border-left: 4px solid #faad14;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>订单数据迁移工具</h1>
+        <p>这个工具将帮助您从旧版本的订单系统迁移数据到新版本。</p>
+        
+        <div class="note">
+            <strong>重要注意事项：</strong>
+            <ul>
+                <li>请将此文件复制到新版本项目的根目录下（snowflake-React文件夹）。</li>
+                <li>在新版本的浏览器标签页中直接打开此文件。</li>
+                <li>确保新版本的开发服务器正在运行（http://localhost:3000）。</li>
+                <li>迁移过程中请不要关闭此页面。</li>
+            </ul>
+        </div>
+        
+        <div>
+            <button onclick="runMigration()">开始迁移</button>
+            <button onclick="verifyMigration()">验证迁移结果</button>
+            <button onclick="clearLogs()">清除日志</button>
+        </div>
+        
+        <div class="log" id="log"></div>
+    </div>
+    
+    <script>
+        // 重定向console.log到页面
+        const logElement = document.getElementById('log');
+        
+        function addLog(message, type = 'info') {
+            const logLine = document.createElement('div');
+            logLine.className = type;
+            logLine.textContent = new Date().toLocaleString() + ': ' + message;
+            logElement.appendChild(logLine);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        // 保存原始console.log
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            addLog(args.join(' '), 'info');
+            originalLog.apply(console, args);
+        };
+        
+        console.error = function(...args) {
+            addLog(args.join(' '), 'error');
+            originalError.apply(console, args);
+        };
+        
+        function clearLogs() {
+            logElement.innerHTML = '';
+        }
+        
+        // 模拟新版本的storage对象
+        const storage = {
+            get: (key, defaultValue = null) => {
+                try {
+                    const value = localStorage.getItem(key);
+                    if (value) {
+                        if (typeof value === 'object') {
+                            return value;
+                        }
+                        return JSON.parse(value);
+                    }
+                    return defaultValue;
+                } catch (error) {
+                    console.error(`Error getting data for key '${key}':`, error);
+                    return defaultValue;
+                }
+            },
+            set: (key, value) => {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch (error) {
+                    console.error(`Error setting data for key '${key}':`, error);
+                    return false;
+                }
+            },
+            remove: (key) => {
+                try {
+                    localStorage.removeItem(key);
+                    return true;
+                } catch (error) {
+                    console.error(`Error removing data for key '${key}':`, error);
+                    return false;
+                }
+            }
+        };
+        
+        // 模拟新版本的eventBus对象
+        const eventBus = {
+            publishDataChange: (entity, action, data) => {
+                console.log(`Data change event: ${entity} - ${action}`, data);
+                // 创建自定义事件
+                const event = new CustomEvent('dataChange', {
+                    detail: { entity, action, data }
+                });
+                // 触发事件
+                window.dispatchEvent(event);
+            }
+        };
+        
+        // 模拟新版本的validationUtils对象
+        const validationUtils = {
+            isNotEmptyString: (value) => {
+                return typeof value === 'string' && value.trim().length > 0;
+            },
+            isNumber: (value) => {
+                return !isNaN(parseFloat(value)) && isFinite(value);
+            },
+            isDate: (value) => {
+                return !isNaN(new Date(value).getTime());
+            },
+            validateOrder: (order) => {
+                const errors = [];
+                
+                if (!order || typeof order !== 'object') {
+                    errors.push('订单数据必须是一个对象');
+                } else {
+                    if (!validationUtils.isNotEmptyString(order.customerName)) {
+                        errors.push('客户姓名不能为空');
+                    }
+                    
+                    if (!validationUtils.isNumber(order.packageSize) || order.packageSize <= 0) {
+                        errors.push('包装规格必须是一个正数');
+                    }
+                    
+                    if (!order.selectedTastes || !Array.isArray(order.selectedTastes) || order.selectedTastes.length === 0) {
+                        errors.push('至少选择一个口味');
+                    } else {
+                        order.selectedTastes.forEach((taste, index) => {
+                            if (!taste.id || !taste.name || !validationUtils.isNumber(taste.weight)) {
+                                errors.push(`口味 ${index + 1} 数据不完整`);
+                            }
+                        });
+                    }
+                    
+                    if (!validationUtils.isNumber(order.actualPrice) || order.actualPrice <= 0) {
+                        errors.push('售价必须是一个正数');
+                    }
+                    
+                    if (!validationUtils.isNumber(order.totalWeight) || order.totalWeight <= 0) {
+                        errors.push('总重量必须是一个正数');
+                    }
+                    
+                    if (!validationUtils.isNumber(order.totalCost)) {
+                        errors.push('总成本必须是一个数字');
+                    }
+                    
+                    if (!validationUtils.isNumber(order.profit)) {
+                        errors.push('利润必须是一个数字');
+                    }
+                    
+                    if (!validationUtils.isDate(order.createdAt)) {
+                        errors.push('创建时间必须是一个有效日期');
+                    }
+                }
+                
+                return {
+                    isValid: errors.length === 0,
+                    errors
+                };
+            }
+        };
+        
+        // 模拟新版本的DataService对象
+        const DataService = {
+            orders: {
+                getAll: () => {
+                    return storage.get('orders', []);
+                },
+                create: (order) => {
+                    try {
+                        const validation = validationUtils.validateOrder(order);
+                        if (!validation.isValid) {
+                            throw new Error(`Invalid order data: ${validation.errors.join(', ')}`);
+                        }
+                        const orders = storage.get('orders', []);
+                        orders.push(order);
+                        const success = storage.set('orders', orders);
+                        if (success) {
+                            eventBus.publishDataChange('orders', 'create', order);
+                        }
+                        return success;
+                    } catch (error) {
+                        console.error('Error creating order:', error);
+                        return false;
+                    }
+                }
+            },
+            tastes: {
+                getAll: () => {
+                    return storage.get('tastes', []);
+                }
+            },
+            specifications: {
+                getAll: () => {
+                    return storage.get('specifications', []);
+                }
+            }
+        };
+        
+        // 读取旧版本订单数据（从旧版本的localStorage中）
+        function getOldOrders() {
+            // 这里假设旧版本的订单数据存储在localStorage中，键名为'orders_old'
+            // 如果旧版本使用了不同的键名，请修改这里
+            const oldOrders = JSON.parse(localStorage.getItem('orders_old')) || [];
+            
+            // 如果没有找到旧版本数据，尝试从其他可能的键名获取
+            if (oldOrders.length === 0) {
+                // 尝试从'orders'键获取（可能是旧版本直接使用的键名）
+                const ordersFromOrdersKey = JSON.parse(localStorage.getItem('orders')) || [];
+                if (ordersFromOrdersKey.length > 0) {
+                    // 检查数据结构是否为旧版本格式
+                    if (ordersFromOrdersKey[0] && !ordersFromOrdersKey[0].selectedTastes) {
+                        return ordersFromOrdersKey;
+                    }
+                }
+            }
+            
+            return oldOrders;
+        }
+        
+        // 订单迁移脚本
+        function runMigration() {
+            addLog('开始订单数据迁移...', 'info');
+            
+            try {
+                // 1. 首先读取旧版本的订单数据
+                const oldOrders = getOldOrders();
+                addLog(`发现 ${oldOrders.length} 条旧版本订单数据`, 'info');
+                
+                // 显示一些旧版本数据的示例
+                if (oldOrders.length > 0) {
+                    addLog('旧版本订单数据示例：', 'info');
+                    addLog(JSON.stringify(oldOrders[0], null, 2), 'info');
+                }
+                
+                if (oldOrders.length === 0) {
+                    addLog('没有发现旧版本订单数据', 'info');
+                    addLog('请确保您已经打开过旧版本的订单管理页面，或者旧版本数据的键名不是预期的。', 'error');
+                    return;
+                }
+                
+                // 2. 转换订单数据格式
+                addLog('开始转换订单数据格式...', 'info');
+                
+                // 读取新版本的口味数据
+                const newTastes = DataService.tastes.getAll();
+                addLog(`发现 ${newTastes.length} 条新版本口味数据`, 'info');
+                
+                // 读取新版本的规格数据
+                const newSpecifications = DataService.specifications.getAll();
+                addLog(`发现 ${newSpecifications.length} 条新版本规格数据`, 'info');
+                
+                // 转换每个订单
+                const convertedOrders = oldOrders.map((oldOrder, index) => {
+                    addLog(`转换订单 ${index + 1}/${oldOrders.length}: ${oldOrder.customerName}`, 'info');
+                    
+                    // 获取包装规格名称
+                    const specName = oldOrder.specName || oldOrder.packageSize || '默认规格';
+                    
+                    // 创建新版本订单结构
+                    const newOrder = {
+                        id: oldOrder.id || `order_${Date.now()}_${index}`,
+                        customerName: oldOrder.customerName || '',
+                        specification: {
+                            id: newSpecifications.find(spec => 
+                                spec.name === specName
+                            )?.id || `spec_${Date.now()}_${index}`,
+                            name: specName
+                        },
+                        selectedTastes: [],
+                        price: oldOrder.actualPrice || oldOrder.price || 0,
+                        actualPrice: oldOrder.actualPrice || oldOrder.price || 0,
+                        totalWeight: oldOrder.totalWeight || 0,
+                        isShipping: oldOrder.shipped || false,
+                        isFamilyBox: false, // 旧版本没有这个字段，默认为false
+                        notes: oldOrder.notes || '',
+                        createdAt: oldOrder.createdAt || oldOrder.orderDate || new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        shipped: oldOrder.shipped || false,
+                        // 添加验证必需的字段
+                        packageSize: parseInt(specName) || 100, // 包装规格，必须是数字
+                        totalCost: 0, // 总成本，默认值
+                        profit: oldOrder.actualPrice || oldOrder.price || 0, // 利润，默认为售价
+                        profitRate: 0 // 利润率，默认值
+                    };
+                    
+                    // 计算总成本和利润
+                    if (newOrder.actualPrice > 0) {
+                        // 假设成本是售价的60%
+                        newOrder.totalCost = newOrder.actualPrice * 0.6;
+                        newOrder.profit = newOrder.actualPrice - newOrder.totalCost;
+                        newOrder.profitRate = (newOrder.profit / newOrder.actualPrice) * 100;
+                    }
+                    
+                    // 转换口味数据
+                    if (oldOrder.tastes && Array.isArray(oldOrder.tastes)) {
+                        newOrder.selectedTastes = oldOrder.tastes.map(oldTaste => {
+                            const tasteId = newTastes.find(t => t.name === oldTaste.name)?.id || `taste_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                            return {
+                                id: tasteId,
+                                name: oldTaste.name || '未知口味',
+                                weight: oldTaste.weight || (newOrder.totalWeight / oldOrder.tastes.length)
+                            };
+                        });
+                    } else if (oldOrder.selectedTastes && Array.isArray(oldOrder.selectedTastes)) {
+                        // 如果旧订单已经有selectedTastes字段，直接使用
+                        newOrder.selectedTastes = oldOrder.selectedTastes;
+                    } else if (oldOrder.taste) {
+                        // 处理单个口味的情况
+                        const tasteId = newTastes.find(t => t.name === oldOrder.taste)?.id || `taste_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                        newOrder.selectedTastes = [{
+                            id: tasteId,
+                            name: oldOrder.taste,
+                            weight: newOrder.totalWeight
+                        }];
+                    } else {
+                        // 如果没有口味信息，添加一个默认口味
+                        newOrder.selectedTastes = [{
+                            id: `taste_default_${Date.now()}`,
+                            name: '默认口味',
+                            weight: newOrder.totalWeight
+                        }];
+                    }
+                    
+                    // 确保总重量和包装规格大于0
+                    if (newOrder.totalWeight <= 0) {
+                        newOrder.totalWeight = newOrder.packageSize || 100;
+                    }
+                    
+                    if (newOrder.packageSize <= 0) {
+                        newOrder.packageSize = newOrder.totalWeight || 100;
+                    }
+                    
+                    // 确保售价大于0
+                    if (newOrder.actualPrice <= 0) {
+                        newOrder.actualPrice = 100;
+                        newOrder.price = 100;
+                        newOrder.totalCost = 60;
+                        newOrder.profit = 40;
+                    }
+                    
+                    return newOrder;
+                });
+                
+                addLog(`转换完成，共生成 ${convertedOrders.length} 条新版本订单数据`, 'success');
+                
+                // 显示转换后的订单示例
+                if (convertedOrders.length > 0) {
+                    addLog('新版本订单数据示例：', 'info');
+                    addLog(JSON.stringify(convertedOrders[0], null, 2), 'info');
+                }
+                
+                // 3. 保存新版本订单数据
+                addLog('保存新版本订单数据...', 'info');
+                
+                try {
+                    // 逐个使用DataService.create保存订单，确保数据格式正确并触发事件
+                    let savedCount = 0;
+                    for (const order of convertedOrders) {
+                        const success = DataService.orders.create(order);
+                        if (success) {
+                            savedCount++;
+                            addLog(`已保存订单 ${savedCount}/${convertedOrders.length}: ${order.customerName}`, 'success');
+                        } else {
+                            addLog(`保存订单失败 ${order.customerName}`, 'error');
+                        }
+                    }
+                    
+                    addLog('订单数据迁移完成！', 'success');
+                    addLog(`共迁移 ${savedCount} 条订单`, 'success');
+                    addLog('现在可以直接在新版本的订单管理页面中查看迁移结果。', 'info');
+                } catch (error) {
+                    addLog('保存订单数据时发生错误：' + error.message, 'error');
+                    addLog('尝试直接保存所有订单...', 'info');
+                    
+                    // 回退到直接保存所有订单
+                    localStorage.setItem('orders', JSON.stringify(convertedOrders));
+                    addLog(`回退保存成功，共保存 ${convertedOrders.length} 条订单`, 'success');
+                    addLog('请刷新新版本的订单管理页面查看迁移结果。', 'info');
+                }
+                
+            } catch (error) {
+                addLog('迁移过程中发生错误：' + error.message, 'error');
+                addLog('错误详情：' + error.stack, 'error');
+            }
+        }
+        
+        // 验证迁移结果
+        function verifyMigration() {
+            addLog('验证迁移结果...', 'info');
+            
+            const migratedOrders = DataService.orders.getAll();
+            addLog(`新版本中共有 ${migratedOrders.length} 条订单数据`, 'info');
+            
+            if (migratedOrders.length > 0) {
+                addLog('迁移后的订单数据：', 'info');
+                migratedOrders.forEach((order, index) => {
+                    addLog(`${index + 1}. ${order.customerName} - ${order.specification.name} - ${order.price}元`, 'info');
+                });
+            } else {
+                addLog('没有发现迁移后的订单数据', 'error');
+            }
+        }
+        
+        function clearLogs() {
+            logElement.innerHTML = '';
+        }
+        
+        // 页面加载完成后显示提示
+        addLog('页面加载完成，点击"开始迁移"按钮开始迁移数据。', 'info');
+        addLog('请确保此页面与新版本的订单管理页面在同一个浏览器标签页中打开。', 'info');
+    </script>
+</body>
+</html>

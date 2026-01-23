@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据迁移测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #40a9ff;
+        }
+        .log {
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            background-color: #f5f5f5;
+            height: 300px;
+            overflow-y: scroll;
+        }
+        .test-data {
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+        pre {
+            background-color: #fafafa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>数据迁移测试</h1>
+    
+    <div class="test-data">
+        <h3>测试数据</h3>
+        <pre id="testData"></pre>
+    </div>
+    
+    <button onclick="clearLocalStorage()">清除localStorage</button>
+    <button onclick="setOldData()">设置旧版本数据</button>
+    <button onclick="testMigration()">执行数据迁移</button>
+    <button onclick="showLocalStorage()">查看localStorage</button>
+    <button onclick="showMigrationResult()">查看迁移结果</button>
+    
+    <div class="log">
+        <h3>日志</h3>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        // 模拟旧版本数据
+        const oldData = {
+            orders: [
+                {
+                    客户: '张三',
+                    规格: 200,
+                    售价: 50,
+                    数量: 2,
+                    口味: ['原味', '草莓'],
+                    日期: '2023-10-01'
+                },
+                {
+                    customerName: '李四',
+                    packageSize: 300,
+                    price: 70,
+                    quantity: 1,
+                    tastes: [{ name: '巧克力', weight: 300 }],
+                    createdAt: '2023-10-02T00:00:00.000Z'
+                }
+            ],
+            tastes: [
+                { name: '原味', cost: 0.8 },
+                { name: '草莓', cost: 1.0 },
+                { name: '巧克力', cost: 1.2 }
+            ],
+            recipes: [
+                {
+                    name: '经典原味',
+                    ingredients: [
+                        { material: '黄油', amount: 20 },
+                        { material: '棉花糖', amount: 100 },
+                        { material: '奶粉', amount: 20 },
+                        { material: '饼干', amount: 50 }
+                    ]
+                }
+            ],
+            materials: [
+                { name: '黄油', currentStock: 500, unit: 'g', cost: 0.1 },
+                { name: '棉花糖', currentStock: 1000, unit: 'g', cost: 0.05 }
+            ]
+        };
+
+        // 更新测试数据显示
+        document.getElementById('testData').textContent = JSON.stringify(oldData, null, 2);
+
+        // 日志函数
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const p = document.createElement('p');
+            p.textContent = new Date().toLocaleTimeString() + ': ' + message;
+            logDiv.appendChild(p);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // 清除现有localStorage数据
+        function clearLocalStorage() {
+            localStorage.clear();
+            log('localStorage已清除');
+            showLocalStorage();
+        }
+
+        // 设置旧版本数据到localStorage
+        function setOldData() {
+            Object.keys(oldData).forEach(key => {
+                localStorage.setItem(key, JSON.stringify(oldData[key]));
+            });
+            log('已设置旧版本数据到localStorage');
+            showLocalStorage();
+        }
+
+        // 显示localStorage内容
+        function showLocalStorage() {
+            const keys = Object.keys(localStorage);
+            const content = keys.map(key => {
+                try {
+                    const value = JSON.parse(localStorage.getItem(key));
+                    return `${key}: ${JSON.stringify(value, null, 2)}`;
+                } catch (e) {
+                    return `${key}: ${localStorage.getItem(key)}`;
+                }
+            }).join('\n\n');
+            
+            log('localStorage内容:\n' + content);
+        }
+
+        // 显示迁移结果
+        function showMigrationResult() {
+            const migratedFlag = localStorage.getItem('dataMigrated');
+            log('迁移标记: ' + migratedFlag);
+            
+            // 检查主要数据类型
+            const dataTypes = ['orders', 'tastes', 'recipes', 'materials'];
+            dataTypes.forEach(type => {
+                try {
+                    const data = JSON.parse(localStorage.getItem(type));
+                    if (data && data.length > 0) {
+                        const firstItem = data[0];
+                        log(`${type} 数据数量: ${data.length}, 版本: ${firstItem.dataVersion || '无'}`);
+                    } else {
+                        log(`${type} 数据: ${data || '无'}`);
+                    }
+                } catch (e) {
+                    log(`${type} 数据解析错误: ${e.message}`);
+                }
+            });
+        }
+
+        // 测试数据迁移
+        async function testMigration() {
+            log('开始测试数据迁移...');
+            
+            // 检查是否已加载迁移函数
+            if (typeof migrateData === 'undefined') {
+                log('正在加载迁移函数...');
+                try {
+                    // 动态导入迁移函数
+                    const module = await import('./src/utils/dataMigration.js');
+                    window.migrateData = module.migrateData;
+                    window.hasDataToMigrate = module.hasDataToMigrate;
+                    log('迁移函数加载成功');
+                } catch (error) {
+                    log('迁移函数加载失败: ' + error.message);
+                    return;
+                }
+            }
+            
+            // 检查是否有需要迁移的数据
+            const shouldMigrate = hasDataToMigrate();
+            log('是否需要迁移数据: ' + shouldMigrate);
+            
+            if (shouldMigrate) {
+                // 执行迁移
+                const migrationResult = migrateData();
+                log('数据迁移结果: ' + migrationResult);
+                
+                // 显示迁移结果
+                showMigrationResult();
+            }
+        }
+    </script>
+</body>
+</html>

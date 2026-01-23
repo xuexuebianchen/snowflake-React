@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查订单数据</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>检查订单数据</h1>
+    
+    <div class="test-section">
+        <h2>订单数据概览</h2>
+        <div id="order-summary"></div>
+        <button onclick="showAllOrders()">显示所有订单</button>
+        <button onclick="testFilter('2026-01-21')">测试21号订单筛选</button>
+    </div>
+    
+    <div id="order-details" class="test-section">
+        <h2>订单详情</h2>
+        <div id="all-orders-result"></div>
+    </div>
+    
+    <div id="filter-test" class="test-section">
+        <h2>筛选测试</h2>
+        <div id="filter-test-result"></div>
+    </div>
+
+    <script>
+        // 显示订单概览
+        function showOrderSummary() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const summaryDiv = document.getElementById('order-summary');
+            
+            summaryDiv.innerHTML = `
+                <p>总订单数: ${orders.length}</p>
+                <p>有orderDate字段的订单数: ${orders.filter(o => o.orderDate).length}</p>
+                <p>有createdAt字段的订单数: ${orders.filter(o => o.createdAt).length}</p>
+            `;
+        }
+        
+        // 显示所有订单
+        function showAllOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const resultDiv = document.getElementById('all-orders-result');
+            
+            resultDiv.innerHTML = `
+                <h3>所有订单</h3>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期(orderDate)</th>
+                        <th>创建时间(createdAt)</th>
+                        <th>是否发货</th>
+                    </tr>
+                    ${orders.map(order => `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.customerName}</td>
+                            <td>${order.orderDate || 'N/A'}</td>
+                            <td>${order.createdAt || 'N/A'}</td>
+                            <td>${order.isShipping ? '是' : '否'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+        
+        // 测试筛选逻辑
+        function testFilter(dateStr) {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const resultDiv = document.getElementById('filter-test-result');
+            
+            // 模拟ProductionPlan中的筛选逻辑
+            const start = new Date(dateStr);
+            start.setHours(0, 0, 0, 0);
+            
+            const end = new Date(dateStr);
+            end.setHours(23, 59, 59, 999);
+            
+            // 过滤订单
+            const filtered = orders.filter(order => {
+                // 1. 过滤掉已标记发货的订单
+                if (order.isShipping) return false;
+                
+                // 2. 日期筛选
+                if (!order.orderDate) return false;
+                const orderDate = new Date(order.orderDate);
+                return (orderDate >= start && orderDate <= end);
+            });
+            
+            resultDiv.innerHTML = `
+                <h3>2026-01-21订单筛选结果</h3>
+                <p>总订单数: ${orders.length}</p>
+                <p>筛选后订单数: ${filtered.length}</p>
+                <h4>筛选出的订单:</h4>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期</th>
+                        <th>创建时间</th>
+                    </tr>
+                    ${filtered.map(order => `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.customerName}</td>
+                            <td>${order.orderDate || 'N/A'}</td>
+                            <td>${order.createdAt || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <h4>被排除的订单:</h4>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>客户姓名</th>
+                        <th>订单日期</th>
+                        <th>创建时间</th>
+                        <th>是否发货</th>
+                    </tr>
+                    ${orders.filter(order => !filtered.includes(order)).map(order => `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.customerName}</td>
+                            <td>${order.orderDate || 'N/A'}</td>
+                            <td>${order.createdAt || 'N/A'}</td>
+                            <td>${order.isShipping ? '是' : '否'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+        
+        // 页面加载时显示概览
+        window.onload = function() {
+            showOrderSummary();
+        };
+    </script>
+</body>
+</html>

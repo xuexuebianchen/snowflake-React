@@ -96,7 +96,7 @@ const validationUtils = {
         errors.push('口味名称不能为空');
       }
 
-      if (!validationUtils.isNumber(taste.cost) || taste.cost < 0) {
+      if (!validationUtils.isNumber(taste.unitPrice || taste.cost) || (taste.unitPrice || taste.cost) < 0) {
         errors.push('成本价必须是非负数');
       }
     }

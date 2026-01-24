@@ -12,7 +12,7 @@ const OrderEntry = () => {
   const [tasteWeights, setTasteWeights] = useState({});
   const [remoteShippingCost, setRemoteShippingCost] = useState(0);
   // 使用AppContext获取全局状态和方法
-  const { tastes, specifications, shippingCost, addOrder } = useAppContext();
+  const { tastes, specifications, shippingCost, addOrder, recipes, packaging } = useAppContext();
   const [calculation, setCalculation] = useState({
     totalWeight: 0,
     totalCost: 0,
@@ -34,24 +34,43 @@ const OrderEntry = () => {
 
 
 
-  // 计算包装成本（从采购记录获取单价）
+  // 计算包装成本（使用原材料库存中的包装购买记录平均价）
   const calculatePackagingCost = useCallback((independentCount, outerCount, cartonCount) => {
     // 获取包装类型
     const outerPackagingType = form.getFieldValue('outerPackagingType') || '外包装';
     const cartonPackagingType = form.getFieldValue('cartonPackagingType') || '纸皮箱';
     
+    console.log('Calculating packaging cost for:', {
+      independentCount,
+      outerCount,
+      cartonCount,
+      outerPackagingType,
+      cartonPackagingType
+    });
+    
     // 从DataService中获取所有包装采购记录
     const allPurchases = DataService.packaging.getAllPurchases();
+    console.log('All packaging purchases:', allPurchases);
     
-    // 根据包装类型获取最近的单价
-    const getLatestUnitPrice = (packagingType) => {
+    // 根据包装类型获取平均单价
+    const getAverageUnitPrice = (packagingType) => {
       if (!packagingType || packagingType === '运费') return 0;
+      
+      console.log('Getting average unit price for:', packagingType);
       
       // 筛选出当前包装类型的采购记录
       const typePurchases = allPurchases.filter(purchase => purchase.packagingType === packagingType);
+      console.log('Type purchases:', typePurchases);
       
       if (typePurchases.length === 0) {
-        // 如果没有采购记录，使用默认价格
+        // 如果没有采购记录，尝试从packaging数据中获取单价
+        const packagingItem = packaging.find(p => p.name === packagingType);
+        console.log('Found packaging item:', packagingItem);
+        if (packagingItem && packagingItem.unitPrice) {
+          console.log('Using unit price from packaging item:', packagingItem.unitPrice);
+          return packagingItem.unitPrice;
+        }
+        // 如果还是没有，使用默认价格
         const defaultPrices = {
           '独立包装': 0.1,
           '外包装': 0.5,
@@ -59,24 +78,34 @@ const OrderEntry = () => {
           '100G包装': 0.3,
           '100G纸箱': 0.8
         };
-        return defaultPrices[packagingType] || 0;
+        const defaultPrice = defaultPrices[packagingType] || 0;
+        console.log('Using default price:', defaultPrice);
+        return defaultPrice;
       }
       
-      // 按日期降序排序，获取最近的采购记录
-      typePurchases.sort((a, b) => new Date(b.date) - new Date(a.date));
+      // 计算总金额和总数量
+      const totalAmount = typePurchases.reduce((sum, purchase) => sum + purchase.price, 0);
+      const totalQuantity = typePurchases.reduce((sum, purchase) => sum + purchase.quantity, 0);
+      console.log('Total amount:', totalAmount, 'Total quantity:', totalQuantity);
       
-      // 使用最近一次采购的单价
-      const latestPurchase = typePurchases[0];
-      return latestPurchase.price / latestPurchase.quantity;
+      // 计算平均单价
+      const averageUnitPrice = totalQuantity > 0 ? totalAmount / totalQuantity : 0;
+      console.log('Calculated average unit price:', averageUnitPrice);
+      return averageUnitPrice;
     };
     
     // 计算各类型包装的成本
-    const independentCost = getLatestUnitPrice('独立包装') * independentCount;
-    const outerCost = getLatestUnitPrice(outerPackagingType) * outerCount;
-    const cartonCost = getLatestUnitPrice(cartonPackagingType) * cartonCount;
+    const independentCost = getAverageUnitPrice('独立包装') * independentCount;
+    console.log('Independent cost:', independentCost);
+    const outerCost = getAverageUnitPrice(outerPackagingType) * outerCount;
+    console.log('Outer cost:', outerCost);
+    const cartonCost = getAverageUnitPrice(cartonPackagingType) * cartonCount;
+    console.log('Carton cost:', cartonCost);
     
-    return independentCost + outerCost + cartonCost;
-  }, [form]);
+    const totalPackagingCost = independentCost + outerCost + cartonCost;
+    console.log('Total packaging cost:', totalPackagingCost);
+    return totalPackagingCost;
+  }, [form, packaging]);
 
   // 处理客户名称输入变化
   const handleCustomerNameChange = (value) => {
@@ -217,14 +246,35 @@ const OrderEntry = () => {
     let totalWeight = 0;
     let materialCost = 0;
 
-    if (useCustomWeights) {
+    // 检查是否包含中奖口味
+    const hasWinningTaste = selectedTastes.some(tasteId => {
+      const taste = tastes.find(t => t.id === tasteId);
+      return taste && taste.name === '中奖';
+    });
+
+    if (hasWinningTaste) {
+      // 如果包含中奖口味，按照全家福的成本计算
+      // 获取所有非中奖口味
+      const nonWinningTastes = tastes.filter(taste => taste.name !== '中奖');
+      if (nonWinningTastes.length > 0) {
+        // 计算全家福的平均成本
+        const totalPackageWeight = packageSize;
+        totalWeight = totalPackageWeight;
+        const weightPerTaste = totalPackageWeight / nonWinningTastes.length;
+        nonWinningTastes.forEach(taste => {
+          const unitPrice = taste.unitPrice || taste.cost || 0;
+          materialCost += weightPerTaste * unitPrice;
+        });
+      }
+    } else if (useCustomWeights) {
       // 使用自定义重量
       totalWeight = selectedTastes.reduce((sum, tasteId) => sum + (tasteWeights[tasteId] || 0), 0);
       selectedTastes.forEach(tasteId => {
         const taste = tastes.find(t => t.id === tasteId);
         if (taste) {
           const weight = tasteWeights[tasteId] || 0;
-          materialCost += weight * taste.cost;
+          const unitPrice = taste.unitPrice || taste.cost || 0;
+          materialCost += weight * unitPrice;
         }
       });
     } else {
@@ -235,7 +285,8 @@ const OrderEntry = () => {
         const taste = tastes.find(t => t.id === tasteId);
         if (taste) {
           const weightPerTaste = totalPackageWeight / selectedTastes.length;
-          materialCost += weightPerTaste * taste.cost;
+          const unitPrice = taste.unitPrice || taste.cost || 0;
+          materialCost += weightPerTaste * unitPrice;
         }
       });
     }
@@ -1842,6 +1893,70 @@ const OrderEntry = () => {
       actualShippingCost = shippingType === 'default' ? shippingCost : remoteShippingCost;
     }
 
+    // 重新计算成本（确保使用最新值）
+    let totalWeight = 0;
+    let materialCost = 0;
+
+    // 调试：查看recipes和tastes数据
+    console.log('Recipes:', recipes);
+    console.log('Tastes:', tastes);
+    console.log('Selected tastes:', selectedTastes);
+
+    // 计算材料成本（使用配方管理中的对应口味成本）
+    if (useCustomWeights) {
+      // 使用自定义重量
+      totalWeight = selectedTastes.reduce((sum, tasteId) => sum + (tasteWeights[tasteId] || 0), 0);
+      selectedTastes.forEach(tasteId => {
+        const taste = tastes.find(t => t.id === tasteId);
+        if (taste) {
+          const weight = tasteWeights[tasteId] || 0;
+          // 从配方中获取对应口味的成本（元/g）
+          const recipe = recipes.find(r => r.name === taste.name);
+          console.log('Found recipe for', taste.name, ':', recipe);
+          const unitPrice = recipe?.costPerGram || taste.unitPrice || taste.cost || 0;
+          console.log('Unit price for', taste.name, ':', unitPrice);
+          materialCost += weight * unitPrice;
+          console.log('Material cost so far:', materialCost);
+        }
+      });
+    } else {
+      // 平均分配重量
+      const totalPackageWeight = packageSize;
+      totalWeight = totalPackageWeight;
+      selectedTastes.forEach(tasteId => {
+        const taste = tastes.find(t => t.id === tasteId);
+        if (taste) {
+          const weightPerTaste = totalPackageWeight / selectedTastes.length;
+          // 从配方中获取对应口味的成本（元/g）
+          const recipe = recipes.find(r => r.name === taste.name);
+          console.log('Found recipe for', taste.name, ':', recipe);
+          const unitPrice = recipe?.costPerGram || taste.unitPrice || taste.cost || 0;
+          console.log('Unit price for', taste.name, ':', unitPrice);
+          materialCost += weightPerTaste * unitPrice;
+          console.log('Material cost so far:', materialCost);
+        }
+      });
+    }
+
+    console.log('Final material cost:', materialCost);
+
+    // 计算包装成本
+    const packagingCost = calculatePackagingCost(independentPackagingCount, outerPackagingCount, cartonCount);
+    console.log('Packaging cost:', packagingCost);
+    console.log('Independent packaging count:', independentPackagingCount);
+    console.log('Outer packaging count:', outerPackagingCount);
+    console.log('Carton count:', cartonCount);
+
+    // 计算运费
+    let shippingCostTotal = actualShippingCost;
+
+    // 计算总成本
+    const totalCost = materialCost + packagingCost + shippingCostTotal;
+
+    // 计算利润
+    const profit = actualPrice - totalCost;
+    const profitRate = actualPrice > 0 ? (profit / actualPrice * 100) : 0;
+
     // 创建订单对象
     const order = {
       id: Date.now(),
@@ -1867,14 +1982,18 @@ const OrderEntry = () => {
           weight: useCustomWeights ? (tasteWeights[id] || 0) : packageSize / selectedTastes.length
         };
       }),
-      totalWeight: calculation.totalWeight,
-      totalCost: calculation.totalCost,
-      profit: calculation.profit,
-      profitRate: calculation.profitRate,
+      totalWeight,
+      totalCost,
+      materialCost,
+      packagingCost,
+      profit,
+      profitRate,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       shipped: false // 初始化发货状态为未发货
     };
+
+    console.log('Order object to be saved:', order);
 
     // 使用AppContext中的addOrder方法保存订单
     try {
@@ -2555,7 +2674,7 @@ const OrderEntry = () => {
                     />
                     <span className="taste-name">{taste.name}</span>
                     <span style={{ marginLeft: 'auto', color: '#999', fontSize: '12px' }}>
-                      {(taste.cost || 0).toFixed(2)}元/克
+                      {(taste.unitPrice || taste.cost || 0).toFixed(2)}元/克
                     </span>
                     {useCustomWeights && selectedTastes.includes(taste.id) && (
                       <InputNumber

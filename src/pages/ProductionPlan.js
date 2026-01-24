@@ -773,21 +773,25 @@ const ProductionPlan = () => {
                 pagination={false}
                 scroll={{ x: 'max-content' }}
                 size="small"
+                rowKey="taste"
                 expandable={{
                   expandedRowKeys,
                   onExpand: (expanded, record) => {
                     if (expanded) {
-                      setExpandedRowKeys([...expandedRowKeys, record.taste]);
+                      setExpandedRowKeys(prev => [...prev, record.taste]);
                     } else {
-                      setExpandedRowKeys(expandedRowKeys.filter(key => key !== record.taste));
+                      setExpandedRowKeys(prev => prev.filter(key => key !== record.taste));
                     }
                   },
                   expandedRowRender: (record) => {
                     // 过滤出包含该口味的订单
                     const tasteOrders = orders.filter(order => {
                       if (order.isFamilyBox) {
-                        return true; // 全家福订单包含所有口味
+                        // 全家福订单：检查是否选择了该口味
+                        return selectedCustomers.includes(order.customerName) && 
+                               tasteSelections[order.id]?.[record.taste];
                       } else if (order.selectedTastes) {
+                        // 非全家福订单：检查是否包含该口味
                         return order.selectedTastes.some(taste => taste.name === record.taste);
                       }
                       return false;
@@ -796,7 +800,9 @@ const ProductionPlan = () => {
                     // 渲染客户信息表格
                     return (
                       <div style={{ margin: '16px 0' }}>
-                        <h4 style={{ marginBottom: '8px', color: '#666' }}>购买该口味的客户信息</h4>
+                        <h4 style={{ marginBottom: '8px', color: '#666', fontWeight: 'bold' }}>
+                          购买「{record.taste}」口味的客户信息
+                        </h4>
                         <Table
                           columns={[
                             {
@@ -818,9 +824,37 @@ const ProductionPlan = () => {
                                 if (order.isFamilyBox) {
                                   return '全家福';
                                 } else if (order.selectedTastes) {
-                                  return order.selectedTastes.map(taste => taste.name).join('、');
+                                  return order.selectedTastes.map(taste => (
+                                    <span key={taste.name} style={{ 
+                                      marginRight: '8px',
+                                      color: taste.name === record.taste ? '#1890ff' : '#666',
+                                      fontWeight: taste.name === record.taste ? 'bold' : 'normal'
+                                    }}>
+                                      {taste.name}
+                                    </span>
+                                  ));
                                 }
                                 return '未知';
+                              }
+                            },
+                            {
+                              title: '该口味克数',
+                              key: 'tasteWeight',
+                              render: (_, order) => {
+                                if (order.isFamilyBox) {
+                                  // 全家福订单：平均分配重量
+                                  const totalWeight = order.totalWeight || 0;
+                                  const selectedTasteCount = Object.keys(tasteSelections[order.id] || {}).filter(
+                                    tasteName => tasteSelections[order.id][tasteName]
+                                  ).length;
+                                  const perTasteWeight = selectedTasteCount > 0 ? totalWeight / selectedTasteCount : 0;
+                                  return perTasteWeight.toFixed(2);
+                                } else if (order.selectedTastes) {
+                                  // 非全家福订单：查找该口味的重量
+                                  const taste = order.selectedTastes.find(t => t.name === record.taste);
+                                  return taste ? taste.weight.toFixed(2) : '0.00';
+                                }
+                                return '0.00';
                               }
                             },
                             {

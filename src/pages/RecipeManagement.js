@@ -43,12 +43,13 @@ const RecipeManagement = () => {
     }
   }, []);
   
-  // 计算每种原材料的平均价格
+  // 计算材料单价映射
   const materialPrices = useMemo(() => {
     const prices = {};
     materials.forEach(material => {
-      if (material.unitPrice && material.unitPrice > 0) {
-        prices[material.name] = material.unitPrice;
+      // 优先使用unitPrice字段，如果没有则使用cost字段
+      if ((material.unitPrice && material.unitPrice > 0) || (material.cost && material.cost > 0)) {
+        prices[material.name] = material.unitPrice || material.cost;
       } else {
         prices[material.name] = 0;
       }
@@ -222,8 +223,14 @@ const RecipeManagement = () => {
   // 自动保存口味库存
   const autoSaveTasteStock = () => {
     try {
+      // 确保所有库存值都是数字
+      const validatedStock = Object.entries(tasteStock).reduce((acc, [key, value]) => {
+        acc[key] = parseFloat(value) || 0;
+        return acc;
+      }, {});
+      
       // 将口味库存数据存储到本地存储
-      localStorage.setItem('tasteStock', JSON.stringify(tasteStock));
+      localStorage.setItem('tasteStock', JSON.stringify(validatedStock));
       message.success('口味库存已自动保存');
     } catch (error) {
       console.error('自动保存口味库存失败:', error);
@@ -234,8 +241,14 @@ const RecipeManagement = () => {
   // 保存口味库存
   const saveTasteStock = () => {
     try {
+      // 确保所有库存值都是数字
+      const validatedStock = Object.entries(tasteStock).reduce((acc, [key, value]) => {
+        acc[key] = parseFloat(value) || 0;
+        return acc;
+      }, {});
+      
       // 将口味库存数据存储到本地存储
-      localStorage.setItem('tasteStock', JSON.stringify(tasteStock));
+      localStorage.setItem('tasteStock', JSON.stringify(validatedStock));
       message.success('口味库存保存成功');
     } catch (error) {
       console.error('保存口味库存失败:', error);
@@ -257,25 +270,34 @@ const RecipeManagement = () => {
 
   // 确认增加库存
   const confirmAddStock = () => {
-    if (addStockAmount <= 0) {
+    const amount = parseFloat(addStockAmount) || 0;
+    if (amount <= 0) {
       message.error('请输入大于0的数值');
       return;
     }
     
     setTasteStock(prev => {
       const currentStock = prev[currentTaste] || 0;
-      const newStock = currentStock + addStockAmount;
-      return {
+      const newStock = currentStock + amount;
+      const updatedStock = {
         ...prev,
         [currentTaste]: newStock
       };
+      
+      // 立即保存更新后的库存
+      try {
+        localStorage.setItem('tasteStock', JSON.stringify(updatedStock));
+        message.success('口味库存已自动保存');
+      } catch (error) {
+        console.error('自动保存口味库存失败:', error);
+        message.error('自动保存口味库存失败，请重试');
+      }
+      
+      return updatedStock;
     });
     
     setAddStockModalVisible(false);
-    message.success(`已成功为${currentTaste}增加${addStockAmount}克库存`);
-    
-    // 自动保存库存
-    setTimeout(autoSaveTasteStock, 100);
+    message.success(`已成功为${currentTaste}增加${amount}克库存`);
   };
 
   const tableColumns = [

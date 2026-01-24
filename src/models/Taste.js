@@ -55,7 +55,7 @@ Taste.validate = (taste) => {
     errors.push('口味名称不能为空且必须是字符串');
   }
   
-  if (typeof taste.cost !== 'number' || taste.cost < 0) {
+  if (typeof (taste.unitPrice || taste.cost) !== 'number' || (taste.unitPrice || taste.cost) < 0) {
     errors.push('成本必须是非负数字');
   }
   

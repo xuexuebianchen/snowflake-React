@@ -115,13 +115,9 @@ const MaterialInventory = () => {
             purchase.weight,
             purchase.id,
             `旧版本购买记录: ${purchase.date} - 金额: ${purchase.amount}元`,
-            '系统'
+            '系统',
+            purchase.amount  // 传递金额参数，用于计算单位成本
           );
-          
-          // 更新原材料的成本
-          updateMaterial(material.id, {
-            cost: unitCost
-          });
         }
       });
       
@@ -361,40 +357,13 @@ const MaterialInventory = () => {
   const handleStockIn = async (values) => {
     const { quantity, amount, unit, referenceId, note } = values;
     try {
-      // 执行入库操作
+      // 执行入库操作 - dataService.js 会自动计算加权平均单价
       await materialStockIn(selectedMaterial.id, quantity, referenceId, note, '系统', amount);
       
-      // 使用加权平均法计算新的单位成本
-      // 获取所有该原材料的购买记录
-      const purchases = materialStockChanges
-        .filter(change => change.materialId === selectedMaterial.id && change.type === 'purchase');
-      
-      // 计算总成本和总数量
-      let totalCost = 0;
-      let totalQuantity = 0;
-      
-      purchases.forEach(purchase => {
-        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
-        if (amountMatch) {
-          totalCost += parseFloat(amountMatch[1]);
-        }
-        totalQuantity += purchase.quantity;
-      });
-      
-      // 计算加权平均单位成本
-      const unitCost = totalQuantity > 0 ? totalCost / totalQuantity : 0;
-      
-      // 更新原材料的成本和单位（如果单位为空或发生变化）
-      const updateData = {
-        cost: unitCost
-      };
-      
-      // 如果原材料没有单位，或者单位发生变化，则更新单位
-      if (!selectedMaterial.unit || selectedMaterial.unit !== unit) {
-        updateData.unit = unit;
+      // 只更新单位信息（如果需要）
+      if (unit && (!selectedMaterial.unit || selectedMaterial.unit !== unit)) {
+        await updateMaterial(selectedMaterial.id, { unit });
       }
-      
-      await updateMaterial(selectedMaterial.id, updateData);
       
       message.success('购买记录添加成功！库存已自动更新！');
       setIsStockInModalVisible(false);
@@ -877,29 +846,6 @@ const MaterialInventory = () => {
       const detailedNote = `${note ? `${note}，` : ''}金额: ${amount}元`;
       await materialStockIn(material.id, weight, '', detailedNote, '系统', amount);
       
-      // 使用加权平均法计算新的单位成本
-      // 获取所有该原材料的购买记录
-      const purchases = materialStockChanges
-        .filter(change => change.materialId === material.id && change.type === 'purchase');
-      
-      // 计算总成本和总数量
-      let totalCost = 0;
-      let totalQuantity = 0;
-      
-      purchases.forEach(purchase => {
-        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
-        if (amountMatch) {
-          totalCost += parseFloat(amountMatch[1]);
-        }
-        totalQuantity += purchase.quantity;
-      });
-      
-      // 计算加权平均单位成本
-      const unitCost = totalQuantity > 0 ? totalCost / totalQuantity : 0;
-      
-      // 更新原材料的成本
-      await updateMaterial(material.id, { cost: unitCost });
-      
       message.success('购买记录添加成功！库存已自动更新！');
       setIsPurchaseModalVisible(false);
       purchaseForm.resetFields();
@@ -922,23 +868,8 @@ const MaterialInventory = () => {
           // 删除对应的库存变动记录
           await deleteMaterialStockChange(purchase.id);
           
-          // 更新原材料的成本（重新计算平均成本）
-          const material = materials.find(m => m.id === purchase.materialId);
-          if (material) {
-            const purchases = materialStockChanges
-              .filter(change => change.materialId === material.id && change.type === 'purchase')
-              .filter(change => change.id !== purchase.id);
-            
-            if (purchases.length > 0) {
-              const totalAmount = purchases.reduce((sum, p) => sum + (p.amount || 0), 0);
-              const totalWeight = purchases.reduce((sum, p) => sum + p.quantity, 0);
-              const newUnitCost = totalWeight > 0 ? totalAmount / totalWeight : 0;
-              
-              await updateMaterial(material.id, { cost: newUnitCost });
-            } else {
-              await updateMaterial(material.id, { cost: 0 });
-            }
-          }
+          // 材料出库后，dataService.js 会自动重新计算单位成本
+          // 不需要手动更新，因为 materialStockOut 操作会触发相关逻辑
           
           message.success('购买记录已删除！库存已自动调整！');
         } catch (error) {
@@ -959,8 +890,6 @@ const MaterialInventory = () => {
         return;
       }
       
-      // 执行入库操作，使用新的带有成本计算的stockIn方法
-      const unitPrice = quantity > 0 ? amount / quantity : 0;
       // 在备注中添加金额信息，以便后续渲染时能正确提取
       const detailedNote = `${note ? `${note}，` : ''}金额: ${amount}元`;
       const stockInSuccess = packagingStockIn(
@@ -968,14 +897,35 @@ const MaterialInventory = () => {
         quantity,
         `packaging_purchase_${Date.now()}`,
         detailedNote,
-        '系统',
-        unitPrice
+        '系统'
       );
       
       if (!stockInSuccess) {
         message.error('包装材料入库失败');
         return;
       }
+      
+      // 计算所有该包装材料的购买记录的平均单价
+      const purchases = packagingStockChanges
+        .filter(change => change.packagingId === packagingItem.id && change.type === 'purchase');
+      
+      // 计算总成本和总数量
+      let totalCost = 0;
+      let totalQuantity = 0;
+      
+      purchases.forEach(purchase => {
+        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
+        if (amountMatch) {
+          totalCost += parseFloat(amountMatch[1]);
+        }
+        totalQuantity += purchase.quantity;
+      });
+      
+      // 计算平均单价
+      const averageUnitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
+      
+      // 更新包装材料的成本
+      await updatePackaging(packagingItem.id, { unitPrice: averageUnitPrice });
       
       message.success('包装购买记录添加成功！库存已自动更新！');
       setIsPackagingPurchaseModalVisible(false);
@@ -1007,8 +957,24 @@ const MaterialInventory = () => {
             await deletePackagingStockChange(purchase.id);
             
             // 更新包装材料的成本（重新计算平均成本）
-            // 暂时使用简单的方式，将成本重置为0
-            await updatePackaging(packagingItem.id, { unitPrice: 0 });
+            // 获取所有该包装材料的剩余购买记录
+            const remainingPurchases = packagingStockChanges
+              .filter(change => change.packagingId === packagingItem.id && change.type === 'purchase')
+              .filter(change => change.id !== purchase.id);
+            
+            if (remainingPurchases.length > 0) {
+              // 计算总成本和总数量
+              const totalAmount = remainingPurchases.reduce((sum, p) => {
+                const amountMatch = p.note.match(/金额: (\d+\.?\d*)元/);
+                return sum + (amountMatch ? parseFloat(amountMatch[1]) : 0);
+              }, 0);
+              const totalQuantity = remainingPurchases.reduce((sum, p) => sum + p.quantity, 0);
+              const newUnitCost = totalQuantity > 0 ? totalAmount / totalQuantity : 0;
+              
+              await updatePackaging(packagingItem.id, { unitPrice: newUnitCost });
+            } else {
+              await updatePackaging(packagingItem.id, { unitPrice: 0 });
+            }
           }
           
           message.success('包装购买记录已删除！库存已自动调整！');
@@ -1031,28 +997,8 @@ const MaterialInventory = () => {
       const referenceId = `PURCHASE_${Date.now()}`;
       const note = `金额: ${purchaseAmount}元`;
       
-      // 执行入库操作
+      // 执行入库操作 - dataService.js 会自动计算加权平均单价
       await materialStockIn(selectedPurchaseMaterial.id, purchaseWeight, referenceId, note, '系统', purchaseAmount);
-      
-      // 使用加权平均法计算新的单位成本
-      const purchases = materialStockChanges
-        .filter(change => change.materialId === selectedPurchaseMaterial.id && change.type === 'purchase');
-      
-      let totalCost = 0;
-      let totalQuantity = 0;
-      
-      purchases.forEach(purchase => {
-        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
-        if (amountMatch) {
-          totalCost += parseFloat(amountMatch[1]);
-        }
-        totalQuantity += purchase.quantity;
-      });
-      
-      const unitCost = totalQuantity > 0 ? totalCost / totalQuantity : 0;
-      
-      // 更新原材料的成本
-      await updateMaterial(selectedPurchaseMaterial.id, { cost: unitCost });
       
       message.success('购买记录添加成功！库存已自动更新！');
       
@@ -1078,6 +1024,28 @@ const MaterialInventory = () => {
       
       // 执行入库操作
       await packagingStockIn(selectedPackagingPurchase.id, packagingPurchaseQuantity, referenceId, note, '系统');
+      
+      // 计算所有该包装材料的购买记录的平均单价
+      const purchases = packagingStockChanges
+        .filter(change => change.packagingId === selectedPackagingPurchase.id && change.type === 'purchase');
+      
+      // 计算总成本和总数量
+      let totalCost = 0;
+      let totalQuantity = 0;
+      
+      purchases.forEach(purchase => {
+        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
+        if (amountMatch) {
+          totalCost += parseFloat(amountMatch[1]);
+        }
+        totalQuantity += purchase.quantity;
+      });
+      
+      // 计算平均单价
+      const averageUnitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
+      
+      // 更新包装材料的成本
+      await updatePackaging(selectedPackagingPurchase.id, { unitPrice: averageUnitPrice });
       
       message.success('包装购买记录添加成功！库存已自动更新！');
       

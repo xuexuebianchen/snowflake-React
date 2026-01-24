@@ -4,11 +4,13 @@ import { BarChartOutlined, DollarOutlined, ShoppingCartOutlined, UserOutlined, D
 import dayjs from 'dayjs';
 import { exportAnalyticsToExcel } from '../utils/excelExport';
 import DataService from '../utils/dataService';
+import { useAppContext } from '../contexts/AppContext';
 
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 const Analytics = () => {
+  const { tastes, recipes } = useAppContext();
   const [dateRange, setDateRange] = useState([
     dayjs().startOf('month'),
     dayjs().endOf('month')
@@ -38,6 +40,7 @@ const Analytics = () => {
 
   const calculateAnalytics = useCallback(() => {
     console.log('开始计算分析数据，订单数量:', orders.length);
+    console.log('Orders data:', orders);
     if (orders.length === 0) {
       setAnalyticsData({
         summary: {},
@@ -51,21 +54,25 @@ const Analytics = () => {
 
     const [startDate, endDate] = dateRange;
     const filteredOrders = orders.filter(order => {
-      const orderDate = dayjs(order.createdAt);
+      // 使用orderDate字段进行过滤，而不是createdAt
+      const orderDate = dayjs(order.orderDate || order.createdAt);
       return orderDate.isAfter(startDate.startOf('day')) && orderDate.isBefore(endDate.endOf('day'));
     });
 
     // 汇总统计
+    const totalRevenue = filteredOrders.reduce((sum, order) => sum + (order.actualPrice || order.price || 0), 0);
+    const totalProfit = filteredOrders.reduce((sum, order) => {
+      const { profit } = calculateOrderCostAndProfit(order);
+      return sum + profit;
+    }, 0);
+    
     const summary = {
       totalOrders: filteredOrders.length,
-      totalRevenue: filteredOrders.reduce((sum, order) => sum + (order.actualPrice || order.price || 0), 0),
-      totalProfit: filteredOrders.reduce((sum, order) => sum + order.profit, 0),
+      totalRevenue,
+      totalProfit,
       totalWeight: filteredOrders.reduce((sum, order) => sum + order.totalWeight, 0),
-      avgOrderValue: filteredOrders.length > 0 ? 
-        filteredOrders.reduce((sum, order) => sum + (order.actualPrice || order.price || 0), 0) / filteredOrders.length : 0,
-      profitRate: filteredOrders.length > 0 ?
-        (filteredOrders.reduce((sum, order) => sum + order.profit, 0) / 
-         filteredOrders.reduce((sum, order) => sum + (order.actualPrice || order.price || 0), 0) * 100) : 0,
+      avgOrderValue: filteredOrders.length > 0 ? totalRevenue / filteredOrders.length : 0,
+      profitRate: filteredOrders.length > 0 ? (totalProfit / totalRevenue * 100) : 0,
       uniqueCustomers: new Set(filteredOrders.map(order => order.customerName)).size,
       familyBoxCount: filteredOrders.filter(order => order.isFamilyBox).length
     };
@@ -73,7 +80,8 @@ const Analytics = () => {
     // 日度统计
     const dailyStats = {};
     filteredOrders.forEach(order => {
-      const date = dayjs(order.createdAt).format('YYYY-MM-DD');
+      // 使用orderDate字段作为统计日期，而不是createdAt
+      const date = order.orderDate || dayjs(order.createdAt).format('YYYY-MM-DD');
       if (!dailyStats[date]) {
         dailyStats[date] = {
           date,
@@ -85,7 +93,8 @@ const Analytics = () => {
       }
       dailyStats[date].orders += 1;
       dailyStats[date].revenue += (order.actualPrice || order.price || 0);
-      dailyStats[date].profit += order.profit;
+      const { profit } = calculateOrderCostAndProfit(order);
+      dailyStats[date].profit += profit;
       dailyStats[date].weight += order.totalWeight;
     });
 
@@ -199,6 +208,22 @@ const Analytics = () => {
 
   // 口味展开状态
   const [expandedTasteRows, setExpandedTasteRows] = useState(new Set());
+  
+  // 订单详情展开状态
+  const [expandedOrderRows, setExpandedOrderRows] = useState(new Set());
+  
+  // 包装数据
+  const [packagingData, setPackagingData] = useState([]);
+  
+  // 加载包装数据
+  useEffect(() => {
+    try {
+      const packaging = DataService.packaging.getAll();
+      setPackagingData(packaging);
+    } catch (error) {
+      console.error('加载包装数据失败:', error);
+    }
+  }, []);
 
   // 处理口味展开/收起
   const handleTasteExpand = (orderId) => {
@@ -209,6 +234,223 @@ const Analytics = () => {
       newExpandedTasteRows.add(orderId);
     }
     setExpandedTasteRows(newExpandedTasteRows);
+  };
+  
+  // 处理订单详情展开/收起
+  const handleOrderExpand = (orderId) => {
+    const newExpandedOrderRows = new Set(expandedOrderRows);
+    if (newExpandedOrderRows.has(orderId)) {
+      newExpandedOrderRows.delete(orderId);
+    } else {
+      newExpandedOrderRows.add(orderId);
+    }
+    setExpandedOrderRows(newExpandedOrderRows);
+  };
+  
+  // 获取包装单价（根据原材料库存中的包装购买记录平均价计算）
+  const getPackagingUnitPrice = (type) => {
+    if (!type || type === '运费') return 0;
+    
+    // 从DataService中获取所有包装采购记录
+    const allPurchases = DataService.packaging.getAllPurchases();
+    
+    // 筛选出当前包装类型的采购记录
+    const typePurchases = allPurchases.filter(purchase => purchase.packagingType === type);
+    
+    if (typePurchases.length === 0) {
+      // 如果没有采购记录，尝试从packagingData中获取单价
+      const packaging = packagingData.find(pkg => pkg.name === type);
+      return packaging ? packaging.unitPrice : 0;
+    }
+    
+    // 计算总金额和总数量
+    const totalAmount = typePurchases.reduce((sum, purchase) => sum + purchase.price, 0);
+    const totalQuantity = typePurchases.reduce((sum, purchase) => sum + purchase.quantity, 0);
+    
+    // 计算平均单价
+    return totalQuantity > 0 ? totalAmount / totalQuantity : 0;
+  };
+
+  // 计算订单的实时成本和利润
+  const calculateOrderCostAndProfit = (order) => {
+    // 计算原材料成本
+    let materialCost = 0;
+    if (order.selectedTastes && order.selectedTastes.length > 0) {
+      // 检查是否包含中奖口味
+      const hasWinningTaste = order.selectedTastes.some(taste => taste.name === '中奖');
+      
+      if (hasWinningTaste) {
+        // 如果包含中奖口味，按照全家福的成本计算
+        // 获取所有非中奖口味
+        const nonWinningTastes = tastes.filter(taste => taste.name !== '中奖');
+        if (nonWinningTastes.length > 0) {
+          // 计算全家福的平均成本
+          const totalPackageWeight = order.totalWeight || 0;
+          const weightPerTaste = totalPackageWeight / nonWinningTastes.length;
+          nonWinningTastes.forEach(taste => {
+            // 从配方管理中获取对应口味的成本信息
+            const recipe = recipes.find(r => r.name === taste.name);
+            const tasteCost = recipe?.costPerGram || taste.unitPrice || taste.cost || 0;
+            materialCost += weightPerTaste * tasteCost;
+          });
+        }
+      } else {
+        // 正常计算各口味成本
+        order.selectedTastes.forEach(taste => {
+          // 从配方管理中获取对应口味的成本信息
+          const recipe = recipes.find(r => r.name === taste.name);
+          // 从全局tastes数据中获取口味的成本信息作为备选
+          const globalTaste = tastes.find(t => t.id === taste.id);
+          const tasteCost = recipe?.costPerGram || globalTaste?.unitPrice || globalTaste?.cost || 0;
+          materialCost += (taste.weight || 0) * tasteCost;
+        });
+      }
+    }
+    
+    // 计算包装成本
+    let packagingCost = 0;
+    if (order.independentPackagingCount > 0) {
+      packagingCost += getPackagingUnitPrice('独立包装') * order.independentPackagingCount;
+    }
+    if (order.outerPackagingCount > 0) {
+      const outerPackagingType = order.outerPackagingType || '外包装';
+      packagingCost += getPackagingUnitPrice(outerPackagingType) * order.outerPackagingCount;
+    }
+    if (order.cartonCount > 0) {
+      const cartonPackagingType = order.cartonPackagingType || '纸皮箱';
+      packagingCost += getPackagingUnitPrice(cartonPackagingType) * order.cartonCount;
+    }
+    
+    // 计算总成本
+    const totalCost = materialCost + packagingCost + (order.actualShippingCost || 0);
+    
+    // 计算利润
+    const profit = (order.actualPrice || order.price || 0) - totalCost;
+    
+    // 计算利润率
+    const profitRate = (order.actualPrice || order.price || 0) > 0 ? (profit / (order.actualPrice || order.price || 0)) * 100 : 0;
+    
+    return {
+      materialCost,
+      packagingCost,
+      totalCost,
+      profit,
+      profitRate
+    };
+  };
+
+  // 订单详情展开行渲染
+  const renderOrderDetail = (record) => {
+    const isExpanded = expandedOrderRows.has(record.id);
+    
+    if (!isExpanded) return null;
+    
+    // 计算包装成本
+    const packagingCosts = [];
+    
+    // 独立包装成本
+    if (record.independentPackagingCount > 0) {
+      const unitPrice = getPackagingUnitPrice('独立包装') || record.packagingCost || 0;
+      const totalCost = unitPrice * record.independentPackagingCount;
+      packagingCosts.push({
+        type: '独立包装',
+        count: record.independentPackagingCount,
+        unitPrice,
+        totalCost
+      });
+    }
+    
+    // 外包装成本
+    if (record.outerPackagingCount > 0) {
+      const outerPackagingType = record.outerPackagingType || '外包装';
+      const unitPrice = getPackagingUnitPrice(outerPackagingType) || getPackagingUnitPrice('外包装') || getPackagingUnitPrice('100G包装') || record.packagingCost || 0;
+      const totalCost = unitPrice * record.outerPackagingCount;
+      packagingCosts.push({
+        type: outerPackagingType,
+        count: record.outerPackagingCount,
+        unitPrice,
+        totalCost
+      });
+    }
+    
+    // 纸箱成本
+    if (record.cartonCount > 0) {
+      const cartonPackagingType = record.cartonPackagingType || '纸皮箱';
+      const unitPrice = getPackagingUnitPrice(cartonPackagingType) || getPackagingUnitPrice('纸皮箱') || getPackagingUnitPrice('100G纸箱') || record.packagingCost || 0;
+      const totalCost = unitPrice * record.cartonCount;
+      packagingCosts.push({
+        type: cartonPackagingType,
+        count: record.cartonCount,
+        unitPrice,
+        totalCost
+      });
+    }
+    
+    return (
+      <div style={{ padding: '16px', backgroundColor: '#f0f2f5', borderTop: '1px solid #e8e8e8' }}>
+        <div style={{ marginBottom: '16px' }}>
+          <h4 style={{ marginBottom: '8px' }}>购买详情</h4>
+          {record.selectedTastes && record.selectedTastes.length > 0 ? (
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {record.selectedTastes.map((taste, index) => {
+                let tasteCost = 0;
+                let totalCost = 0;
+                
+                // 检查是否是中奖口味
+                if (taste.name === '中奖') {
+                  // 中奖口味按照全家福的成本计算
+                  const nonWinningTastes = tastes.filter(t => t.name !== '中奖');
+                  if (nonWinningTastes.length > 0) {
+                    // 计算全家福的平均成本
+                    const totalPackageWeight = record.totalWeight || 0;
+                    const weightPerTaste = totalPackageWeight / nonWinningTastes.length;
+                    // 计算每个非中奖口味的成本，然后平均
+                    let totalFamilyCost = 0;
+                    nonWinningTastes.forEach(t => {
+                      const recipe = recipes.find(r => r.name === t.name);
+                      const tCost = recipe?.costPerGram || t.unitPrice || t.cost || 0;
+                      totalFamilyCost += weightPerTaste * tCost;
+                    });
+                    // 中奖口味的成本等于全家福的总成本
+                    totalCost = totalFamilyCost;
+                    tasteCost = totalFamilyCost / (taste.weight || weightPerTaste || 0);
+                  }
+                } else {
+                  // 正常口味的成本计算
+                  const recipe = recipes.find(r => r.name === taste.name);
+                  const globalTaste = tastes.find(t => t.id === taste.id);
+                  tasteCost = recipe?.costPerGram || globalTaste?.unitPrice || globalTaste?.cost || 0;
+                  totalCost = (taste.weight || 0) * tasteCost;
+                }
+                
+                return (
+                  <li key={index} style={{ marginBottom: '4px' }}>
+                    {taste.name} {taste.weight || 0}g 成本：¥{totalCost.toFixed(2)}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div>暂无口味信息</div>
+          )}
+        </div>
+        
+        <div>
+          <h4 style={{ marginBottom: '8px' }}>包装详情</h4>
+          {packagingCosts.length > 0 ? (
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {packagingCosts.map((item, index) => (
+                <li key={index} style={{ marginBottom: '4px' }}>
+                  {item.type}（{item.count}个） 单价：¥{item.unitPrice.toFixed(2)} 总成本：¥{item.totalCost.toFixed(2)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div>暂无包装信息</div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   const orderColumns = [
@@ -245,25 +487,31 @@ const Analytics = () => {
       dataIndex: 'materialCost',
       key: 'materialCost',
       width: 120,
-      render: (_, record) => `¥${((record.totalCost || 0) - (record.actualShippingCost || 0)).toFixed(2)}`
+      render: (_, record) => {
+        const { materialCost } = calculateOrderCostAndProfit(record);
+        return `¥${materialCost.toFixed(2)}`;
+      }
     },
     {
       title: '包装成本',
       dataIndex: 'packagingCost',
       key: 'packagingCost',
       width: 100,
-      render: (_, record) => `¥${((record.packagingCost || 0)).toFixed(2)}`
+      render: (_, record) => {
+        const { packagingCost } = calculateOrderCostAndProfit(record);
+        return `¥${packagingCost.toFixed(2)}`;
+      }
     },
     {
       title: '利润',
       dataIndex: 'profit',
       key: 'profit',
       width: 100,
-      render: (profit, record) => {
-        const actualProfit = record.profit || ((record.actualPrice || record.price || 0) - (record.totalCost || 0));
+      render: (_, record) => {
+        const { profit } = calculateOrderCostAndProfit(record);
         return (
-          <Text style={{ color: actualProfit >= 0 ? '#52c41a' : '#ff4d4f' }}>
-            ¥{actualProfit.toFixed(2)}
+          <Text style={{ color: profit >= 0 ? '#52c41a' : '#ff4d4f' }}>
+            ¥{profit.toFixed(2)}
           </Text>
         );
       }
@@ -627,8 +875,8 @@ const Analytics = () => {
               },
               expandedRowRender: (record) => {
                 const dateOrders = orders.filter(order => {
-                  if (!order.createdAt) return false;
-                  const orderDate = dayjs(order.createdAt).format('YYYY-MM-DD');
+                  // 使用orderDate字段进行匹配，而不是createdAt
+                  const orderDate = order.orderDate || dayjs(order.createdAt).format('YYYY-MM-DD');
                   return orderDate === record.date;
                 });
                 return (
@@ -643,6 +891,11 @@ const Analytics = () => {
                         pagination={false}
                         size="small"
                         rowKey={(order) => order.id}
+                        expandable={{
+                          expandedRowRender: (record) => renderOrderDetail(record),
+                          expandedRowKeys: Array.from(expandedOrderRows),
+                          onExpand: (expanded, record) => handleOrderExpand(record.id)
+                        }}
                       />
                     ) : (
                       <div style={{ padding: '16px', textAlign: 'center', color: '#999' }}>

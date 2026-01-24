@@ -4,6 +4,14 @@ import eventBus from './eventBus';
 
 import ApiService from './apiService';
 
+// 口味名称映射常量
+const TASTE_NAME_MAP = {
+  '全口味': '全家福',
+  '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
+  '抹茶双响炮': '五十铃抹茶双响炮',
+  '巧克力草莓': '加浓巧克力草莓'
+};
+
 // 初始化默认配方
 function initializeDefaultRecipes() {
   const defaultRecipes = [
@@ -46,7 +54,7 @@ function initializeDefaultRecipes() {
       ]
     },
     {
-      name: '巧克力草莓',
+      name: '加浓巧克力草莓',
       ingredients: [
         { material: '黄油', amount: 20 },
         { material: '椰子油', amount: 10 },
@@ -61,7 +69,7 @@ function initializeDefaultRecipes() {
       ]
     },
     {
-      name: '双倍厚乳芒果',
+      name: '厚乳芒果坚果',
       ingredients: [
         { material: '黄油', amount: 20 },
         { material: '椰子油', amount: 10 },
@@ -74,7 +82,7 @@ function initializeDefaultRecipes() {
       ]
     },
     {
-      name: '纯奥利奥奶芙(无小料)',
+      name: '纯奥利奥奶芙',
       ingredients: [
         { material: '黄油', amount: 20 },
         { material: '椰子油', amount: 10 },
@@ -92,6 +100,178 @@ function initializeDefaultRecipes() {
         { material: '奶粉', amount: 20 },
         { material: '奥利奥', amount: 70 },
         { material: '薄荷糖浆', amount: 5 }
+      ]
+    },
+    {
+      name: '薄荷巧克力奥利奥',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '奥利奥', amount: 70 },
+        { material: '巧克力', amount: 15 },
+        { material: '薄荷糖浆', amount: 5 }
+      ]
+    },
+    {
+      name: '五十铃抹茶草莓',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '抹茶粉', amount: 5 },
+        { material: '草莓干', amount: 25 }
+      ]
+    },
+    {
+      name: '五十铃抹茶奥利奥草莓',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '奥利奥', amount: 60 },
+        { material: '抹茶粉', amount: 5 },
+        { material: '草莓干', amount: 25 }
+      ]
+    },
+    {
+      name: '五十铃抹茶奥利奥蔓越莓',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '奥利奥', amount: 60 },
+        { material: '抹茶粉', amount: 5 },
+        { material: '蔓越莓', amount: 25 }
+      ]
+    },
+    {
+      name: '生椰拿铁',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '椰子粉', amount: 10 },
+        { material: '咖啡粉', amount: 5 }
+      ]
+    },
+    {
+      name: '芒果生椰厚乳',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '椰子粉', amount: 10 },
+        { material: '芒果', amount: 25 }
+      ]
+    },
+    {
+      name: '4倍巧克力布朗尼',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '巧克力', amount: 30 },
+        { material: '巧克力粉', amount: 8 }
+      ]
+    },
+    {
+      name: '海苔咸蛋黄肉松',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '海苔', amount: 10 },
+        { material: '咸蛋黄', amount: 15 },
+        { material: '肉松', amount: 20 }
+      ]
+    },
+    {
+      name: '全家福',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 40 },
+        { material: '奥利奥', amount: 30 },
+        { material: '草莓干', amount: 15 },
+        { material: '蔓越莓', amount: 15 },
+        { material: '巴旦木', amount: 10 },
+        { material: '蓝瓜子', amount: 10 }
+      ]
+    },
+    {
+      name: '五十铃抹茶双响炮',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '抹茶粉', amount: 5 },
+        { material: '草莓干', amount: 15 },
+        { material: '蔓越莓', amount: 15 }
+      ]
+    },
+    {
+      name: '香芋紫薯酸奶',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '香芋粉', amount: 10 },
+        { material: '紫薯粉', amount: 10 },
+        { material: '酸奶粉', amount: 5 }
+      ]
+    },
+    {
+      name: '五十铃抹茶无花果',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '抹茶粉', amount: 5 },
+        { material: '无花果', amount: 25 }
+      ]
+    },
+    {
+      name: '中奖',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '饼干', amount: 50 },
+        { material: '草莓干', amount: 15 },
+        { material: '蔓越莓', amount: 15 }
+      ]
+    },
+    {
+      name: '纯奥利奥蛋糕',
+      ingredients: [
+        { material: '黄油', amount: 20 },
+        { material: '椰子油', amount: 10 },
+        { material: '棉花糖', amount: 100 },
+        { material: '奶粉', amount: 20 },
+        { material: '奥利奥', amount: 90 }
       ]
     }
   ];
@@ -196,21 +376,31 @@ const DataService = {
       try {
         let orders = storage.get('orders', []);
         
+        // 打印订单数据结构
+        console.log('Raw orders from localStorage:', orders);
+        
         // 自动转换全口味为全家福
         orders = orders.map(order => {
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
+          // 打印每个订单的结构
+          console.log('Order structure:', {
+            id: order.id,
+            customerName: order.customerName,
+            orderDate: order.orderDate,
+            packageSize: order.packageSize,
+            actualPrice: order.actualPrice,
+            totalCost: order.totalCost,
+            materialCost: order.materialCost,
+            packagingCost: order.packagingCost,
+            profit: order.profit,
+            selectedTastes: order.selectedTastes,
+            createdAt: order.createdAt
+          });
           
           // 检查订单是否有制作清单
           if (order.productionList && Array.isArray(order.productionList)) {
             // 更新制作清单中的口味名称
             const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
               if (newTaste !== item.taste) {
                 return { ...item, taste: newTaste };
               }
@@ -228,7 +418,7 @@ const DataService = {
           
           // 检查订单是否直接有taste字段
           if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
             if (newTaste !== order.taste) {
               return {
                 ...order,
@@ -242,7 +432,7 @@ const DataService = {
           if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
             const updatedSelectedTastes = order.selectedTastes.map(taste => {
               if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
                 if (newName !== taste.name) {
                   return { ...taste, name: newName };
                 }
@@ -273,19 +463,11 @@ const DataService = {
         
         // 自动转换全口味为全家福
         if (order) {
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
-          
           // 检查订单是否有制作清单
           if (order.productionList && Array.isArray(order.productionList)) {
             // 更新制作清单中的口味名称
             const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
               if (newTaste !== item.taste) {
                 return { ...item, taste: newTaste };
               }
@@ -303,7 +485,7 @@ const DataService = {
           
           // 检查订单是否直接有taste字段
           if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
             if (newTaste !== order.taste) {
               order = {
                 ...order,
@@ -317,7 +499,7 @@ const DataService = {
           if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
             const updatedSelectedTastes = order.selectedTastes.map(taste => {
               if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
                 if (newName !== taste.name) {
                   return { ...taste, name: newName };
                 }
@@ -346,76 +528,12 @@ const DataService = {
         const apiData = await ApiService.orders.getAll();
         if (apiData) {
           // 自动转换全口味为全家福
-          const updatedApiData = apiData.map(order => {
-            // 检查订单是否有制作清单
-            if (order.productionList && Array.isArray(order.productionList)) {
-              // 更新制作清单中的口味名称
-              const updatedProductionList = order.productionList.map(item => {
-                if (item.taste === '全口味') {
-                  return { ...item, taste: '全家福' };
-                }
-                return item;
-              });
-              
-              // 更新订单
-              return {
-                ...order,
-                productionList: updatedProductionList,
-                // 如果订单是全口味，标记为全家福订单
-                isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-              };
-            }
-            
-            // 检查订单是否直接有taste字段
-            if (order.taste === '全口味') {
-              return {
-                ...order,
-                taste: '全家福',
-                isFamilyBox: true
-              };
-            }
-            
-            // 检查订单是否有selectedTastes字段
-            if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-              const updatedSelectedTastes = order.selectedTastes.map(taste => {
-                if (taste.name === '全口味') {
-                  return { ...taste, name: '全家福' };
-                }
-                return taste;
-              });
-              
-              return {
-                ...order,
-                selectedTastes: updatedSelectedTastes,
-                isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-              };
-            }
-            
-            return order;
-          });
-          
-          // 将API数据同步到本地存储
-          storage.set('orders', updatedApiData);
-          return updatedApiData;
-        }
-        // 回退到本地存储
-        let orders = storage.get('orders', []);
-        
-        // 自动转换全口味为全家福
-        orders = orders.map(order => {
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
-          
+        const updatedApiData = apiData.map(order => {
           // 检查订单是否有制作清单
           if (order.productionList && Array.isArray(order.productionList)) {
             // 更新制作清单中的口味名称
             const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
               if (newTaste !== item.taste) {
                 return { ...item, taste: newTaste };
               }
@@ -433,7 +551,7 @@ const DataService = {
           
           // 检查订单是否直接有taste字段
           if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
             if (newTaste !== order.taste) {
               return {
                 ...order,
@@ -447,7 +565,70 @@ const DataService = {
           if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
             const updatedSelectedTastes = order.selectedTastes.map(taste => {
               if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
+                if (newName !== taste.name) {
+                  return { ...taste, name: newName };
+                }
+              }
+              return taste;
+            });
+            
+            return {
+              ...order,
+              selectedTastes: updatedSelectedTastes,
+              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
+            };
+          }
+          
+          return order;
+        });
+          
+          // 将API数据同步到本地存储
+          storage.set('orders', updatedApiData);
+          return updatedApiData;
+        }
+        // 回退到本地存储
+        let orders = storage.get('orders', []);
+        
+        // 自动转换全口味为全家福
+        orders = orders.map(order => {
+          // 检查订单是否有制作清单
+          if (order.productionList && Array.isArray(order.productionList)) {
+            // 更新制作清单中的口味名称
+            const updatedProductionList = order.productionList.map(item => {
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
+              if (newTaste !== item.taste) {
+                return { ...item, taste: newTaste };
+              }
+              return item;
+            });
+            
+            // 更新订单
+            return {
+              ...order,
+              productionList: updatedProductionList,
+              // 如果订单是全口味，标记为全家福订单
+              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
+            };
+          }
+          
+          // 检查订单是否直接有taste字段
+          if (order.taste) {
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
+            if (newTaste !== order.taste) {
+              return {
+                ...order,
+                taste: newTaste,
+                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
+              };
+            }
+          }
+          
+          // 检查订单是否有selectedTastes字段
+          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
+            const updatedSelectedTastes = order.selectedTastes.map(taste => {
+              if (taste.name) {
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
                 if (newName !== taste.name) {
                   return { ...taste, name: newName };
                 }
@@ -473,19 +654,11 @@ const DataService = {
         
         // 自动转换全口味为全家福
         orders = orders.map(order => {
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
-          
           // 检查订单是否有制作清单
           if (order.productionList && Array.isArray(order.productionList)) {
             // 更新制作清单中的口味名称
             const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
               if (newTaste !== item.taste) {
                 return { ...item, taste: newTaste };
               }
@@ -503,7 +676,7 @@ const DataService = {
           
           // 检查订单是否直接有taste字段
           if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
             if (newTaste !== order.taste) {
               return {
                 ...order,
@@ -517,7 +690,7 @@ const DataService = {
           if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
             const updatedSelectedTastes = order.selectedTastes.map(taste => {
               if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
                 if (newName !== taste.name) {
                   return { ...taste, name: newName };
                 }
@@ -544,66 +717,58 @@ const DataService = {
         const apiData = await ApiService.orders.getById(id);
         if (apiData) {
           // 自动转换全口味为全家福
-          let order = apiData;
-          
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
-          
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            order = {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              order = {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
+        let order = apiData;
+        
+        // 检查订单是否有制作清单
+        if (order.productionList && Array.isArray(order.productionList)) {
+          // 更新制作清单中的口味名称
+          const updatedProductionList = order.productionList.map(item => {
+            const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
+            if (newTaste !== item.taste) {
+              return { ...item, taste: newTaste };
             }
-          }
+            return item;
+          });
           
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
+          // 更新订单
+          order = {
+            ...order,
+            productionList: updatedProductionList,
+            // 如果订单是全口味，标记为全家福订单
+            isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
+          };
+        }
+        
+        // 检查订单是否直接有taste字段
+        if (order.taste) {
+          const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
+          if (newTaste !== order.taste) {
             order = {
               ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
+              taste: newTaste,
+              isFamilyBox: order.isFamilyBox || order.taste === '全口味'
             };
           }
+        }
+        
+        // 检查订单是否有selectedTastes字段
+        if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
+          const updatedSelectedTastes = order.selectedTastes.map(taste => {
+            if (taste.name) {
+              const newName = TASTE_NAME_MAP[taste.name] || taste.name;
+              if (newName !== taste.name) {
+                return { ...taste, name: newName };
+              }
+            }
+            return taste;
+          });
+          
+          order = {
+            ...order,
+            selectedTastes: updatedSelectedTastes,
+            isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
+          };
+        }
           
           return order;
         }
@@ -613,19 +778,11 @@ const DataService = {
         
         // 自动转换全口味为全家福
         if (order) {
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
-          
           // 检查订单是否有制作清单
           if (order.productionList && Array.isArray(order.productionList)) {
             // 更新制作清单中的口味名称
             const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
               if (newTaste !== item.taste) {
                 return { ...item, taste: newTaste };
               }
@@ -643,7 +800,7 @@ const DataService = {
           
           // 检查订单是否直接有taste字段
           if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
             if (newTaste !== order.taste) {
               order = {
                 ...order,
@@ -657,7 +814,7 @@ const DataService = {
           if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
             const updatedSelectedTastes = order.selectedTastes.map(taste => {
               if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
                 if (newName !== taste.name) {
                   return { ...taste, name: newName };
                 }
@@ -681,19 +838,11 @@ const DataService = {
         
         // 自动转换全口味为全家福
         if (order) {
-          // 定义口味名称映射
-          const tasteNameMap = {
-            '全口味': '全家福',
-            '纯奥利奥奶芙(无小料)': '纯奥利奥奶芙',
-            '抹茶双响炮': '五十铃抹茶双响炮',
-            '巧克力草莓': '加浓巧克力草莓'
-          };
-          
           // 检查订单是否有制作清单
           if (order.productionList && Array.isArray(order.productionList)) {
             // 更新制作清单中的口味名称
             const updatedProductionList = order.productionList.map(item => {
-              const newTaste = tasteNameMap[item.taste] || item.taste;
+              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
               if (newTaste !== item.taste) {
                 return { ...item, taste: newTaste };
               }
@@ -711,7 +860,7 @@ const DataService = {
           
           // 检查订单是否直接有taste字段
           if (order.taste) {
-            const newTaste = tasteNameMap[order.taste] || order.taste;
+            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
             if (newTaste !== order.taste) {
               order = {
                 ...order,
@@ -725,7 +874,7 @@ const DataService = {
           if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
             const updatedSelectedTastes = order.selectedTastes.map(taste => {
               if (taste.name) {
-                const newName = tasteNameMap[taste.name] || taste.name;
+                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
                 if (newName !== taste.name) {
                   return { ...taste, name: newName };
                 }
@@ -753,6 +902,10 @@ const DataService = {
           totalWeight: Math.max(1, parseFloat(order.totalWeight) || 0),
           // 确保totalCost是数字
           totalCost: parseFloat(order.totalCost) || 0,
+          // 确保materialCost是数字
+          materialCost: parseFloat(order.materialCost) || 0,
+          // 确保packagingCost是数字
+          packagingCost: parseFloat(order.packagingCost) || 0,
           // 确保profit是数字
           profit: parseFloat(order.profit) || 0,
           // 确保createdAt是有效日期
@@ -795,6 +948,10 @@ const DataService = {
           totalWeight: Math.max(1, parseFloat(order.totalWeight) || 0),
           // 确保totalCost是数字
           totalCost: parseFloat(order.totalCost) || 0,
+          // 确保materialCost是数字
+          materialCost: parseFloat(order.materialCost) || 0,
+          // 确保packagingCost是数字
+          packagingCost: parseFloat(order.packagingCost) || 0,
           // 确保profit是数字
           profit: parseFloat(order.profit) || 0,
           // 确保createdAt是有效日期
@@ -857,6 +1014,10 @@ const DataService = {
           totalWeight: Math.max(1, parseFloat(order.totalWeight) || 0),
           // 确保totalCost是数字
           totalCost: parseFloat(order.totalCost) || 0,
+          // 确保materialCost是数字
+          materialCost: parseFloat(order.materialCost) || 0,
+          // 确保packagingCost是数字
+          packagingCost: parseFloat(order.packagingCost) || 0,
           // 确保profit是数字
           profit: parseFloat(order.profit) || 0,
           // 确保createdAt是有效日期
@@ -1168,7 +1329,21 @@ const DataService = {
   tastes: {
     getAll: () => {
       try {
-        return storage.get('tastes', []);
+        let tastes = storage.get('tastes', []);
+        // 确保所有口味都有unitPrice字段，而不是cost字段
+        tastes = tastes.map(taste => {
+          if (taste.cost !== undefined && taste.unitPrice === undefined) {
+            return {
+              ...taste,
+              unitPrice: taste.cost,
+              cost: undefined
+            };
+          }
+          return taste;
+        });
+        // 保存更新后的口味数据
+        storage.set('tastes', tastes);
+        return tastes;
       } catch (error) {
         console.error('Error getting all tastes:', error);
         return [];
@@ -1177,7 +1352,19 @@ const DataService = {
     getById: (id) => {
       try {
         const tastes = storage.get('tastes', []);
-        return tastes.find(taste => taste.id === id) || null;
+        let taste = tastes.find(taste => taste.id === id) || null;
+        // 确保口味有unitPrice字段，而不是cost字段
+        if (taste && taste.cost !== undefined && taste.unitPrice === undefined) {
+          taste = {
+            ...taste,
+            unitPrice: taste.cost,
+            cost: undefined
+          };
+          // 保存更新后的口味数据
+          const updatedTastes = tastes.map(t => t.id === id ? taste : t);
+          storage.set('tastes', updatedTastes);
+        }
+        return taste;
       } catch (error) {
         console.error(`Error getting taste by id ${id}:`, error);
         return null;
@@ -1187,6 +1374,11 @@ const DataService = {
       try {
         if (!taste || typeof taste !== 'object' || !taste.name) {
           throw new Error('Invalid taste data');
+        }
+        // 确保使用unitPrice字段，而不是cost字段
+        if (taste.cost !== undefined) {
+          taste.unitPrice = taste.cost;
+          delete taste.cost;
         }
         const tastes = storage.get('tastes', []);
         tastes.push(taste);
@@ -1205,12 +1397,22 @@ const DataService = {
         if (!updates || typeof updates !== 'object') {
           throw new Error('Invalid update data');
         }
+        // 确保使用unitPrice字段，而不是cost字段
+        if (updates.cost !== undefined) {
+          updates.unitPrice = updates.cost;
+          delete updates.cost;
+        }
         const tastes = storage.get('tastes', []);
         const index = tastes.findIndex(taste => taste.id === id);
         if (index === -1) return false;
         
         const oldTaste = tastes[index];
         const newTaste = { ...oldTaste, ...updates, updatedAt: new Date().toISOString() };
+        // 确保新口味使用unitPrice字段，而不是cost字段
+        if (newTaste.cost !== undefined) {
+          newTaste.unitPrice = newTaste.cost;
+          delete newTaste.cost;
+        }
         tastes[index] = newTaste;
         
         // 同步更新所有相关数据
@@ -1303,9 +1505,20 @@ const DataService = {
         if (!Array.isArray(tastes)) {
           throw new Error('Invalid tastes data');
         }
-        const success = storage.set('tastes', tastes);
+        // 确保所有口味都有unitPrice字段，而不是cost字段
+        const updatedTastes = tastes.map(taste => {
+          if (taste.cost !== undefined) {
+            return {
+              ...taste,
+              unitPrice: taste.cost,
+              cost: undefined
+            };
+          }
+          return taste;
+        });
+        const success = storage.set('tastes', updatedTastes);
         if (success) {
-          eventBus.publishDataChange('tastes', 'saveAll', tastes);
+          eventBus.publishDataChange('tastes', 'saveAll', updatedTastes);
         }
         return success;
       } catch (error) {
@@ -1338,6 +1551,11 @@ const DataService = {
         if (!spec || typeof spec !== 'object' || !spec.name) {
           throw new Error('Invalid specification data');
         }
+        // 确保使用unitPrice字段，而不是cost字段
+        if (spec.cost !== undefined) {
+          spec.unitPrice = spec.cost;
+          delete spec.cost;
+        }
         const specifications = storage.get('specifications', []);
         specifications.push(spec);
         const success = storage.set('specifications', specifications);
@@ -1355,14 +1573,52 @@ const DataService = {
         if (!updates || typeof updates !== 'object') {
           throw new Error('Invalid update data');
         }
+        // 确保使用unitPrice字段，而不是cost字段
+        if (updates.cost !== undefined) {
+          updates.unitPrice = updates.cost;
+          delete updates.cost;
+        }
         const specifications = storage.get('specifications', []);
         const index = specifications.findIndex(spec => spec.id === id);
         if (index === -1) return false;
         
-        specifications[index] = { ...specifications[index], ...updates, updatedAt: new Date().toISOString() };
+        const oldSpec = specifications[index];
+        const newSpec = { ...oldSpec, ...updates, updatedAt: new Date().toISOString() };
+        // 确保新规格使用unitPrice字段，而不是cost字段
+        if (newSpec.cost !== undefined) {
+          newSpec.unitPrice = newSpec.cost;
+          delete newSpec.cost;
+        }
+        specifications[index] = newSpec;
+        
+        // 同步更新所有相关数据
+        if (updates.name && updates.name !== oldSpec.name) {
+          // 更新订单中的规格名称
+          const orders = storage.get('orders', []);
+          const updatedOrders = orders.map(order => {
+            if (order.specification === oldSpec.name) {
+              return { ...order, specification: updates.name };
+            }
+            return order;
+          });
+          storage.set('orders', updatedOrders);
+          eventBus.publishDataChange('orders', 'update', { id: 'multiple', data: updatedOrders });
+          
+          // 更新生产记录中的规格名称
+          const productionRecords = storage.get('productionRecords', []);
+          const updatedProductionRecords = productionRecords.map(record => {
+            if (record.specification === oldSpec.name) {
+              return { ...record, specification: updates.name };
+            }
+            return record;
+          });
+          storage.set('productionRecords', updatedProductionRecords);
+          eventBus.publishDataChange('productionRecords', 'update', { id: 'multiple', data: updatedProductionRecords });
+        }
+        
         const success = storage.set('specifications', specifications);
         if (success) {
-          eventBus.publishDataChange('specifications', 'update', { id, data: specifications[index] });
+          eventBus.publishDataChange('specifications', 'update', { id, data: newSpec });
         }
         return success;
       } catch (error) {
@@ -1389,9 +1645,20 @@ const DataService = {
         if (!Array.isArray(specifications)) {
           throw new Error('Invalid specifications data');
         }
-        const success = storage.set('specifications', specifications);
+        // 确保所有规格都有unitPrice字段，而不是cost字段
+        const updatedSpecifications = specifications.map(spec => {
+          if (spec.cost !== undefined) {
+            return {
+              ...spec,
+              unitPrice: spec.cost,
+              cost: undefined
+            };
+          }
+          return spec;
+        });
+        const success = storage.set('specifications', updatedSpecifications);
         if (success) {
-          eventBus.publishDataChange('specifications', 'saveAll', specifications);
+          eventBus.publishDataChange('specifications', 'saveAll', updatedSpecifications);
         }
         return success;
       } catch (error) {
@@ -1548,6 +1815,14 @@ const DataService = {
         materials[materialIndex].currentStock = afterQuantity;
         materials[materialIndex].updatedAt = new Date().toISOString();
         
+        // 如果提供了金额，计算并更新加权平均单价
+        if (amount > 0) {
+          // 计算加权平均单价
+          const totalCost = (materials[materialIndex].unitPrice || 0) * beforeQuantity + amount;
+          const totalQuantity = afterQuantity;
+          materials[materialIndex].unitPrice = totalCost / totalQuantity;
+        }
+        
         // 保存库存更新
         if (!storage.set('materials', materials)) {
           throw new Error('Failed to update material stock');
@@ -1588,11 +1863,8 @@ const DataService = {
           throw new Error('Material not found');
         }
         
-        // 检查库存是否足够
+        // 不检查库存是否足够，允许库存变为负数
         const beforeQuantity = materials[materialIndex].currentStock;
-        if (beforeQuantity < quantity) {
-          throw new Error('Insufficient stock');
-        }
         
         // 更新库存
         const afterQuantity = beforeQuantity - quantity;

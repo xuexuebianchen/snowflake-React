@@ -124,6 +124,85 @@ const Settings = () => {
     }
   };
 
+  // 导出数据到本地文件
+  const handleExportData = () => {
+    try {
+      // 收集所有本地存储数据
+      const allData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        try {
+          allData[key] = JSON.parse(localStorage.getItem(key));
+        } catch (e) {
+          // 如果数据不是JSON格式，直接存储
+          allData[key] = localStorage.getItem(key);
+        }
+      }
+
+      // 创建JSON文件
+      const dataStr = JSON.stringify(allData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `snowflake-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      message.success('数据导出成功！');
+    } catch (error) {
+      console.error('导出数据错误:', error);
+      message.error('导出数据失败，请重试');
+    }
+  };
+
+  // 导入数据从本地文件
+  const handleImportData = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const importedData = JSON.parse(event.target.result);
+
+          // 确认导入操作
+          if (window.confirm('确定要导入数据吗？这将覆盖所有本地数据！')) {
+            // 清空本地存储
+            localStorage.clear();
+
+            // 导入数据
+            for (const key in importedData) {
+              if (Object.prototype.hasOwnProperty.call(importedData, key)) {
+                const value = importedData[key];
+                if (typeof value === 'string') {
+                  localStorage.setItem(key, value);
+                } else {
+                  localStorage.setItem(key, JSON.stringify(value));
+                }
+              }
+            }
+
+            message.success('数据导入成功！');
+            // 重新加载数据
+            loadInitialData();
+          }
+        } catch (error) {
+          console.error('导入数据错误:', error);
+          message.error('导入数据失败，请检查文件格式');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
   const handleAutoSyncChange = (checked) => {
     setAutoSync(checked);
     syncUtils.setAutoSync(checked);
@@ -527,7 +606,7 @@ const Settings = () => {
       title: '成本价（元/克）',
       dataIndex: 'cost',
       key: 'cost',
-      render: (cost) => `${cost.toFixed(2)}`
+      render: (cost) => `${(cost || 0).toFixed(2)}`
     },
     {
       title: '操作',
@@ -774,6 +853,22 @@ const Settings = () => {
                 disabled={!isOnline}
               >
                 从云端恢复
+              </Button>
+              <Button 
+                id="export-data-btn"
+                name="export-data-btn"
+                icon={<DatabaseOutlined />}
+                onClick={handleExportData}
+              >
+                导出数据
+              </Button>
+              <Button 
+                id="import-data-btn"
+                name="import-data-btn"
+                icon={<DatabaseOutlined />}
+                onClick={handleImportData}
+              >
+                导入数据
               </Button>
             </Space>
             

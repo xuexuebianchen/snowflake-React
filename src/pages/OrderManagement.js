@@ -8,7 +8,7 @@ import dayjs from 'dayjs';
 const { RangePicker } = DatePicker;
 
 const OrderManagement = () => {
-  const { orders, tastes, updateOrder, deleteOrder } = useAppContext();
+  const { orders, tastes, recipes, materials, packaging, updateOrder, deleteOrder } = useAppContext();
   const [loading] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
   const [form] = Form.useForm();
@@ -356,6 +356,96 @@ const OrderManagement = () => {
     setSelectedRowKeys([]);
   };
 
+  // 获取材料单价映射
+  const getMaterialPrices = () => {
+    const prices = {};
+    materials.forEach(material => {
+      prices[material.name] = material.unitPrice || material.cost || 0;
+    });
+    return prices;
+  };
+
+  // 根据味道名称获取对应的配方
+  const getRecipeByTasteName = (tasteName) => {
+    return recipes.find(recipe => recipe.name === tasteName);
+  };
+
+  // 计算味道的原材料成本详情
+  const calculateTasteCostDetails = (tasteName, actualWeight) => {
+    const recipe = getRecipeByTasteName(tasteName);
+    const materialPrices = getMaterialPrices();
+    
+    if (!recipe || !recipe.ingredients) {
+      return [];
+    }
+    
+    // 计算换算比例：实际购买重量 / 配方总重量
+    const ratio = recipe.totalWeight > 0 ? actualWeight / recipe.totalWeight : 0;
+    
+    return recipe.ingredients.map(ingredient => {
+      const unitPrice = materialPrices[ingredient.material] || 0;
+      const actualAmount = ingredient.amount * ratio;
+      const cost = unitPrice * actualAmount;
+      return {
+        ...ingredient,
+        actualAmount,
+        unitPrice,
+        cost
+      };
+    });
+  };
+
+  // 获取包装材料单价
+  const getPackagingUnitPrice = (packagingName) => {
+    const packagingItem = packaging.find(p => p.name === packagingName);
+    return packagingItem?.unitPrice || 0;
+  };
+
+  // 根据订单中的包装数量和类型计算实际包装成本
+  const calculateActualPackagingCost = (record) => {
+    const packagingCosts = [];
+    
+    // 计算独立包装成本
+    if (record.independentPackagingCount > 0) {
+      const unitPrice = getPackagingUnitPrice('独立包装') || record.packagingCost || 0;
+      const totalCost = unitPrice * record.independentPackagingCount;
+      packagingCosts.push({
+        type: '独立包装',
+        count: record.independentPackagingCount,
+        unitPrice,
+        totalCost
+      });
+    }
+    
+    // 计算外包装成本
+    if (record.outerPackagingCount > 0) {
+      const outerPackagingType = record.outerPackagingType || '外包装';
+      const unitPrice = getPackagingUnitPrice(outerPackagingType) || getPackagingUnitPrice('外包装') || getPackagingUnitPrice('100G包装') || record.packagingCost || 0;
+      const totalCost = unitPrice * record.outerPackagingCount;
+      packagingCosts.push({
+        type: outerPackagingType,
+        count: record.outerPackagingCount,
+        unitPrice,
+        totalCost
+      });
+    }
+    
+    // 计算纸皮箱成本
+    if (record.cartonCount > 0) {
+      const cartonPackagingType = record.cartonPackagingType || '纸皮箱';
+      const unitPrice = getPackagingUnitPrice(cartonPackagingType) || getPackagingUnitPrice('纸皮箱') || getPackagingUnitPrice('100G纸箱') || record.packagingCost || 0;
+      const totalCost = unitPrice * record.cartonCount;
+      packagingCosts.push({
+        type: cartonPackagingType,
+        count: record.cartonCount,
+        unitPrice,
+        totalCost
+      });
+    }
+    
+    return packagingCosts;
+  };
+
   const columns = [
     {   title: '客户姓名',
       dataIndex: 'customerName',
@@ -542,7 +632,99 @@ const OrderManagement = () => {
       title: '价格',
       dataIndex: 'actualPrice',
       key: 'actualPrice',
-      render: (price) => price ? `¥${price.toFixed(2)}` : '¥0.00',
+      render: (price, record) => {
+        const isExpanded = expandedRows.has(`price_${record.id}`);
+        return (
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span>{price ? `¥${price.toFixed(2)}` : '¥0.00'}</span>
+              <Tooltip title={isExpanded ? '收起' : '查看详细成本'}>
+                <Button
+                  type="text"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const newExpandedRows = new Set(expandedRows);
+                    if (newExpandedRows.has(`price_${record.id}`)) {
+                      newExpandedRows.delete(`price_${record.id}`);
+                    } else {
+                      newExpandedRows.add(`price_${record.id}`);
+                    }
+                    setExpandedRows(newExpandedRows);
+                  }}
+                  style={{ padding: 0, color: '#1890ff' }}
+                >
+                  {isExpanded ? (
+                    <><UpOutlined /></>
+                  ) : (
+                    <><DownOutlined /></>
+                  )}
+                </Button>
+              </Tooltip>
+            </div>
+            {isExpanded && (
+              <div style={{ marginTop: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 4, fontSize: '12px' }}>
+                <div style={{ marginBottom: 8 }}>
+                  <h5 style={{ marginBottom: 4, fontWeight: '500' }}>详细成本信息</h5>
+                  {record.selectedTastes && record.selectedTastes.map(taste => (
+                    <div key={taste?.id || Math.random()} style={{ marginBottom: 4 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span>{taste?.name || '未知口味'}</span>
+                        <Button
+                          type="text"
+                          size="small"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            const newExpandedRows = new Set(expandedRows);
+                            if (newExpandedRows.has(`taste_${record.id}_${taste?.id || Math.random()}`)) {
+                              newExpandedRows.delete(`taste_${record.id}_${taste?.id || Math.random()}`);
+                            } else {
+                              newExpandedRows.add(`taste_${record.id}_${taste?.id || Math.random()}`);
+                            }
+                            setExpandedRows(newExpandedRows);
+                          }}
+                          style={{ padding: 0, color: '#1890ff', fontSize: '10px' }}
+                        >
+                          {expandedRows.has(`taste_${record.id}_${taste?.id || Math.random()}`) ? '收起' : '展开'}
+                        </Button>
+                      </div>
+                      {expandedRows.has(`taste_${record.id}_${taste?.id || Math.random()}`) && (
+                        <div style={{ marginLeft: 16, marginTop: 4 }}>
+                          {(() => {
+                            const actualWeight = taste?.weight || 0;
+                            const costDetails = calculateTasteCostDetails(taste?.name || '', actualWeight);
+                            if (costDetails.length === 0) {
+                              return <div style={{ color: '#999' }}>暂无原材料信息</div>;
+                            }
+                            return costDetails.map((ingredient, index) => (
+                              <div key={index}>
+                                {ingredient.material} {(ingredient.actualAmount || 0).toFixed(1)}g 成本：¥{(ingredient.cost || 0).toFixed(2)}
+                              </div>
+                            ));
+                          })()}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: 8 }}>
+                  <h5 style={{ marginBottom: 4, fontWeight: '500' }}>包装成本</h5>
+                  {(() => {
+                    const packagingCosts = calculateActualPackagingCost(record);
+                    if (packagingCosts.length === 0) {
+                      return <div style={{ color: '#999' }}>暂无包装成本信息</div>;
+                    }
+                    return packagingCosts.map((item, index) => (
+                      <div key={index}>
+                        {item.type}（{item.count}个） 单价：¥{(item.unitPrice || 0).toFixed(2)} 总成本：¥{(item.totalCost || 0).toFixed(2)}
+                      </div>
+                    ));
+                  })()}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      },
       sorter: (a, b) => (a.actualPrice || 0) - (b.actualPrice || 0)
     },
     {

@@ -110,7 +110,7 @@ function AppContent() {
     {
       key: 'material-inventory',
       icon: <StockOutlined />,
-      label: '原材料库存',
+      label: '库存管理',
       path: '/material-inventory'
     },
     {

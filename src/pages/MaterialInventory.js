@@ -897,35 +897,14 @@ const MaterialInventory = () => {
         quantity,
         `packaging_purchase_${Date.now()}`,
         detailedNote,
-        '系统'
+        '系统',
+        amount
       );
       
       if (!stockInSuccess) {
         message.error('包装材料入库失败');
         return;
       }
-      
-      // 计算所有该包装材料的购买记录的平均单价
-      const purchases = packagingStockChanges
-        .filter(change => change.packagingId === packagingItem.id && change.type === 'purchase');
-      
-      // 计算总成本和总数量
-      let totalCost = 0;
-      let totalQuantity = 0;
-      
-      purchases.forEach(purchase => {
-        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
-        if (amountMatch) {
-          totalCost += parseFloat(amountMatch[1]);
-        }
-        totalQuantity += purchase.quantity;
-      });
-      
-      // 计算平均单价
-      const averageUnitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
-      
-      // 更新包装材料的成本
-      await updatePackaging(packagingItem.id, { unitPrice: averageUnitPrice });
       
       message.success('包装购买记录添加成功！库存已自动更新！');
       setIsPackagingPurchaseModalVisible(false);
@@ -947,34 +926,8 @@ const MaterialInventory = () => {
           // 查找包装材料
           const packagingItem = packaging.find(p => p.id === purchase.packagingId);
           if (packagingItem) {
-            // 检查库存是否足够
-            if (packagingItem.currentStock >= purchase.quantity) {
-              // 执行出库操作（减少相应数量）
-              await packagingStockOut(purchase.packagingId, purchase.quantity, '', '删除包装购买记录', '系统');
-            }
-            
-            // 删除对应的包装库存变动记录
+            // 删除对应的包装库存变动记录 - deletePackagingStockChange会自动重新计算加权平均单价并调整库存
             await deletePackagingStockChange(purchase.id);
-            
-            // 更新包装材料的成本（重新计算平均成本）
-            // 获取所有该包装材料的剩余购买记录
-            const remainingPurchases = packagingStockChanges
-              .filter(change => change.packagingId === packagingItem.id && change.type === 'purchase')
-              .filter(change => change.id !== purchase.id);
-            
-            if (remainingPurchases.length > 0) {
-              // 计算总成本和总数量
-              const totalAmount = remainingPurchases.reduce((sum, p) => {
-                const amountMatch = p.note.match(/金额: (\d+\.?\d*)元/);
-                return sum + (amountMatch ? parseFloat(amountMatch[1]) : 0);
-              }, 0);
-              const totalQuantity = remainingPurchases.reduce((sum, p) => sum + p.quantity, 0);
-              const newUnitCost = totalQuantity > 0 ? totalAmount / totalQuantity : 0;
-              
-              await updatePackaging(packagingItem.id, { unitPrice: newUnitCost });
-            } else {
-              await updatePackaging(packagingItem.id, { unitPrice: 0 });
-            }
           }
           
           message.success('包装购买记录已删除！库存已自动调整！');
@@ -1022,30 +975,8 @@ const MaterialInventory = () => {
       const referenceId = `PACKAGING_PURCHASE_${Date.now()}`;
       const note = `金额: ${packagingPurchaseAmount}元`;
       
-      // 执行入库操作
-      await packagingStockIn(selectedPackagingPurchase.id, packagingPurchaseQuantity, referenceId, note, '系统');
-      
-      // 计算所有该包装材料的购买记录的平均单价
-      const purchases = packagingStockChanges
-        .filter(change => change.packagingId === selectedPackagingPurchase.id && change.type === 'purchase');
-      
-      // 计算总成本和总数量
-      let totalCost = 0;
-      let totalQuantity = 0;
-      
-      purchases.forEach(purchase => {
-        const amountMatch = purchase.note.match(/金额: (\d+\.?\d*)元/);
-        if (amountMatch) {
-          totalCost += parseFloat(amountMatch[1]);
-        }
-        totalQuantity += purchase.quantity;
-      });
-      
-      // 计算平均单价
-      const averageUnitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
-      
-      // 更新包装材料的成本
-      await updatePackaging(selectedPackagingPurchase.id, { unitPrice: averageUnitPrice });
+      // 执行入库操作 - dataService.js 会自动计算加权平均单价
+      await packagingStockIn(selectedPackagingPurchase.id, packagingPurchaseQuantity, referenceId, note, '系统', packagingPurchaseAmount);
       
       message.success('包装购买记录添加成功！库存已自动更新！');
       

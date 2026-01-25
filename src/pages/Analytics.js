@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, DatePicker, Row, Col, Statistic, Table, Select, Space, Tag, Progress, Typography, Button, Tooltip } from 'antd';
 import { BarChartOutlined, DollarOutlined, ShoppingCartOutlined, UserOutlined, DownloadOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -10,7 +10,7 @@ const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 const Analytics = () => {
-  const { tastes, recipes } = useAppContext();
+  const { tastes, recipes, materials, packaging } = useAppContext();
   const [dateRange, setDateRange] = useState([
     dayjs().startOf('month'),
     dayjs().endOf('month')
@@ -25,6 +25,146 @@ const Analytics = () => {
     customerStats: []
   });
   const [expandedRowKeys, setExpandedRowKeys] = useState([]);
+
+  // 包装数据（从AppContext中获取）
+  const packagingData = packaging || [];
+
+  // 材料单价映射（用于按配方计算成本）
+  const materialPrices = useMemo(() => {
+    const prices = {};
+    (materials || []).forEach(material => {
+      const p = material.unitPrice ?? material.cost ?? 0;
+      prices[material.name] = typeof p === 'number' && p > 0 ? p : 0;
+    });
+    return prices;
+  }, [materials]);
+
+  // 各配方成本（元/克），按材料单价计算，供成本为 0 时回退
+  const recipeCosts = useMemo(() => {
+    return (recipes || []).map(recipe => {
+      let totalCost = 0;
+      const totalWeight = recipe.totalWeight ?? (recipe.ingredients || []).reduce((s, ing) => s + (ing.amount || 0), 0);
+      (recipe.ingredients || []).forEach(ing => {
+        const price = materialPrices[ing.material] || 0;
+        totalCost += (ing.amount || 0) * price;
+      });
+      const costPerGram = totalWeight > 0 ? totalCost / totalWeight : 0;
+      return { ...recipe, totalCost, totalWeight, costPerGram };
+    });
+  }, [recipes, materialPrices]);
+
+  // 获取包装单价（根据原材料库存中的包装购买记录平均价计算）
+  const getPackagingUnitPrice = useCallback((type) => {
+    if (!type || type === '运费') return 0;
+    
+    // 首先尝试从packaging中获取单价（这是根据库存变动记录计算的加权平均单价）
+    const packagingItem = packaging?.find(pkg => pkg.name === type);
+    if (packagingItem && typeof packagingItem.unitPrice === 'number' && packagingItem.unitPrice > 0) {
+      return packagingItem.unitPrice;
+    }
+    
+    // 如果packaging中没有单价，尝试从库存变动记录中计算
+    const allStockChanges = DataService.packagingStockChanges?.getAll() || [];
+    
+    // 筛选出当前包装类型的购买记录
+    const typePurchases = allStockChanges.filter(change => {
+      // 查找对应的包装材料
+      const pkg = packaging?.find(p => p.id === change.packagingId);
+      return change.type === 'purchase' && pkg && pkg.name === type;
+    });
+    
+    if (typePurchases.length === 0) {
+      return 0;
+    }
+    
+    // 计算总金额和总数量
+    const totalAmount = typePurchases.reduce((sum, change) => sum + (change.amount || 0), 0);
+    const totalQuantity = typePurchases.reduce((sum, change) => sum + change.quantity, 0);
+    
+    // 计算平均单价
+    return totalQuantity > 0 ? totalAmount / totalQuantity : 0;
+  }, [packaging]);
+
+  // 获取口味/配方单位成本（元/克）：优先配方材料成本，再口味设置
+  const getTasteCostPerGram = useCallback((tasteName, taste) => {
+    const r = recipeCosts.find(x => x.name === tasteName);
+    const fromRecipe = r?.costPerGram;
+    if (typeof fromRecipe === 'number' && fromRecipe > 0) return fromRecipe;
+    const t = tastes.find(x => x.id === taste?.id || x.name === tasteName);
+    return t?.unitPrice ?? t?.cost ?? 0;
+  }, [recipeCosts, tastes]);
+
+  // 计算订单的实时成本和利润
+  const calculateOrderCostAndProfit = useCallback((order) => {
+    let materialCost = 0;
+    const totalWeight = order.totalWeight || 0;
+    const isFamilyBox = !!order.isFamilyBox;
+    const hasWinningTaste = order.selectedTastes?.some(t => t.name === '中奖');
+
+    // 全家福订单（isFamilyBox）：统一用全家福成本 × 总重量；若无配方则用非中奖口味平均成本
+    if (isFamilyBox && totalWeight > 0) {
+      const familyRecipe = recipeCosts.find(r => r.name === '全家福');
+      let costPerGram = familyRecipe?.costPerGram;
+      if (typeof costPerGram !== 'number' || costPerGram <= 0) {
+        const nonWinning = (tastes || []).filter(t => t.name !== '中奖');
+        if (nonWinning.length > 0) {
+          costPerGram = nonWinning.reduce((s, t) => {
+            const c = getTasteCostPerGram(t.name, t);
+            return s + (typeof c === 'number' ? c : 0);
+          }, 0) / nonWinning.length;
+        } else {
+          costPerGram = 0;
+        }
+      }
+      materialCost = totalWeight * (costPerGram || 0);
+    } else if (order.selectedTastes && order.selectedTastes.length > 0) {
+      if (hasWinningTaste) {
+        const nonWinningTastes = (tastes || []).filter(t => t.name !== '中奖');
+        if (nonWinningTastes.length > 0 && totalWeight > 0) {
+          const weightPerTaste = totalWeight / nonWinningTastes.length;
+          nonWinningTastes.forEach(taste => {
+            materialCost += weightPerTaste * getTasteCostPerGram(taste.name, taste);
+          });
+        }
+      } else {
+        order.selectedTastes.forEach(taste => {
+          const costPerGram = getTasteCostPerGram(taste.name, taste);
+          materialCost += (taste.weight || 0) * (typeof costPerGram === 'number' ? costPerGram : 0);
+        });
+      }
+    }
+    
+    // 计算包装成本
+    let packagingCost = 0;
+    if (order.independentPackagingCount > 0) {
+      packagingCost += getPackagingUnitPrice('独立包装') * order.independentPackagingCount;
+    }
+    if (order.outerPackagingCount > 0) {
+      const outerPackagingType = order.outerPackagingType || '外包装';
+      packagingCost += getPackagingUnitPrice(outerPackagingType) * order.outerPackagingCount;
+    }
+    if (order.cartonCount > 0) {
+      const cartonPackagingType = order.cartonPackagingType || '纸皮箱';
+      packagingCost += getPackagingUnitPrice(cartonPackagingType) * order.cartonCount;
+    }
+    
+    // 计算总成本
+    const totalCost = materialCost + packagingCost + (order.actualShippingCost || 0);
+    
+    // 计算利润
+    const profit = (order.actualPrice || order.price || 0) - totalCost;
+    
+    // 计算利润率
+    const profitRate = (order.actualPrice || order.price || 0) > 0 ? (profit / (order.actualPrice || order.price || 0)) * 100 : 0;
+    
+    return {
+      materialCost,
+      packagingCost,
+      totalCost,
+      profit,
+      profitRate
+    };
+  }, [recipeCosts, tastes, getTasteCostPerGram, getPackagingUnitPrice, packaging]);
 
   const loadOrders = () => {
     console.log('开始加载订单数据');
@@ -170,7 +310,7 @@ const Analytics = () => {
       specStats: specStatsArray,
       customerStats: customerStatsArray
     });
-  }, [orders, dateRange]);
+  }, [orders, dateRange, tastes, recipeCosts, calculateOrderCostAndProfit, packaging]);
 
   useEffect(() => {
     console.log('组件初始化，调用loadOrders');
@@ -180,7 +320,7 @@ const Analytics = () => {
   useEffect(() => {
     console.log('orders或日期范围或周期变化，调用calculateAnalytics');
     calculateAnalytics();
-  }, [orders, dateRange, selectedPeriod, calculateAnalytics]);
+  }, [orders, dateRange, selectedPeriod, calculateAnalytics, packaging]);
 
   useEffect(() => {
     console.log('expandedRowKeys变化:', expandedRowKeys);
@@ -211,19 +351,6 @@ const Analytics = () => {
   
   // 订单详情展开状态
   const [expandedOrderRows, setExpandedOrderRows] = useState(new Set());
-  
-  // 包装数据
-  const [packagingData, setPackagingData] = useState([]);
-  
-  // 加载包装数据
-  useEffect(() => {
-    try {
-      const packaging = DataService.packaging.getAll();
-      setPackagingData(packaging);
-    } catch (error) {
-      console.error('加载包装数据失败:', error);
-    }
-  }, []);
 
   // 处理口味展开/收起
   const handleTasteExpand = (orderId) => {
@@ -245,98 +372,6 @@ const Analytics = () => {
       newExpandedOrderRows.add(orderId);
     }
     setExpandedOrderRows(newExpandedOrderRows);
-  };
-  
-  // 获取包装单价（根据原材料库存中的包装购买记录平均价计算）
-  const getPackagingUnitPrice = (type) => {
-    if (!type || type === '运费') return 0;
-    
-    // 从DataService中获取所有包装采购记录
-    const allPurchases = DataService.packaging.getAllPurchases();
-    
-    // 筛选出当前包装类型的采购记录
-    const typePurchases = allPurchases.filter(purchase => purchase.packagingType === type);
-    
-    if (typePurchases.length === 0) {
-      // 如果没有采购记录，尝试从packagingData中获取单价
-      const packaging = packagingData.find(pkg => pkg.name === type);
-      return packaging ? packaging.unitPrice : 0;
-    }
-    
-    // 计算总金额和总数量
-    const totalAmount = typePurchases.reduce((sum, purchase) => sum + purchase.price, 0);
-    const totalQuantity = typePurchases.reduce((sum, purchase) => sum + purchase.quantity, 0);
-    
-    // 计算平均单价
-    return totalQuantity > 0 ? totalAmount / totalQuantity : 0;
-  };
-
-  // 计算订单的实时成本和利润
-  const calculateOrderCostAndProfit = (order) => {
-    // 计算原材料成本
-    let materialCost = 0;
-    if (order.selectedTastes && order.selectedTastes.length > 0) {
-      // 检查是否包含中奖口味
-      const hasWinningTaste = order.selectedTastes.some(taste => taste.name === '中奖');
-      
-      if (hasWinningTaste) {
-        // 如果包含中奖口味，按照全家福的成本计算
-        // 获取所有非中奖口味
-        const nonWinningTastes = tastes.filter(taste => taste.name !== '中奖');
-        if (nonWinningTastes.length > 0) {
-          // 计算全家福的平均成本
-          const totalPackageWeight = order.totalWeight || 0;
-          const weightPerTaste = totalPackageWeight / nonWinningTastes.length;
-          nonWinningTastes.forEach(taste => {
-            // 从配方管理中获取对应口味的成本信息
-            const recipe = recipes.find(r => r.name === taste.name);
-            const tasteCost = recipe?.costPerGram || taste.unitPrice || taste.cost || 0;
-            materialCost += weightPerTaste * tasteCost;
-          });
-        }
-      } else {
-        // 正常计算各口味成本
-        order.selectedTastes.forEach(taste => {
-          // 从配方管理中获取对应口味的成本信息
-          const recipe = recipes.find(r => r.name === taste.name);
-          // 从全局tastes数据中获取口味的成本信息作为备选
-          const globalTaste = tastes.find(t => t.id === taste.id);
-          const tasteCost = recipe?.costPerGram || globalTaste?.unitPrice || globalTaste?.cost || 0;
-          materialCost += (taste.weight || 0) * tasteCost;
-        });
-      }
-    }
-    
-    // 计算包装成本
-    let packagingCost = 0;
-    if (order.independentPackagingCount > 0) {
-      packagingCost += getPackagingUnitPrice('独立包装') * order.independentPackagingCount;
-    }
-    if (order.outerPackagingCount > 0) {
-      const outerPackagingType = order.outerPackagingType || '外包装';
-      packagingCost += getPackagingUnitPrice(outerPackagingType) * order.outerPackagingCount;
-    }
-    if (order.cartonCount > 0) {
-      const cartonPackagingType = order.cartonPackagingType || '纸皮箱';
-      packagingCost += getPackagingUnitPrice(cartonPackagingType) * order.cartonCount;
-    }
-    
-    // 计算总成本
-    const totalCost = materialCost + packagingCost + (order.actualShippingCost || 0);
-    
-    // 计算利润
-    const profit = (order.actualPrice || order.price || 0) - totalCost;
-    
-    // 计算利润率
-    const profitRate = (order.actualPrice || order.price || 0) > 0 ? (profit / (order.actualPrice || order.price || 0)) * 100 : 0;
-    
-    return {
-      materialCost,
-      packagingCost,
-      totalCost,
-      profit,
-      profitRate
-    };
   };
 
   // 订单详情展开行渲染
@@ -393,39 +428,38 @@ const Analytics = () => {
           {record.selectedTastes && record.selectedTastes.length > 0 ? (
             <ul style={{ listStyle: 'none', padding: 0 }}>
               {record.selectedTastes.map((taste, index) => {
-                let tasteCost = 0;
                 let totalCost = 0;
-                
-                // 检查是否是中奖口味
+                const weight = taste.weight || 0;
+                const totalPackageWeight = record.totalWeight || 0;
                 if (taste.name === '中奖') {
-                  // 中奖口味按照全家福的成本计算
-                  const nonWinningTastes = tastes.filter(t => t.name !== '中奖');
-                  if (nonWinningTastes.length > 0) {
-                    // 计算全家福的平均成本
-                    const totalPackageWeight = record.totalWeight || 0;
+                  const nonWinningTastes = (tastes || []).filter(t => t.name !== '中奖');
+                  if (nonWinningTastes.length > 0 && totalPackageWeight > 0) {
                     const weightPerTaste = totalPackageWeight / nonWinningTastes.length;
-                    // 计算每个非中奖口味的成本，然后平均
                     let totalFamilyCost = 0;
                     nonWinningTastes.forEach(t => {
-                      const recipe = recipes.find(r => r.name === t.name);
-                      const tCost = recipe?.costPerGram || t.unitPrice || t.cost || 0;
-                      totalFamilyCost += weightPerTaste * tCost;
+                      totalFamilyCost += weightPerTaste * getTasteCostPerGram(t.name, t);
                     });
-                    // 中奖口味的成本等于全家福的总成本
                     totalCost = totalFamilyCost;
-                    tasteCost = totalFamilyCost / (taste.weight || weightPerTaste || 0);
                   }
+                } else if (record.isFamilyBox || taste.name === '全家福') {
+                  const familyRecipe = recipeCosts.find(r => r.name === '全家福');
+                  let costPerGram = familyRecipe?.costPerGram;
+                  if (typeof costPerGram !== 'number' || costPerGram <= 0) {
+                    const nonWinning = (tastes || []).filter(t => t.name !== '中奖');
+                    if (nonWinning.length > 0) {
+                      costPerGram = nonWinning.reduce((s, t) => s + getTasteCostPerGram(t.name, t), 0) / nonWinning.length;
+                    } else {
+                      costPerGram = 0;
+                    }
+                  }
+                  totalCost = (weight || totalPackageWeight) * (costPerGram || 0);
                 } else {
-                  // 正常口味的成本计算
-                  const recipe = recipes.find(r => r.name === taste.name);
-                  const globalTaste = tastes.find(t => t.id === taste.id);
-                  tasteCost = recipe?.costPerGram || globalTaste?.unitPrice || globalTaste?.cost || 0;
-                  totalCost = (taste.weight || 0) * tasteCost;
+                  const costPerGram = getTasteCostPerGram(taste.name, taste);
+                  totalCost = weight * (typeof costPerGram === 'number' ? costPerGram : 0);
                 }
-                
                 return (
                   <li key={index} style={{ marginBottom: '4px' }}>
-                    {taste.name} {taste.weight || 0}g 成本：¥{totalCost.toFixed(2)}
+                    {taste.name} {weight || 0}g 成本：¥{totalCost.toFixed(4)}
                   </li>
                 );
               })}
@@ -441,7 +475,7 @@ const Analytics = () => {
             <ul style={{ listStyle: 'none', padding: 0 }}>
               {packagingCosts.map((item, index) => (
                 <li key={index} style={{ marginBottom: '4px' }}>
-                  {item.type}（{item.count}个） 单价：¥{item.unitPrice.toFixed(2)} 总成本：¥{item.totalCost.toFixed(2)}
+                  {item.type}（{item.count}个） 单价：¥{item.unitPrice.toFixed(4)} 总成本：¥{item.totalCost.toFixed(4)}
                 </li>
               ))}
             </ul>
@@ -489,7 +523,7 @@ const Analytics = () => {
       width: 120,
       render: (_, record) => {
         const { materialCost } = calculateOrderCostAndProfit(record);
-        return `¥${materialCost.toFixed(2)}`;
+        return `¥${materialCost.toFixed(4)}`;
       }
     },
     {
@@ -499,7 +533,7 @@ const Analytics = () => {
       width: 100,
       render: (_, record) => {
         const { packagingCost } = calculateOrderCostAndProfit(record);
-        return `¥${packagingCost.toFixed(2)}`;
+        return `¥${packagingCost.toFixed(4)}`;
       }
     },
     {
@@ -511,7 +545,7 @@ const Analytics = () => {
         const { profit } = calculateOrderCostAndProfit(record);
         return (
           <Text style={{ color: profit >= 0 ? '#52c41a' : '#ff4d4f' }}>
-            ¥{profit.toFixed(2)}
+            ¥{profit.toFixed(4)}
           </Text>
         );
       }

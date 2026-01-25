@@ -4,7 +4,7 @@
     "海苔咸蛋黄肉松": 872,
     "4倍巧克力布朗尼": 42,
     "生椰拿铁": 89,
-    "五十铃抹茶草莓": 165.4,
+    "五十铃抹茶草莓": 310.4,
     "厚乳芒果坚果": 187.7,
     "蔓越莓坚果": 334.8,
     "加浓巧克力草莓": 447.2,
@@ -14,90 +14,101 @@
     "薄荷双重奥利奥": 404,
     "奥利奥草莓": 583.5,
     "香芋紫薯酸奶": 116.4,
-    "厚乳草莓巴旦木": 695,
-    "五十铃抹茶奥利奥草莓": 770
+    "厚乳草莓巴旦木": 935,
+    "五十铃抹茶奥利奥草莓": 770,
+    "五十铃抹茶无花果": 140,
+    "纯奥利奥奶糕": 118
   },
   "tastes": [
     {
       "id": "1768830833361.0051",
-      "updatedAt": "2026-01-19T23:14:27.890Z",
+      "updatedAt": "2026-01-23T22:49:25.391Z",
       "syncedAt": "2026-01-20T01:30:12.654Z",
       "lastModified": "2026-01-20T01:30:12.654Z",
       "name": "蔓越莓坚果",
       "dataVersion": "2.0",
-      "cost": 0
+      "unitPrice": 0.02180333390241853
     },
     {
       "id": "1768830833361.1575",
       "syncedAt": "2026-01-20T01:30:12.906Z",
       "lastModified": "2026-01-20T01:30:12.906Z",
       "name": "纯奥利奥奶糕",
-      "cost": 0.8,
-      "dataVersion": "2.0"
+      "dataVersion": "2.0",
+      "unitPrice": 0,
+      "updatedAt": "2026-01-23T22:49:32.865Z"
     },
     {
       "id": "1768830833361.227",
-      "cost": 0.8,
       "syncedAt": "2026-01-20T01:30:13.108Z",
       "dataVersion": "2.0",
       "lastModified": "2026-01-20T01:30:13.108Z",
-      "name": "五十铃抹茶奥利奥草莓"
+      "name": "五十铃抹茶奥利奥草莓",
+      "unitPrice": 0.023371185781572937,
+      "updatedAt": "2026-01-23T22:49:27.423Z"
     },
     {
       "id": "1768830833361.4011",
-      "cost": 0.8,
       "lastModified": "2026-01-20T01:30:12.794Z",
       "syncedAt": "2026-01-20T01:30:12.794Z",
       "name": "加浓巧克力草莓",
-      "dataVersion": "2.0"
+      "dataVersion": "2.0",
+      "unitPrice": 0.028674026143952924,
+      "updatedAt": "2026-01-23T22:49:27.725Z"
     },
     {
       "id": "1768830833361.4873",
-      "cost": 0.8,
       "name": "奥利奥草莓",
       "syncedAt": "2026-01-20T01:30:12.747Z",
       "lastModified": "2026-01-20T01:30:12.747Z",
-      "dataVersion": "2.0"
+      "dataVersion": "2.0",
+      "unitPrice": 0.02065832709160481,
+      "updatedAt": "2026-01-23T22:49:26.493Z"
     },
     {
       "id": "1768830833361.5715",
-      "cost": 0.8,
       "syncedAt": "2026-01-20T01:30:13.266Z",
       "name": "芒果生椰厚乳",
       "dataVersion": "2.0",
-      "lastModified": "2026-01-20T01:30:13.266Z"
+      "lastModified": "2026-01-20T01:30:13.266Z",
+      "unitPrice": 0.021158479727947082,
+      "updatedAt": "2026-01-23T22:49:28.064Z"
     },
     {
       "id": "1768830833361.6104",
       "lastModified": "2026-01-20T01:30:13.328Z",
       "dataVersion": "2.0",
-      "cost": 0.8,
       "name": "4倍巧克力布朗尼",
-      "syncedAt": "2026-01-20T01:30:13.328Z"
+      "syncedAt": "2026-01-20T01:30:13.328Z",
+      "unitPrice": 0.021215880397304075,
+      "updatedAt": "2026-01-23T22:49:28.370Z"
     },
     {
       "id": "1768830833361.6345",
       "dataVersion": "2.0",
       "name": "薄荷巧克力奥利奥",
-      "cost": 0.8,
       "syncedAt": "2026-01-20T01:30:13.015Z",
-      "lastModified": "2026-01-20T01:30:13.015Z"
+      "lastModified": "2026-01-20T01:30:13.015Z",
+      "unitPrice": 0.02192235547284487,
+      "updatedAt": "2026-01-23T22:49:28.722Z"
     },
     {
       "id": "1768830833361.6743",
       "syncedAt": "2026-01-20T01:30:12.953Z",
-      "cost": 0.8,
       "lastModified": "2026-01-20T01:30:12.953Z",
       "dataVersion": "2.0",
-      "name": "薄荷双重奥利奥"
+      "name": "薄荷双重奥利奥",
+      "unitPrice": 0.022120164447220883,
+      "updatedAt": "2026-01-23T22:49:26.871Z"
     },
     {
       "id": "1768830833361.7886",
-      "cost": 0.8,
       "lastModified": "2026-01-20T01:30:13.203Z",
       "dataVersion": "2.0",
       "name": "生椰拿铁",
-      "syncedAt": "2026-01-20T01:30:13.203Z"
+      "syncedAt": "2026-01-20T01:30:13.203Z",
+      "unitPrice": 0.023870468670534814,
+      "updatedAt": "2026-01-23T22:49:29.248Z"
     },
     {
       "id": "1768830833361.8545",
@@ -105,23 +116,26 @@
       "syncedAt": "2026-01-20T01:30:13.062Z",
       "lastModified": "2026-01-20T01:30:13.062Z",
       "dataVersion": "2.0",
-      "cost": 0.8
+      "unitPrice": 0.024134489339893875,
+      "updatedAt": "2026-01-23T22:49:29.630Z"
     },
     {
       "id": "1768830833361.8625",
       "dataVersion": "2.0",
-      "cost": 0.8,
       "syncedAt": "2026-01-20T01:30:12.700Z",
       "lastModified": "2026-01-20T01:30:12.700Z",
-      "name": "厚乳草莓巴旦木"
+      "name": "厚乳草莓巴旦木",
+      "unitPrice": 0.02313436416553042,
+      "updatedAt": "2026-01-23T22:49:33.188Z"
     },
     {
       "id": "1768830833361.9275",
       "syncedAt": "2026-01-20T01:30:12.858Z",
-      "cost": 0.8,
       "name": "厚乳芒果坚果",
       "dataVersion": "2.0",
-      "lastModified": "2026-01-20T01:30:12.858Z"
+      "lastModified": "2026-01-20T01:30:12.858Z",
+      "unitPrice": 0.020362713119692483,
+      "updatedAt": "2026-01-23T22:49:33.636Z"
     },
     {
       "id": "1768830833361.9546",
@@ -129,37 +143,47 @@
       "name": "五十铃抹茶奥利奥蔓越莓",
       "dataVersion": "2.0",
       "syncedAt": "2026-01-20T01:30:13.156Z",
-      "cost": 0.8
+      "unitPrice": 0.021749336785825597,
+      "updatedAt": "2026-01-23T22:49:34.518Z"
     },
     {
       "id": "1768830833361.9563",
       "syncedAt": "2026-01-20T01:30:13.389Z",
       "dataVersion": "2.0",
-      "cost": 0.2,
       "name": "海苔咸蛋黄肉松",
-      "lastModified": "2026-01-20T01:30:13.389Z"
+      "lastModified": "2026-01-20T01:30:13.389Z",
+      "unitPrice": 0.015961885742585946,
+      "updatedAt": "2026-01-23T22:49:34.254Z"
     },
     {
       "id": "taste_1768870176226_jtn3cavjx",
       "lastModified": "2026-01-20T01:30:13.436Z",
       "syncedAt": "2026-01-20T01:30:13.436Z",
       "name": "中奖",
-      "cost": 0.8
+      "unitPrice": 0,
+      "updatedAt": "2026-01-23T22:49:33.959Z"
     },
     {
       "id": "taste_1769001339140_jb1r8ejbg",
       "name": "香芋紫薯酸奶",
-      "cost": 1
+      "unitPrice": 0,
+      "updatedAt": "2026-01-23T22:49:32.535Z"
     },
     {
       "id": "taste_1769001356701_a2imqgyef",
       "name": "五十铃抹茶双响炮",
-      "cost": 1
+      "unitPrice": 0.022531844342814432,
+      "updatedAt": "2026-01-23T22:49:32.173Z"
     },
     {
       "id": "taste_1769009250359_kk2enu2lo",
       "name": "五十铃抹茶无花果",
-      "cost": 1
+      "unitPrice": 0,
+      "updatedAt": "2026-01-23T22:49:31.667Z"
+    },
+    {
+      "name": "全口味平均成本",
+      "unitPrice": 0.017508887112197034
     }
   ],
   "orders": [
@@ -201,7 +225,13 @@
       "notes": "",
       "isFamilyBox": false,
       "price": 20,
-      "lastModified": "2026-01-20T01:30:03.325Z"
+      "lastModified": "2026-01-20T01:30:03.325Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767434547525,
@@ -246,7 +276,13 @@
         }
       ],
       "lastModified": "2026-01-20T01:30:04.025Z",
-      "shipped": true
+      "shipped": true,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767434578904,
@@ -286,7 +322,13 @@
       "isShipping": true,
       "totalCost": 11.94,
       "price": 19.9,
-      "lastModified": "2026-01-20T01:30:04.207Z"
+      "lastModified": "2026-01-20T01:30:04.207Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767434608937,
@@ -331,7 +373,13 @@
         "name": 300,
         "id": "spec_1768866225495_3"
       },
-      "createdAt": "2026/1/3/18:03"
+      "createdAt": "2026/1/3/18:03",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767434674268,
@@ -371,12 +419,18 @@
         }
       ],
       "price": 19.9,
-      "profitRate": 40
+      "profitRate": 40,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767434724232,
-      "totalCost": 11.94,
-      "profit": 7.959999999999999,
+      "totalCost": 6.390000000000001,
+      "profit": 13.509999999999998,
       "profitRate": 40,
       "lastModified": "2026-01-20T01:30:04.774Z",
       "updatedAt": "2026-01-19T23:43:45.495Z",
@@ -401,7 +455,15 @@
           "id": "taste_1768866225495_dmy2ny8cl"
         }
       ],
-      "isFamilyBox": true
+      "isFamilyBox": true,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 12,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 2.49,
+      "packagingCost": 0.9
     },
     {
       "id": 1767434811031,
@@ -446,7 +508,13 @@
         }
       ],
       "lastModified": "2026-01-20T01:30:04.975Z",
-      "packageSize": 250
+      "packageSize": 250,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767434894818,
@@ -459,7 +527,7 @@
         "name": 150,
         "id": "spec_1768866225495_7"
       },
-      "totalCost": 11.94,
+      "totalCost": 6.390000000000001,
       "notes": "",
       "syncedAt": "2026-01-20T01:30:05.036Z",
       "profitRate": 40,
@@ -472,11 +540,19 @@
           "name": "全家福"
         }
       ],
-      "profit": 7.959999999999999,
+      "profit": 13.509999999999998,
       "isShipping": true,
       "customerName": "言九",
       "totalWeight": 150,
-      "packageSize": 150
+      "packageSize": 150,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 12,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 2.49,
+      "packagingCost": 0.9
     },
     {
       "id": 1767463853602,
@@ -531,7 +607,13 @@
       "updatedAt": "2026-01-19T23:43:45.495Z",
       "profit": 22.36,
       "profitRate": 40,
-      "isShipping": true
+      "isShipping": true,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 40,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767463896367,
@@ -561,7 +643,13 @@
       "price": 35,
       "totalCost": 21,
       "actualPrice": 35,
-      "customerName": "黄女士"
+      "customerName": "黄女士",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767463908918,
@@ -661,7 +749,13 @@
         "id": "spec_1768866225495_10"
       },
       "customerName": "黄女士",
-      "lastModified": "2026-01-20T01:30:05.287Z"
+      "lastModified": "2026-01-20T01:30:05.287Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767463968266,
@@ -756,7 +850,13 @@
       ],
       "isFamilyBox": false,
       "createdAt": "2026/1/4/02:12",
-      "isShipping": true
+      "isShipping": true,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767550044240,
@@ -856,7 +956,13 @@
       "profitRate": 40,
       "isFamilyBox": false,
       "lastModified": "2026-01-20T01:30:05.490Z",
-      "notes": ""
+      "notes": "",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767550263680,
@@ -901,7 +1007,13 @@
       "updatedAt": "2026-01-19T23:43:45.495Z",
       "profit": 9.16,
       "profitRate": 40,
-      "isShipping": true
+      "isShipping": true,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767698531528,
@@ -1001,7 +1113,13 @@
       "isShipping": true,
       "profitRate": 40,
       "customerName": "王佳佳",
-      "price": 66
+      "price": 66,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 52,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767698636197,
@@ -1046,12 +1164,18 @@
       "updatedAt": "2026-01-20T01:08:20.316Z",
       "profit": 9.16,
       "profitRate": 40,
-      "isShipping": true
+      "isShipping": true,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767698788291,
       "isShipping": true,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "specification": {
         "id": "spec_1768866225495_16",
         "name": 100
@@ -1066,29 +1190,41 @@
       "price": 5,
       "selectedTastes": [
         {
-          "id": "1768830833361.7886",
-          "name": "生椰拿铁",
+          "id": "winning",
+          "name": "中奖",
           "weight": 100
         }
       ],
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "actualPrice": 5,
       "lastModified": "2026-01-20T01:30:05.833Z",
       "syncedAt": "2026-01-20T01:30:05.833Z",
       "shipped": true,
-      "customerName": "刘静雯"
+      "customerName": "刘静雯",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1767698818198,
       "isShipping": true,
       "actualPrice": 5,
       "totalWeight": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "lastModified": "2026-01-20T01:30:05.881Z",
       "customerName": "罗",
       "price": 5,
       "notes": "中奖100G",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "specification": {
         "name": 100,
         "id": "spec_1768866225495_17"
@@ -1099,14 +1235,26 @@
       "syncedAt": "2026-01-20T01:30:05.881Z",
       "selectedTastes": [
         {
-          "id": "1768830833361.7886",
-          "name": "生椰拿铁",
+          "id": "winning",
+          "name": "中奖",
           "weight": 100
         }
       ],
       "shipped": true,
       "createdAt": "2026/1/6/19:26",
-      "packageSize": 100
+      "packageSize": 100,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1767698912293,
@@ -1118,8 +1266,8 @@
       },
       "selectedTastes": [
         {
-          "id": "1768830833361.7886",
-          "name": "生椰拿铁",
+          "id": "winning",
+          "name": "中奖",
           "weight": 100
         }
       ],
@@ -1130,13 +1278,25 @@
       "shipped": true,
       "totalWeight": 100,
       "updatedAt": "2026-01-19T23:43:45.495Z",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "lastModified": "2026-01-20T01:30:05.976Z",
       "profitRate": 40,
       "customerName": "摩斯",
       "packageSize": 100,
       "isFamilyBox": false,
-      "profit": 2
+      "profit": -0.47000000000000064,
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1767723019674,
@@ -1177,19 +1337,25 @@
       "profitRate": 40,
       "createdAt": "2026/1/7/02:10",
       "isFamilyBox": false,
-      "shippedAt": "2026-01-21T15:52:17.650Z"
+      "shippedAt": "2026-01-21T15:52:17.650Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767723040596,
       "isShipping": true,
       "actualPrice": 5,
       "totalWeight": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "lastModified": "2026-01-20T01:30:06.440Z",
       "customerName": "达拉崩崩",
       "price": 5,
       "notes": "100G随机口味！",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "specification": {
         "name": 100,
         "id": "spec_1768866225495_20"
@@ -1200,15 +1366,27 @@
       "syncedAt": "2026-01-20T01:30:06.440Z",
       "selectedTastes": [
         {
-          "name": "海苔咸蛋黄肉松",
-          "weight": 100,
-          "id": "1768830833361.9563"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "shipped": true,
       "createdAt": "2026/1/7/02:10",
       "packageSize": 100,
-      "shippedAt": "2026-01-21T15:52:17.652Z"
+      "shippedAt": "2026-01-21T15:52:17.652Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1767723105827,
@@ -1249,7 +1427,13 @@
       "shipped": true,
       "createdAt": "2026/1/7/02:11",
       "packageSize": 250,
-      "shippedAt": "2026-01-21T15:52:17.649Z"
+      "shippedAt": "2026-01-21T15:52:17.649Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767723151719,
@@ -1280,7 +1464,13 @@
       "isFamilyBox": false,
       "updatedAt": "2026-01-21T15:52:17.647Z",
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.647Z"
+      "shippedAt": "2026-01-21T15:52:17.647Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767723246833,
@@ -1326,7 +1516,13 @@
       "packageSize": 250,
       "shipped": true,
       "price": 25.9,
-      "shippedAt": "2026-01-21T15:52:17.645Z"
+      "shippedAt": "2026-01-21T15:52:17.645Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767728563969,
@@ -1372,7 +1568,13 @@
       "lastModified": "2026-01-20T01:30:06.782Z",
       "packageSize": 250,
       "isFamilyBox": false,
-      "shippedAt": "2026-01-21T15:52:17.644Z"
+      "shippedAt": "2026-01-21T15:52:17.644Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767728616273,
@@ -1413,7 +1615,13 @@
       "profitRate": 40,
       "price": 19.9,
       "customerName": "陈梅",
-      "shippedAt": "2026-01-21T15:52:17.643Z"
+      "shippedAt": "2026-01-21T15:52:17.643Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767728669664,
@@ -1459,7 +1667,13 @@
       "updatedAt": "2026-01-21T15:52:17.640Z",
       "createdAt": "2026/1/7/03:44",
       "totalCost": 15.54,
-      "shippedAt": "2026-01-21T15:52:17.640Z"
+      "shippedAt": "2026-01-21T15:52:17.640Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767728695687,
@@ -1505,11 +1719,17 @@
       "customerName": "刘大坑",
       "shipped": true,
       "updatedAt": "2026-01-21T15:52:17.641Z",
-      "shippedAt": "2026-01-21T15:52:17.641Z"
+      "shippedAt": "2026-01-21T15:52:17.641Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767810207562,
-      "profit": 11.2,
+      "profit": 19.95,
       "isShipping": true,
       "isFamilyBox": true,
       "profitRate": 40,
@@ -1528,7 +1748,7 @@
         }
       ],
       "syncedAt": "2026-01-20T01:30:07.018Z",
-      "totalCost": 16.8,
+      "totalCost": 8.05,
       "actualPrice": 28,
       "packageSize": 250,
       "createdAt": "2026/1/8/02:23",
@@ -1536,7 +1756,15 @@
       "notes": "全口味，不要有坚果的口味",
       "totalWeight": 250,
       "updatedAt": "2026-01-21T15:52:17.637Z",
-      "shippedAt": "2026-01-21T15:52:17.637Z"
+      "shippedAt": "2026-01-21T15:52:17.637Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 4.15,
+      "packagingCost": 0.9
     },
     {
       "id": 1767810231320,
@@ -1577,7 +1805,13 @@
         "name": 250
       },
       "totalWeight": 250,
-      "shippedAt": "2026-01-21T15:52:17.639Z"
+      "shippedAt": "2026-01-21T15:52:17.639Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767810253628,
@@ -1586,11 +1820,11 @@
       "actualPrice": 5,
       "createdAt": "2026/1/8/02:24",
       "customerName": "王佩",
-      "profit": 2,
+      "profit": -0.3799999999999999,
       "lastModified": "2026-01-20T01:30:07.127Z",
       "isShipping": true,
       "packageSize": 100,
-      "totalCost": 3,
+      "totalCost": 5.38,
       "totalWeight": 100,
       "price": 5,
       "profitRate": 40,
@@ -1598,9 +1832,9 @@
       "updatedAt": "2026-01-21T15:52:17.633Z",
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_79dclup5c",
-          "name": "全家福"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "specification": {
@@ -1608,12 +1842,24 @@
         "name": 100
       },
       "syncedAt": "2026-01-20T01:30:07.127Z",
-      "shippedAt": "2026-01-21T15:52:17.633Z"
+      "shippedAt": "2026-01-21T15:52:17.633Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.72,
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ]
     },
     {
       "id": 1767810268557,
       "isShipping": true,
-      "totalCost": 3,
+      "totalCost": 5.38,
       "specification": {
         "name": 100,
         "id": "spec_1768866225495_31"
@@ -1628,18 +1874,30 @@
       "price": 5,
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_cyoesjnrj",
-          "name": "全家福"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
-      "profit": 2,
+      "profit": -0.3799999999999999,
       "actualPrice": 5,
       "shipped": true,
       "lastModified": "2026-01-20T01:30:07.235Z",
       "syncedAt": "2026-01-20T01:30:07.235Z",
       "customerName": "韩",
-      "shippedAt": "2026-01-21T15:52:17.635Z"
+      "shippedAt": "2026-01-21T15:52:17.635Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.72,
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ]
     },
     {
       "id": 1767810292585,
@@ -1680,7 +1938,13 @@
       "profit": 7.959999999999999,
       "price": 19.9,
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.636Z"
+      "shippedAt": "2026-01-21T15:52:17.636Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767810310419,
@@ -1688,9 +1952,9 @@
       "createdAt": "2026/1/8/02:25",
       "selectedTastes": [
         {
-          "name": "全家福",
-          "weight": 100,
-          "id": "taste_1768866225495_h37h3pktl"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "isShipping": true,
@@ -1703,15 +1967,27 @@
       "price": 5,
       "shipped": true,
       "totalWeight": 100,
-      "totalCost": 3,
+      "totalCost": 5.38,
       "updatedAt": "2026-01-21T15:52:17.631Z",
       "profitRate": 40,
       "lastModified": "2026-01-20T01:30:07.331Z",
       "customerName": "Cc",
       "isFamilyBox": true,
       "packageSize": 100,
-      "profit": 2,
-      "shippedAt": "2026-01-21T15:52:17.631Z"
+      "profit": -0.3799999999999999,
+      "shippedAt": "2026-01-21T15:52:17.631Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.72,
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ]
     },
     {
       "id": 1767810349363,
@@ -1752,7 +2028,13 @@
         "name": 250,
         "id": "spec_1768866225495_34"
       },
-      "shippedAt": "2026-01-21T15:52:17.632Z"
+      "shippedAt": "2026-01-21T15:52:17.632Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767810382451,
@@ -1793,7 +2075,13 @@
       "totalWeight": 250,
       "isFamilyBox": false,
       "syncedAt": "2026-01-20T01:30:07.439Z",
-      "shippedAt": "2026-01-21T15:52:17.627Z"
+      "shippedAt": "2026-01-21T15:52:17.627Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767810400599,
@@ -1803,19 +2091,19 @@
       "customerName": "吕十七",
       "selectedTastes": [
         {
-          "weight": 100,
-          "name": "全家福",
-          "id": "taste_1768866225495_65j3319ju"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "profitRate": 40,
       "notes": "",
       "syncedAt": "2026-01-20T01:30:07.487Z",
-      "profit": 2,
+      "profit": -0.3799999999999999,
       "packageSize": 100,
       "lastModified": "2026-01-20T01:30:07.487Z",
       "updatedAt": "2026-01-21T15:52:17.629Z",
-      "totalCost": 3,
+      "totalCost": 5.38,
       "specification": {
         "id": "spec_1768866225495_36",
         "name": 100
@@ -1824,7 +2112,19 @@
       "createdAt": "2026/1/8/02:26",
       "price": 5,
       "actualPrice": 5,
-      "shippedAt": "2026-01-21T15:52:17.629Z"
+      "shippedAt": "2026-01-21T15:52:17.629Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.72,
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ]
     },
     {
       "id": 1767983735968,
@@ -1865,7 +2165,13 @@
       "packageSize": 250,
       "price": 30.9,
       "profit": 12.36,
-      "shippedAt": "2026-01-21T15:52:17.626Z"
+      "shippedAt": "2026-01-21T15:52:17.626Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767983773633,
@@ -1875,19 +2181,19 @@
       "customerName": "杨钰盈",
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_lnpn3wqzz",
-          "name": "全家福"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "profitRate": 40,
       "notes": "随机一个口味",
       "syncedAt": "2026-01-20T01:30:07.595Z",
-      "profit": 2,
+      "profit": -0.3799999999999999,
       "lastModified": "2026-01-20T01:30:07.595Z",
       "packageSize": 100,
       "updatedAt": "2026-01-21T15:52:17.623Z",
-      "totalCost": 3,
+      "totalCost": 5.38,
       "specification": {
         "name": 100,
         "id": "spec_1768866225495_38"
@@ -1896,7 +2202,19 @@
       "createdAt": "2026/1/10/02:36",
       "price": 5,
       "actualPrice": 5,
-      "shippedAt": "2026-01-21T15:52:17.623Z"
+      "shippedAt": "2026-01-21T15:52:17.623Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.72,
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ]
     },
     {
       "id": 1767983807615,
@@ -1915,8 +2233,8 @@
       "notes": "100G热门口味",
       "isShipping": true,
       "syncedAt": "2026-01-20T01:30:07.657Z",
-      "totalCost": 7.74,
-      "profit": 5.16,
+      "totalCost": 5.5600000000000005,
+      "profit": 7.34,
       "isFamilyBox": true,
       "createdAt": "2026/1/10/02:36",
       "price": 12.9,
@@ -1927,7 +2245,15 @@
       },
       "lastModified": "2026-01-20T01:30:07.657Z",
       "customerName": "夏天",
-      "shippedAt": "2026-01-21T15:52:17.624Z"
+      "shippedAt": "2026-01-21T15:52:17.624Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.9
     },
     {
       "id": 1767983834643,
@@ -1973,7 +2299,13 @@
       "isFamilyBox": false,
       "packageSize": 250,
       "isShipping": true,
-      "shippedAt": "2026-01-21T15:52:17.620Z"
+      "shippedAt": "2026-01-21T15:52:17.620Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767983863797,
@@ -2019,7 +2351,13 @@
       "syncedAt": "2026-01-20T01:30:07.752Z",
       "isFamilyBox": false,
       "lastModified": "2026-01-20T01:30:07.752Z",
-      "shippedAt": "2026-01-21T15:52:17.621Z"
+      "shippedAt": "2026-01-21T15:52:17.621Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767983885622,
@@ -2065,7 +2403,13 @@
       "isShipping": true,
       "createdAt": "2026/1/10/02:38",
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.616Z"
+      "shippedAt": "2026-01-21T15:52:17.616Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767983917726,
@@ -2106,7 +2450,13 @@
       "price": 33,
       "actualPrice": 33,
       "totalWeight": 250,
-      "shippedAt": "2026-01-21T15:52:17.617Z"
+      "shippedAt": "2026-01-21T15:52:17.617Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1767983980063,
@@ -2116,12 +2466,12 @@
       "lastModified": "2026-01-20T01:30:07.938Z",
       "actualPrice": 12.9,
       "isFamilyBox": true,
-      "profit": 5.16,
+      "profit": 7.34,
       "createdAt": "2026/1/10/02:39",
       "price": 12.9,
       "packageSize": 100,
       "shipped": true,
-      "totalCost": 7.74,
+      "totalCost": 5.5600000000000005,
       "totalWeight": 100,
       "updatedAt": "2026-01-21T15:52:17.615Z",
       "specification": {
@@ -2137,7 +2487,15 @@
           "weight": 100
         }
       ],
-      "shippedAt": "2026-01-21T15:52:17.615Z"
+      "shippedAt": "2026-01-21T15:52:17.615Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.9
     },
     {
       "id": 1767984028770,
@@ -2148,19 +2506,19 @@
       "createdAt": "2026/1/10/02:40",
       "selectedTastes": [
         {
-          "weight": 100,
-          "name": "全家福",
-          "id": "taste_1768866225495_e6lth66b8"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "customerName": "小马宝莉",
-      "profit": 2,
+      "profit": -0.3799999999999999,
       "updatedAt": "2026-01-21T15:52:17.613Z",
       "lastModified": "2026-01-20T01:30:07.984Z",
       "isFamilyBox": true,
       "shipped": true,
       "packageSize": 100,
-      "totalCost": 3,
+      "totalCost": 5.38,
       "syncedAt": "2026-01-20T01:30:07.984Z",
       "isShipping": true,
       "notes": "",
@@ -2168,7 +2526,19 @@
         "name": 100,
         "id": "spec_1768866225495_45"
       },
-      "shippedAt": "2026-01-21T15:52:17.613Z"
+      "shippedAt": "2026-01-21T15:52:17.613Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "materialCost": 1.66,
+      "packagingCost": 0.72,
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ]
     },
     {
       "id": 1768159766796,
@@ -2188,18 +2558,30 @@
       "notes": "",
       "actualPrice": 5,
       "profitRate": 40,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_irkloey3m",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
       ],
       "createdAt": "2026/1/12/03:29",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "isShipping": true,
-      "shippedAt": "2026-01-21T15:52:17.612Z"
+      "shippedAt": "2026-01-21T15:52:17.612Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768159830432,
@@ -2212,13 +2594,13 @@
       "syncedAt": "2026-01-20T01:30:08.081Z",
       "totalWeight": 100,
       "shipped": true,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "createdAt": "2026/1/12/03:30",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "updatedAt": "2026-01-21T15:52:17.604Z",
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_8q8xpr71e",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
@@ -2230,7 +2612,19 @@
         "name": 100,
         "id": "spec_1768866225495_47"
       },
-      "shippedAt": "2026-01-21T15:52:17.604Z"
+      "shippedAt": "2026-01-21T15:52:17.604Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768159863051,
@@ -2271,7 +2665,13 @@
       "packageSize": 250,
       "profitRate": 40,
       "totalCost": 15.54,
-      "shippedAt": "2026-01-21T15:52:17.601Z"
+      "shippedAt": "2026-01-21T15:52:17.601Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768159904184,
@@ -2286,15 +2686,15 @@
       "updatedAt": "2026-01-21T15:52:17.603Z",
       "price": 5,
       "isFamilyBox": false,
-      "profit": 2,
-      "totalCost": 3,
+      "profit": -0.47000000000000064,
+      "totalCost": 5.470000000000001,
       "lastModified": "2026-01-20T01:30:08.175Z",
       "shipped": true,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_3hpsorxg2",
-          "weight": 100,
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "customerName": "胡胡",
@@ -2302,7 +2702,19 @@
       "syncedAt": "2026-01-20T01:30:08.175Z",
       "actualPrice": 5,
       "notes": "",
-      "shippedAt": "2026-01-21T15:52:17.603Z"
+      "shippedAt": "2026-01-21T15:52:17.603Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768159937662,
@@ -2314,9 +2726,9 @@
       "notes": "",
       "createdAt": "2026/1/12/03:32",
       "totalWeight": 300,
-      "totalCost": 19.8,
+      "totalCost": 8.88,
       "customerName": "菜花",
-      "profit": 13.2,
+      "profit": 24.119999999999997,
       "lastModified": "2026-01-20T01:30:08.223Z",
       "isFamilyBox": true,
       "selectedTastes": [
@@ -2333,7 +2745,15 @@
       },
       "price": 33,
       "updatedAt": "2026-01-21T15:52:17.600Z",
-      "shippedAt": "2026-01-21T15:52:17.600Z"
+      "shippedAt": "2026-01-21T15:52:17.600Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 4.98,
+      "packagingCost": 0.9
     },
     {
       "id": 1768159989325,
@@ -2369,7 +2789,13 @@
       "shipped": true,
       "syncedAt": "2026-01-20T01:30:08.317Z",
       "customerName": "菜花",
-      "shippedAt": "2026-01-21T15:52:17.598Z"
+      "shippedAt": "2026-01-21T15:52:17.598Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768160051666,
@@ -2415,7 +2841,13 @@
       "updatedAt": "2026-01-21T15:52:17.597Z",
       "syncedAt": "2026-01-20T01:30:08.380Z",
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.597Z"
+      "shippedAt": "2026-01-21T15:52:17.597Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768160190317,
@@ -2461,7 +2893,13 @@
       "notes": "",
       "profit": 10.36,
       "customerName": "赵小姐",
-      "shippedAt": "2026-01-21T15:52:17.595Z"
+      "shippedAt": "2026-01-21T15:52:17.595Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768161397543,
@@ -2507,20 +2945,26 @@
       "isShipping": true,
       "totalCost": 13.739999999999998,
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.593Z"
+      "shippedAt": "2026-01-21T15:52:17.593Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768161409597,
       "isShipping": true,
       "isFamilyBox": false,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "specification": {
         "id": "spec_1768866225495_55",
         "name": 100
       },
       "lastModified": "2026-01-20T01:30:08.567Z",
       "packageSize": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "customerName": "张妮丽",
       "price": 5,
       "createdAt": "2026/1/12/03:56",
@@ -2532,13 +2976,25 @@
       "updatedAt": "2026-01-21T15:52:17.594Z",
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_plvafeao4",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
       ],
       "shipped": true,
-      "shippedAt": "2026-01-21T15:52:17.594Z"
+      "shippedAt": "2026-01-21T15:52:17.594Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768161430155,
@@ -2584,7 +3040,13 @@
         }
       ],
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.590Z"
+      "shippedAt": "2026-01-21T15:52:17.590Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768161468971,
@@ -2640,7 +3102,13 @@
       "customerName": "淘淘淘",
       "createdAt": "2026/1/12/03:57",
       "shipped": true,
-      "shippedAt": "2026-01-21T15:52:17.591Z"
+      "shippedAt": "2026-01-21T15:52:17.591Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 48,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768161491229,
@@ -2681,7 +3149,13 @@
       "profit": 11.96,
       "isShipping": true,
       "customerName": "慧",
-      "shippedAt": "2026-01-21T15:52:17.587Z"
+      "shippedAt": "2026-01-21T15:52:17.587Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768161511118,
@@ -2722,7 +3196,13 @@
       "isFamilyBox": false,
       "notes": "",
       "profit": 9.16,
-      "shippedAt": "2026-01-21T15:52:17.588Z"
+      "shippedAt": "2026-01-21T15:52:17.588Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768161591439,
@@ -2746,14 +3226,22 @@
         "id": "spec_1768866225495_60"
       },
       "syncedAt": "2026-01-20T01:30:08.894Z",
-      "profit": 7.959999999999999,
+      "profit": 13.177999999999999,
       "lastModified": "2026-01-20T01:30:08.894Z",
-      "totalCost": 11.94,
+      "totalCost": 6.7219999999999995,
       "createdAt": "2026/1/12/03:59",
       "isFamilyBox": true,
       "updatedAt": "2026-01-21T15:52:17.586Z",
       "isShipping": true,
-      "shippedAt": "2026-01-21T15:52:17.586Z"
+      "shippedAt": "2026-01-21T15:52:17.586Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 14,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 2.822,
+      "packagingCost": 0.9
     },
     {
       "id": 1768161606778,
@@ -2766,15 +3254,15 @@
       "packageSize": 100,
       "selectedTastes": [
         {
+          "id": "winning",
           "name": "中奖",
-          "weight": 100,
-          "id": "taste_1768866225495_vwlgp0ntp"
+          "weight": 100
         }
       ],
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "updatedAt": "2026-01-21T15:52:17.583Z",
       "profitRate": 40,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "price": 5,
       "isFamilyBox": false,
       "specification": {
@@ -2784,7 +3272,19 @@
       "actualPrice": 5,
       "createdAt": "2026/1/12/04:00",
       "isShipping": true,
-      "shippedAt": "2026-01-21T15:52:17.583Z"
+      "shippedAt": "2026-01-21T15:52:17.583Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768161622382,
@@ -2830,7 +3330,13 @@
       "customerName": "杨奕梅",
       "syncedAt": "2026-01-20T01:30:09.019Z",
       "shipped": true,
-      "shippedAt": "2026-01-21T15:52:17.584Z"
+      "shippedAt": "2026-01-21T15:52:17.584Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768162034319,
@@ -2876,11 +3382,17 @@
           "name": "香芋紫薯酸奶"
         }
       ],
-      "shippedAt": "2026-01-21T15:52:17.580Z"
+      "shippedAt": "2026-01-21T15:52:17.580Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768162052301,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "isFamilyBox": false,
       "createdAt": "2026/1/12/04:07",
       "lastModified": "2026-01-20T01:30:09.146Z",
@@ -2890,7 +3402,7 @@
       "syncedAt": "2026-01-20T01:30:09.146Z",
       "packageSize": 100,
       "price": 5,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "updatedAt": "2026-01-21T15:52:17.581Z",
       "specification": {
         "name": 100,
@@ -2900,14 +3412,26 @@
       "profitRate": 40,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_w2upr5zx7",
-          "weight": 100,
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "totalWeight": 100,
       "isShipping": true,
-      "shippedAt": "2026-01-21T15:52:17.581Z"
+      "shippedAt": "2026-01-21T15:52:17.581Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768162085674,
@@ -2948,7 +3472,13 @@
           "weight": 100
         }
       ],
-      "shippedAt": "2026-01-21T15:52:17.577Z"
+      "shippedAt": "2026-01-21T15:52:17.577Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768162103188,
@@ -2960,16 +3490,16 @@
       "packageSize": 100,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_onlzstqv3",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
       ],
       "shipped": true,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "profitRate": 40,
       "updatedAt": "2026-01-21T15:52:17.578Z",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "isFamilyBox": false,
       "price": 5,
       "specification": {
@@ -2979,7 +3509,19 @@
       "actualPrice": 5,
       "createdAt": "2026/1/12/04:08",
       "isShipping": true,
-      "shippedAt": "2026-01-21T15:52:17.578Z"
+      "shippedAt": "2026-01-21T15:52:17.578Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768163097166,
@@ -3020,19 +3562,25 @@
       "actualPrice": 29.9,
       "shipped": true,
       "packageSize": 300,
-      "shippedAt": "2026-01-21T15:52:17.575Z"
+      "shippedAt": "2026-01-21T15:52:17.575Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768163111107,
       "lastModified": "2026-01-20T01:30:09.347Z",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "price": 5,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "actualPrice": 5,
       "syncedAt": "2026-01-20T01:30:09.347Z",
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_l68jnkkpb",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
@@ -3051,7 +3599,19 @@
       },
       "customerName": "美少女",
       "shipped": true,
-      "shippedAt": "2026-01-21T15:52:17.574Z"
+      "shippedAt": "2026-01-21T15:52:17.574Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768240666567,
@@ -3067,7 +3627,7 @@
       "createdAt": "2026/1/13/01:57",
       "updatedAt": "2026-01-21T15:52:17.572Z",
       "lastModified": "2026-01-20T01:30:09.409Z",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "specification": {
         "name": 100,
         "id": "spec_1768866225495_69"
@@ -3076,13 +3636,25 @@
       "notes": "",
       "selectedTastes": [
         {
+          "id": "winning",
           "name": "中奖",
-          "id": "taste_1768866225495_5vngmjjvh",
           "weight": 100
         }
       ],
-      "totalCost": 3,
-      "shippedAt": "2026-01-21T15:52:17.572Z"
+      "totalCost": 5.470000000000001,
+      "shippedAt": "2026-01-21T15:52:17.572Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768240727608,
@@ -3128,7 +3700,13 @@
       "totalWeight": 400,
       "totalCost": 19.8,
       "profit": 13.2,
-      "shippedAt": "2026-01-21T15:52:17.571Z"
+      "shippedAt": "2026-01-21T15:52:17.571Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 32,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768240871584,
@@ -3174,7 +3752,13 @@
       "totalCost": 13.739999999999998,
       "shipped": true,
       "profit": 9.16,
-      "shippedAt": "2026-01-21T15:52:17.567Z"
+      "shippedAt": "2026-01-21T15:52:17.567Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768240885590,
@@ -3182,20 +3766,20 @@
       "createdAt": "2026/1/13/02:01",
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_t3nb19osb",
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "isShipping": true,
       "profitRate": 40,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "totalWeight": 100,
       "isFamilyBox": false,
       "notes": "",
       "updatedAt": "2026-01-21T15:52:17.569Z",
       "price": 5,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "lastModified": "2026-01-20T01:30:09.565Z",
       "specification": {
         "name": 100,
@@ -3205,14 +3789,26 @@
       "shipped": true,
       "actualPrice": 5,
       "packageSize": 100,
-      "shippedAt": "2026-01-21T15:52:17.569Z"
+      "shippedAt": "2026-01-21T15:52:17.569Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768240966151,
       "isFamilyBox": false,
       "syncedAt": "2026-01-20T01:30:09.627Z",
       "price": 5,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "shipped": true,
       "lastModified": "2026-01-20T01:30:09.627Z",
       "actualPrice": 5,
@@ -3226,17 +3822,29 @@
       "profitRate": 40,
       "totalWeight": 100,
       "createdAt": "2026/1/13/02:02",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_ee59vmhwr",
-          "weight": 100,
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "notes": "",
       "updatedAt": "2026-01-21T15:52:17.566Z",
-      "shippedAt": "2026-01-21T15:52:17.566Z"
+      "shippedAt": "2026-01-21T15:52:17.566Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768240995006,
@@ -3282,7 +3890,13 @@
       "profitRate": 40,
       "syncedAt": "2026-01-20T01:30:09.674Z",
       "totalCost": 13.739999999999998,
-      "shippedAt": "2026-01-21T15:52:17.563Z"
+      "shippedAt": "2026-01-21T15:52:17.563Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768241023038,
@@ -3323,7 +3937,13 @@
       "isFamilyBox": false,
       "packageSize": 400,
       "profit": 11.96,
-      "shippedAt": "2026-01-21T15:52:17.565Z"
+      "shippedAt": "2026-01-21T15:52:17.565Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 32,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768241047636,
@@ -3369,7 +3989,13 @@
       "shipped": true,
       "price": 29.9,
       "notes": "",
-      "shippedAt": "2026-01-21T15:52:17.561Z"
+      "shippedAt": "2026-01-21T15:52:17.561Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768241089477,
@@ -3415,7 +4041,13 @@
       "price": 22.9,
       "profitRate": 40,
       "updatedAt": "2026-01-21T15:52:17.562Z",
-      "shippedAt": "2026-01-21T15:52:17.562Z"
+      "shippedAt": "2026-01-21T15:52:17.562Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768241232316,
@@ -3461,7 +4093,13 @@
       "actualPrice": 22.9,
       "totalWeight": 250,
       "lastModified": "2026-01-20T01:30:09.892Z",
-      "shippedAt": "2026-01-21T15:52:17.559Z"
+      "shippedAt": "2026-01-21T15:52:17.559Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768241587699,
@@ -3471,9 +4109,9 @@
       "updatedAt": "2026-01-21T15:52:17.558Z",
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_jksi73ftp",
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "isShipping": true,
@@ -3487,12 +4125,24 @@
       },
       "actualPrice": 5,
       "customerName": "西西",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "price": 5,
       "packageSize": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "createdAt": "2026/1/13/02:13",
-      "shippedAt": "2026-01-21T15:52:17.558Z"
+      "shippedAt": "2026-01-21T15:52:17.558Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768241879593,
@@ -3538,7 +4188,13 @@
       "price": 29.9,
       "isFamilyBox": false,
       "packageSize": 250,
-      "shippedAt": "2026-01-21T15:52:17.556Z"
+      "shippedAt": "2026-01-21T15:52:17.556Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330052592,
@@ -3551,17 +4207,17 @@
       "updatedAt": "2026-01-21T15:52:17.555Z",
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_bdubxbnor",
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "isFamilyBox": false,
       "notes": "",
       "isShipping": true,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "actualPrice": 5,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "profitRate": 40,
       "packageSize": 100,
       "totalWeight": 100,
@@ -3569,7 +4225,19 @@
       "shipped": true,
       "syncedAt": "2026-01-20T01:30:10.050Z",
       "lastModified": "2026-01-20T01:30:10.050Z",
-      "shippedAt": "2026-01-21T15:52:17.555Z"
+      "shippedAt": "2026-01-21T15:52:17.555Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768330100017,
@@ -3593,14 +4261,22 @@
       "syncedAt": "2026-01-20T01:30:10.112Z",
       "totalWeight": 550,
       "packageSize": 550,
-      "totalCost": 31.679999999999996,
+      "totalCost": 13.030000000000001,
       "profitRate": 40,
       "shipped": true,
       "isFamilyBox": true,
       "notes": "全口味 400G （布朗尼150G）",
       "customerName": "张小姐",
-      "profit": 21.12,
-      "shippedAt": "2026-01-21T15:52:17.552Z"
+      "profit": 39.769999999999996,
+      "shippedAt": "2026-01-21T15:52:17.552Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 44,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 9.13,
+      "packagingCost": 0.9
     },
     {
       "id": 1768330111966,
@@ -3612,9 +4288,9 @@
       "price": 5,
       "selectedTastes": [
         {
+          "id": "winning",
           "name": "中奖",
-          "weight": 100,
-          "id": "taste_1768866225495_unz3uefqs"
+          "weight": 100
         }
       ],
       "specification": {
@@ -3623,15 +4299,27 @@
       },
       "notes": "",
       "totalWeight": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "updatedAt": "2026-01-21T15:52:17.553Z",
       "actualPrice": 5,
       "packageSize": 100,
       "createdAt": "2026/1/14/02:48",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "isShipping": true,
       "customerName": "籽粒",
-      "shippedAt": "2026-01-21T15:52:17.553Z"
+      "shippedAt": "2026-01-21T15:52:17.553Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768330176200,
@@ -3682,7 +4370,13 @@
         "id": "spec_1768866225495_84",
         "name": 550
       },
-      "shippedAt": "2026-01-21T15:52:17.549Z"
+      "shippedAt": "2026-01-21T15:52:17.549Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 44,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330194282,
@@ -3728,7 +4422,13 @@
       "profit": 11.96,
       "customerName": "丁町丁",
       "syncedAt": "2026-01-20T01:30:10.254Z",
-      "shippedAt": "2026-01-21T15:52:17.550Z"
+      "shippedAt": "2026-01-21T15:52:17.550Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330209568,
@@ -3774,7 +4474,13 @@
       "isFamilyBox": false,
       "notes": "",
       "price": 29.9,
-      "shippedAt": "2026-01-21T15:52:17.548Z"
+      "shippedAt": "2026-01-21T15:52:17.548Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330298597,
@@ -3870,7 +4576,13 @@
       "packageSize": 300,
       "profit": 11.96,
       "profitRate": 40,
-      "shippedAt": "2026-01-21T15:52:17.546Z"
+      "shippedAt": "2026-01-21T15:52:17.546Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330320199,
@@ -3916,22 +4628,28 @@
       "actualPrice": 22.9,
       "isShipping": true,
       "createdAt": "2026/1/14/02:52",
-      "shippedAt": "2026-01-21T15:52:17.542Z"
+      "shippedAt": "2026-01-21T15:52:17.542Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330331252,
       "packageSize": 100,
       "isFamilyBox": false,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "actualPrice": 5,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "syncedAt": "2026-01-20T01:30:10.486Z",
       "lastModified": "2026-01-20T01:30:10.486Z",
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_kqxclqsif",
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "totalWeight": 100,
@@ -3947,7 +4665,19 @@
         "name": 100
       },
       "shipped": true,
-      "shippedAt": "2026-01-21T15:52:17.544Z"
+      "shippedAt": "2026-01-21T15:52:17.544Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768330357784,
@@ -3993,7 +4723,13 @@
       "notes": "",
       "profitRate": 40,
       "createdAt": "2026/1/14/02:52",
-      "shippedAt": "2026-01-21T15:52:17.545Z"
+      "shippedAt": "2026-01-21T15:52:17.545Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768330390447,
@@ -4039,7 +4775,13 @@
         }
       ],
       "notes": "",
-      "shippedAt": "2026-01-21T15:52:17.540Z"
+      "shippedAt": "2026-01-21T15:52:17.540Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768332364902,
@@ -4050,8 +4792,8 @@
         "name": 100
       },
       "price": 5,
-      "totalCost": 3,
-      "profit": 2,
+      "totalCost": 5.470000000000001,
+      "profit": -0.47000000000000064,
       "totalWeight": 100,
       "lastModified": "2026-01-20T01:30:10.672Z",
       "createdAt": "2026/1/14/03:26",
@@ -4064,13 +4806,25 @@
       "profitRate": 40,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_3yu308mup",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
       ],
       "updatedAt": "2026-01-21T15:52:17.539Z",
-      "shippedAt": "2026-01-21T15:52:17.539Z"
+      "shippedAt": "2026-01-21T15:52:17.539Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768423004804,
@@ -4111,7 +4865,13 @@
       "shipped": true,
       "totalCost": 13.739999999999998,
       "lastModified": "2026-01-20T01:30:10.719Z",
-      "shippedAt": "2026-01-21T15:52:17.537Z"
+      "shippedAt": "2026-01-21T15:52:17.537Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768423024762,
@@ -4122,15 +4882,15 @@
       "totalWeight": 100,
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_66oanpzta",
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "packageSize": 100,
       "isFamilyBox": false,
       "createdAt": "2026/1/15/04:37",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "isShipping": true,
       "specification": {
         "name": 100,
@@ -4141,8 +4901,20 @@
       "profitRate": 40,
       "shipped": true,
       "price": 5,
-      "totalCost": 3,
-      "shippedAt": "2026-01-21T15:52:17.534Z"
+      "totalCost": 5.470000000000001,
+      "shippedAt": "2026-01-21T15:52:17.534Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768423058586,
@@ -4188,7 +4960,13 @@
       "syncedAt": "2026-01-20T01:30:10.843Z",
       "notes": "",
       "shipped": true,
-      "shippedAt": "2026-01-21T15:52:17.536Z"
+      "shippedAt": "2026-01-21T15:52:17.536Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768423135237,
@@ -4219,15 +4997,21 @@
       "isFamilyBox": false,
       "profit": 12,
       "customerName": "林坤婷",
-      "shippedAt": "2026-01-21T15:52:17.533Z"
+      "shippedAt": "2026-01-21T15:52:17.533Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768423146695,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_cj00k8hfl",
-          "weight": 100,
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "updatedAt": "2026-01-21T15:52:17.530Z",
@@ -4235,7 +5019,7 @@
       "notes": "",
       "isFamilyBox": false,
       "lastModified": "2026-01-20T01:30:10.952Z",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "profitRate": 40,
       "customerName": "林坤婷",
       "syncedAt": "2026-01-20T01:30:10.952Z",
@@ -4248,9 +5032,21 @@
         "name": 100,
         "id": "spec_1768866225495_97"
       },
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "price": 5,
-      "shippedAt": "2026-01-21T15:52:17.530Z"
+      "shippedAt": "2026-01-21T15:52:17.530Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768423183057,
@@ -4296,7 +5092,13 @@
       "actualPrice": 29.9,
       "customerName": "板",
       "totalCost": 17.939999999999998,
-      "shippedAt": "2026-01-21T15:52:17.532Z"
+      "shippedAt": "2026-01-21T15:52:17.532Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768423214701,
@@ -4306,11 +5108,11 @@
       "lastModified": "2026-01-20T01:30:11.044Z",
       "customerName": "龚诗韵",
       "actualPrice": 5,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "packageSize": 100,
       "syncedAt": "2026-01-20T01:30:11.044Z",
       "shipped": true,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "price": 5,
       "specification": {
         "name": 100,
@@ -4318,16 +5120,28 @@
       },
       "selectedTastes": [
         {
-          "weight": 100,
+          "id": "winning",
           "name": "中奖",
-          "id": "taste_1768866225495_zvmh1g1i2"
+          "weight": 100
         }
       ],
       "isShipping": true,
       "notes": "",
       "totalWeight": 100,
       "createdAt": "2026/1/15/04:40",
-      "shippedAt": "2026-01-21T15:52:17.528Z"
+      "shippedAt": "2026-01-21T15:52:17.528Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768423245322,
@@ -4363,7 +5177,13 @@
       "customerName": "蔡昕瑶",
       "actualPrice": 29.9,
       "packageSize": 300,
-      "shippedAt": "2026-01-21T15:52:17.529Z"
+      "shippedAt": "2026-01-21T15:52:17.529Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768423289318,
@@ -4372,7 +5192,7 @@
       "syncedAt": "2026-01-20T01:30:11.151Z",
       "actualPrice": 5,
       "isFamilyBox": false,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "customerName": "张美娜",
       "profitRate": 40,
       "shipped": true,
@@ -4380,9 +5200,9 @@
       "notes": "",
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_xriqnxx8v",
-          "weight": 100,
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "lastModified": "2026-01-20T01:30:11.151Z",
@@ -4392,9 +5212,21 @@
         "id": "spec_1768866225495_101",
         "name": 100
       },
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "price": 5,
-      "shippedAt": "2026-01-21T15:52:17.526Z"
+      "shippedAt": "2026-01-21T15:52:17.526Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768471235345,
@@ -4407,17 +5239,17 @@
       "isShipping": true,
       "selectedTastes": [
         {
-          "weight": 100,
+          "id": "winning",
           "name": "中奖",
-          "id": "taste_1768866225495_8cwfz72ei"
+          "weight": 100
         }
       ],
       "lastModified": "2026-01-20T01:30:11.214Z",
       "customerName": "林夕",
       "updatedAt": "2026-01-21T15:52:17.525Z",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "createdAt": "2026/1/15/18:00",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "specification": {
         "name": 100,
         "id": "spec_1768866225495_102"
@@ -4425,7 +5257,19 @@
       "syncedAt": "2026-01-20T01:30:11.214Z",
       "shipped": true,
       "notes": "",
-      "shippedAt": "2026-01-21T15:52:17.525Z"
+      "shippedAt": "2026-01-21T15:52:17.525Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768584869127,
@@ -4476,7 +5320,13 @@
       "syncedAt": "2026-01-20T01:30:11.277Z",
       "customerName": "郑辣辣",
       "totalWeight": 250,
-      "shippedAt": "2026-01-21T15:52:17.524Z"
+      "shippedAt": "2026-01-21T15:52:17.524Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768585063057,
@@ -4512,13 +5362,19 @@
       "packageSize": 550,
       "price": 65,
       "profit": 26,
-      "shippedAt": "2026-01-21T15:52:17.522Z"
+      "shippedAt": "2026-01-21T15:52:17.522Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 44,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768674461626,
       "actualPrice": 55.9,
       "lastModified": "2026-01-20T01:30:11.388Z",
-      "totalCost": 33.54,
+      "totalCost": 13.030000000000001,
       "price": 55.9,
       "notes": "",
       "isFamilyBox": true,
@@ -4541,9 +5397,17 @@
         "id": "spec_1768866225495_105"
       },
       "packageSize": 550,
-      "profit": 22.36,
+      "profit": 42.87,
       "shipped": true,
-      "shippedAt": "2026-01-23T02:41:59.034Z"
+      "shippedAt": "2026-01-23T02:41:59.034Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 44,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 9.13,
+      "packagingCost": 0.9
     },
     {
       "id": 1768674504891,
@@ -4555,7 +5419,7 @@
         }
       ],
       "syncedAt": "2026-01-20T01:30:11.436Z",
-      "totalCost": 11.94,
+      "totalCost": 8.05,
       "createdAt": "2026/1/18/02:28",
       "profitRate": 40,
       "notes": "",
@@ -4568,13 +5432,21 @@
         "id": "spec_1768866225495_106",
         "name": 250
       },
-      "profit": 7.959999999999999,
+      "profit": 11.849999999999998,
       "packageSize": 250,
       "customerName": "芒果",
       "lastModified": "2026-01-20T01:30:11.436Z",
       "isShipping": false,
       "actualPrice": 19.9,
-      "shippedAt": "2026-01-23T02:41:59.033Z"
+      "shippedAt": "2026-01-23T02:41:59.033Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 4.15,
+      "packagingCost": 0.9
     },
     {
       "id": 1768674545619,
@@ -4586,26 +5458,38 @@
         "name": 100
       },
       "customerName": "快乐土豆粉",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "totalWeight": 100,
       "actualPrice": 5,
       "selectedTastes": [
         {
-          "weight": 100,
-          "id": "taste_1768866225495_ranb1dbtl",
-          "name": "中奖"
+          "id": "winning",
+          "name": "中奖",
+          "weight": 100
         }
       ],
       "lastModified": "2026-01-20T01:30:11.483Z",
       "createdAt": "2026/1/18/02:29",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "shipped": true,
       "syncedAt": "2026-01-20T01:30:11.483Z",
       "updatedAt": "2026-01-23T02:41:59.027Z",
       "isShipping": false,
       "isFamilyBox": false,
       "profitRate": 40,
-      "shippedAt": "2026-01-23T02:41:59.027Z"
+      "shippedAt": "2026-01-23T02:41:59.027Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768674574556,
@@ -4646,11 +5530,17 @@
       "updatedAt": "2026-01-23T02:41:59.029Z",
       "syncedAt": "2026-01-20T01:30:11.529Z",
       "notes": "",
-      "shippedAt": "2026-01-23T02:41:59.029Z"
+      "shippedAt": "2026-01-23T02:41:59.029Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 44,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768674585818,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "createdAt": "2026/1/18/02:29",
       "customerName": "王MM",
       "updatedAt": "2026-01-23T02:41:59.031Z",
@@ -4658,13 +5548,13 @@
       "price": 5,
       "lastModified": "2026-01-20T01:30:11.590Z",
       "isShipping": false,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "actualPrice": 5,
       "selectedTastes": [
         {
-          "weight": 100,
+          "id": "winning",
           "name": "中奖",
-          "id": "taste_1768866225495_n8zmasewn"
+          "weight": 100
         }
       ],
       "profitRate": 40,
@@ -4677,7 +5567,19 @@
       "notes": "",
       "packageSize": 100,
       "shipped": true,
-      "shippedAt": "2026-01-23T02:41:59.031Z"
+      "shippedAt": "2026-01-23T02:41:59.031Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768674607886,
@@ -4691,14 +5593,14 @@
       ],
       "totalWeight": 250,
       "customerName": "陈小陈",
-      "profit": 11.16,
+      "profit": 19.849999999999998,
       "shipped": true,
       "updatedAt": "2026-01-23T02:41:59.024Z",
       "specification": {
         "name": 250,
         "id": "spec_1768866225495_110"
       },
-      "totalCost": 16.74,
+      "totalCost": 8.05,
       "notes": "",
       "syncedAt": "2026-01-20T01:30:11.637Z",
       "isFamilyBox": true,
@@ -4708,7 +5610,15 @@
       "actualPrice": 27.9,
       "isShipping": false,
       "createdAt": "2026/1/18/02:30",
-      "shippedAt": "2026-01-23T02:41:59.024Z"
+      "shippedAt": "2026-01-23T02:41:59.024Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 4.15,
+      "packagingCost": 0.9
     },
     {
       "id": 1768674625480,
@@ -4721,14 +5631,14 @@
       "packageSize": 100,
       "selectedTastes": [
         {
-          "weight": 100,
+          "id": "winning",
           "name": "中奖",
-          "id": "taste_1768866225495_ta5l88eip"
+          "weight": 100
         }
       ],
       "createdAt": "2026/1/18/02:30",
       "isFamilyBox": false,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "lastModified": "2026-01-20T01:30:11.684Z",
       "price": 5,
       "actualPrice": 5,
@@ -4736,10 +5646,22 @@
       "isShipping": false,
       "updatedAt": "2026-01-23T02:41:59.026Z",
       "customerName": "小海",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "shipped": true,
       "totalWeight": 100,
-      "shippedAt": "2026-01-23T02:41:59.026Z"
+      "shippedAt": "2026-01-23T02:41:59.026Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768674679589,
@@ -4780,7 +5702,13 @@
       "syncedAt": "2026-01-20T01:30:11.732Z",
       "shipped": true,
       "notes": "",
-      "shippedAt": "2026-01-23T02:41:59.020Z"
+      "shippedAt": "2026-01-23T02:41:59.020Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768674700759,
@@ -4826,7 +5754,13 @@
         }
       ],
       "profitRate": 40,
-      "shippedAt": "2026-01-23T02:41:59.022Z"
+      "shippedAt": "2026-01-23T02:41:59.022Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768674988897,
@@ -4844,30 +5778,42 @@
       "totalWeight": 100,
       "selectedTastes": [
         {
+          "id": "winning",
           "name": "中奖",
-          "weight": 100,
-          "id": "taste_1768866225495_c1uqtfubc"
+          "weight": 100
         }
       ],
-      "profit": 2,
-      "totalCost": 3,
+      "profit": -0.47000000000000064,
+      "totalCost": 5.470000000000001,
       "profitRate": 40,
       "isShipping": false,
       "createdAt": "2026/1/18/02:36",
       "customerName": "林妍",
       "syncedAt": "2026-01-20T01:30:11.839Z",
       "packageSize": 100,
-      "shippedAt": "2026-01-23T02:41:59.019Z"
+      "shippedAt": "2026-01-23T02:41:59.019Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768676049965,
       "customerName": "蔡昕瑶",
       "totalWeight": 100,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "isFamilyBox": false,
       "lastModified": "2026-01-20T01:30:11.887Z",
       "syncedAt": "2026-01-20T01:30:11.887Z",
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "notes": "",
       "shipped": true,
       "specification": {
@@ -4882,13 +5828,25 @@
       "isShipping": false,
       "selectedTastes": [
         {
+          "id": "winning",
           "name": "中奖",
-          "weight": 100,
-          "id": "taste_1768866225495_wheekfn9x"
+          "weight": 100
         }
       ],
       "actualPrice": 5,
-      "shippedAt": "2026-01-23T02:41:59.017Z"
+      "shippedAt": "2026-01-23T02:41:59.017Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768692385743,
@@ -4929,7 +5887,13 @@
       "totalWeight": 250,
       "syncedAt": "2026-01-20T01:30:11.934Z",
       "totalCost": 11.94,
-      "shippedAt": "2026-01-23T02:41:59.015Z"
+      "shippedAt": "2026-01-23T02:41:59.015Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768733373380,
@@ -4941,9 +5905,9 @@
       "isFamilyBox": true,
       "notes": "",
       "packageSize": 170,
-      "totalCost": 11.94,
+      "totalCost": 6.7219999999999995,
       "totalWeight": 170,
-      "profit": 7.959999999999999,
+      "profit": 13.177999999999999,
       "profitRate": 40,
       "lastModified": "2026-01-20T01:30:11.982Z",
       "actualPrice": 19.9,
@@ -4960,7 +5924,15 @@
           "id": "taste_1768866225495_43g35ro32"
         }
       ],
-      "shippedAt": "2026-01-23T02:41:59.013Z"
+      "shippedAt": "2026-01-23T02:41:59.013Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 14,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱",
+      "materialCost": 2.822,
+      "packagingCost": 0.9
     },
     {
       "id": 1768738620686,
@@ -5006,7 +5978,13 @@
       "syncedAt": "2026-01-20T01:30:12.030Z",
       "totalWeight": 250,
       "totalCost": 19.8,
-      "shippedAt": "2026-01-23T02:41:59.012Z"
+      "shippedAt": "2026-01-23T02:41:59.012Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768769239699,
@@ -5047,7 +6025,13 @@
       "customerName": "刘刘",
       "actualPrice": 63,
       "profit": 25.200000000000003,
-      "shippedAt": "2026-01-23T02:41:59.010Z"
+      "shippedAt": "2026-01-23T02:41:59.010Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 40,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768771003454,
@@ -5083,7 +6067,13 @@
         }
       ],
       "actualPrice": 65,
-      "shippedAt": "2026-01-23T02:41:59.008Z"
+      "shippedAt": "2026-01-23T02:41:59.008Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 48,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768771072414,
@@ -5097,13 +6087,13 @@
       "actualPrice": 5,
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_x6elnufg7",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
       ],
       "totalWeight": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "packageSize": 100,
       "isShipping": false,
       "notes": "",
@@ -5112,14 +6102,26 @@
         "id": "spec_1768866225495_121"
       },
       "shipped": true,
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "profitRate": 40,
-      "shippedAt": "2026-01-23T02:41:59.006Z"
+      "shippedAt": "2026-01-23T02:41:59.006Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768771108540,
       "customerName": "郭小美",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "isShipping": false,
       "createdAt": "2026/1/19/05:18",
       "lastModified": "2026-01-20T01:30:12.249Z",
@@ -5132,20 +6134,32 @@
         "name": 100,
         "id": "spec_1768866225495_122"
       },
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "isFamilyBox": false,
       "syncedAt": "2026-01-20T01:30:12.249Z",
       "totalWeight": 100,
       "updatedAt": "2026-01-23T02:41:59.005Z",
       "selectedTastes": [
         {
-          "id": "taste_1768866225495_cyxn1i38t",
+          "id": "winning",
           "name": "中奖",
           "weight": 100
         }
       ],
       "shipped": true,
-      "shippedAt": "2026-01-23T02:41:59.005Z"
+      "shippedAt": "2026-01-23T02:41:59.005Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1768771155341,
@@ -5191,7 +6205,13 @@
         }
       ],
       "actualPrice": 35,
-      "shippedAt": "2026-01-23T02:41:59.001Z"
+      "shippedAt": "2026-01-23T02:41:59.001Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 28,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768771189657,
@@ -5237,7 +6257,13 @@
       ],
       "notes": "",
       "totalWeight": 250,
-      "shippedAt": "2026-01-23T02:41:59.003Z"
+      "shippedAt": "2026-01-23T02:41:59.003Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768772271083,
@@ -5273,7 +6299,13 @@
       "totalWeight": 600,
       "price": 70,
       "lastModified": "2026-01-20T01:30:12.405Z",
-      "shippedAt": "2026-01-23T02:41:58.999Z"
+      "shippedAt": "2026-01-23T02:41:58.999Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 48,
+      "outerPackagingCount": 2,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768772798739,
@@ -5304,7 +6336,13 @@
       "customerName": "杨奕梅",
       "shipped": true,
       "updatedAt": "2026-01-23T02:41:58.997Z",
-      "shippedAt": "2026-01-23T02:41:58.997Z"
+      "shippedAt": "2026-01-23T02:41:58.997Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 24,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768773434052,
@@ -5355,21 +6393,27 @@
       "lastModified": "2026-01-20T01:30:12.499Z",
       "totalWeight": 250,
       "shipped": true,
-      "shippedAt": "2026-01-23T02:41:58.995Z"
+      "shippedAt": "2026-01-23T02:41:58.995Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 20,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "外包装",
+      "cartonPackagingType": "纸皮箱"
     },
     {
       "id": 1768822259659,
       "price": 5,
       "updatedAt": "2026-01-23T02:41:58.993Z",
-      "profit": 2,
+      "profit": -0.47000000000000064,
       "customerName": "徐同学",
       "packageSize": 100,
       "shipped": true,
       "selectedTastes": [
         {
+          "id": "winning",
           "name": "中奖",
-          "weight": 100,
-          "id": "taste_1768866225495_izyp6ngog"
+          "weight": 100
         }
       ],
       "isFamilyBox": false,
@@ -5384,9 +6428,21 @@
       "createdAt": "2026/1/19/19:30",
       "actualPrice": 5,
       "totalWeight": 100,
-      "totalCost": 3,
+      "totalCost": 5.470000000000001,
       "lastModified": "2026-01-20T01:30:12.546Z",
-      "shippedAt": "2026-01-23T02:41:58.993Z"
+      "shippedAt": "2026-01-23T02:41:58.993Z",
+      "actualShippingCost": 3,
+      "independentPackagingCount": 8,
+      "outerPackagingCount": 1,
+      "cartonCount": 1,
+      "outerPackagingType": "100G包装",
+      "cartonPackagingType": "100G纸箱",
+      "taste": "中奖",
+      "tastes": [
+        "中奖"
+      ],
+      "materialCost": 1.7500000000000002,
+      "packagingCost": 0.72
     },
     {
       "id": 1769009842952,
@@ -5611,13 +6667,15 @@
         }
       ],
       "totalWeight": 350,
-      "totalCost": 272.2444444444444,
-      "profit": -272.2444444444444,
+      "totalCost": 9.71,
+      "profit": 23.29,
       "profitRate": 0,
       "createdAt": "2026-01-21T23:24:35.737Z",
       "updatedAt": "2026-01-23T02:41:58.986Z",
       "shipped": true,
-      "shippedAt": "2026-01-23T02:41:58.986Z"
+      "shippedAt": "2026-01-23T02:41:58.986Z",
+      "materialCost": 5.8100000000000005,
+      "packagingCost": 0.9
     },
     {
       "id": 1769037926689,
@@ -7074,7 +8132,7 @@
       "profit": -156.5,
       "profitRate": 0,
       "createdAt": "2026-01-22T21:14:39.705Z",
-      "updatedAt": "2026-01-22T21:14:39.705Z",
+      "updatedAt": "2026-01-23T21:15:31.417Z",
       "shipped": false
     },
     {
@@ -8498,18 +9556,84 @@
     {
       "id": "recipe_1768999254110_3g4i5jbau",
       "name": "纯奥利奥奶糕",
-      "ingredients": [],
-      "totalWeight": 0,
+      "ingredients": [
+        {
+          "material": "黄油",
+          "amount": 25
+        },
+        {
+          "material": "椰子油",
+          "amount": 20
+        },
+        {
+          "material": "棉花糖",
+          "amount": 210
+        },
+        {
+          "material": "奶粉",
+          "amount": 44
+        },
+        {
+          "material": "奥利奥碎",
+          "amount": 80
+        },
+        {
+          "material": "奥利奥饼干",
+          "amount": 90
+        }
+      ],
+      "totalWeight": 469,
       "createdAt": "2026-01-21T12:40:54.110Z",
-      "updatedAt": "2026-01-21T12:40:54.110Z"
+      "updatedAt": "2026-01-24T19:22:53.205Z"
     },
     {
       "id": "recipe_1769001339141_n10lylcul",
       "name": "香芋紫薯酸奶",
-      "ingredients": [],
-      "totalWeight": 0,
+      "ingredients": [
+        {
+          "material": "黄油",
+          "amount": 20
+        },
+        {
+          "material": "椰子油",
+          "amount": 25
+        },
+        {
+          "material": "棉花糖",
+          "amount": 210
+        },
+        {
+          "material": "奶粉",
+          "amount": 42
+        },
+        {
+          "material": "饼干",
+          "amount": 100
+        },
+        {
+          "material": "酸奶块",
+          "amount": 60
+        },
+        {
+          "material": "紫薯粉",
+          "amount": 5
+        },
+        {
+          "material": "香芋粉",
+          "amount": 6
+        },
+        {
+          "material": "巴旦木",
+          "amount": 20
+        },
+        {
+          "material": "蓝瓜子",
+          "amount": 12
+        }
+      ],
+      "totalWeight": 500,
       "createdAt": "2026-01-21T13:15:39.141Z",
-      "updatedAt": "2026-01-21T13:15:39.141Z"
+      "updatedAt": "2026-01-24T19:29:31.683Z"
     },
     {
       "id": "recipe_1769001356701_b7t3ncmjm",
@@ -8559,10 +9683,55 @@
     {
       "id": "recipe_1769009250360_eowli429g",
       "name": "五十铃抹茶无花果",
+      "ingredients": [
+        {
+          "material": "黄油",
+          "amount": 20
+        },
+        {
+          "material": "椰子油",
+          "amount": 25
+        },
+        {
+          "material": "棉花糖",
+          "amount": 210
+        },
+        {
+          "material": "奶粉",
+          "amount": 40
+        },
+        {
+          "material": "抹茶粉",
+          "amount": 8
+        },
+        {
+          "material": "饼干",
+          "amount": 85
+        },
+        {
+          "material": "巴旦木",
+          "amount": 20
+        },
+        {
+          "material": "蓝瓜子",
+          "amount": 25
+        },
+        {
+          "material": "无花果",
+          "amount": 40
+        }
+      ],
+      "totalWeight": 473,
+      "createdAt": "2026-01-21T15:27:30.360Z",
+      "updatedAt": "2026-01-24T19:31:47.361Z"
+    },
+    {
+      "id": "recipe_1769281894427_ck5c0ta1w",
+      "name": "全口味平均成本",
       "ingredients": [],
       "totalWeight": 0,
-      "createdAt": "2026-01-21T15:27:30.360Z",
-      "updatedAt": "2026-01-21T15:27:30.360Z"
+      "createdAt": "2026-01-24T19:11:34.427Z",
+      "updatedAt": "2026-01-24T19:11:34.427Z"
     }
   ],
   "activities": [],
@@ -9859,13 +11028,13 @@
       "type": "包装盒",
       "specification": "",
       "unit": "个",
-      "currentStock": 250,
+      "currentStock": 251,
       "safetyStock": 0,
-      "unitPrice": 0.39130000000000004,
+      "unitPrice": 0.39968,
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-22T02:03:43.184Z",
-      "updatedAt": "2026-01-23T19:12:11.322Z"
+      "updatedAt": "2026-01-24T21:35:15.805Z"
     },
     {
       "id": "packaging_1769047429722",
@@ -9887,13 +11056,13 @@
       "type": "包装盒",
       "specification": "",
       "unit": "个",
-      "currentStock": 100,
+      "currentStock": 480,
       "safetyStock": 0,
-      "unitPrice": 0.1,
+      "unitPrice": 0.37189999999999995,
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-22T02:03:58.607Z",
-      "updatedAt": "2026-01-22T02:11:32.811Z"
+      "updatedAt": "2026-01-24T18:50:44.604Z"
     },
     {
       "id": "packaging_1769047454049",
@@ -9901,13 +11070,13 @@
       "type": "包装盒",
       "specification": "",
       "unit": "个",
-      "currentStock": 1000,
+      "currentStock": 100,
       "safetyStock": 0,
-      "unitPrice": 0.222,
+      "unitPrice": 0.15539999999999998,
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-22T02:04:14.049Z",
-      "updatedAt": "2026-01-22T02:16:32.234Z"
+      "updatedAt": "2026-01-24T18:50:26.543Z"
     },
     {
       "id": "packaging_1769194389494",
@@ -9917,11 +11086,11 @@
       "unit": "个",
       "currentStock": 4700,
       "safetyStock": 0,
-      "unitPrice": 0.034378378378378385,
+      "unitPrice": 0.033727659574468084,
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-23T18:53:09.494Z",
-      "updatedAt": "2026-01-23T19:22:32.282Z"
+      "updatedAt": "2026-01-24T20:34:08.114Z"
     }
   ],
   "materialStockChanges": [
@@ -11334,19 +12503,6 @@
       "createdBy": "系统"
     },
     {
-      "id": "stock_change_1769195283582",
-      "materialId": "material_1768954608564",
-      "type": "purchase",
-      "quantity": 150,
-      "beforeQuantity": 0,
-      "afterQuantity": 150,
-      "referenceId": "PURCHASE_1769195283582",
-      "note": "金额: 6.8元",
-      "amount": 6.8,
-      "createdAt": "2026-01-23T19:08:03.582Z",
-      "createdBy": "系统"
-    },
-    {
       "id": "stock_change_1769195291103",
       "materialId": "material_1768954565680",
       "type": "purchase",
@@ -11796,6 +12952,93 @@
       "amount": 190,
       "createdAt": "2026-01-23T19:56:58.037Z",
       "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769280854951",
+      "materialId": "material_1768954403962",
+      "type": "production_consumption",
+      "quantity": -1,
+      "beforeQuantity": 4303.645047867347,
+      "afterQuantity": 4302.645047867347,
+      "referenceId": "",
+      "note": "删除购买记录",
+      "createdAt": "2026-01-24T18:54:14.951Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769280906578",
+      "materialId": "material_1768954403962",
+      "type": "production_consumption",
+      "quantity": -0.5,
+      "beforeQuantity": 4303.145047867347,
+      "afterQuantity": 4302.645047867347,
+      "referenceId": "",
+      "note": "删除购买记录",
+      "createdAt": "2026-01-24T18:55:06.578Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769281183769",
+      "materialId": "material_1769013043158",
+      "type": "purchase",
+      "quantity": 500,
+      "beforeQuantity": 158,
+      "afterQuantity": 658,
+      "referenceId": "PURCHASE_1769281183769",
+      "note": "金额: 26.4元",
+      "amount": 26.4,
+      "createdAt": "2026-01-24T18:59:43.769Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769282753920",
+      "materialId": "material_1768954608564",
+      "type": "production_consumption",
+      "quantity": -150,
+      "beforeQuantity": 150,
+      "afterQuantity": 0,
+      "referenceId": "",
+      "note": "删除购买记录",
+      "createdAt": "2026-01-24T19:25:53.920Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769282759051",
+      "materialId": "material_1768954608564",
+      "type": "purchase",
+      "quantity": 100,
+      "beforeQuantity": 0,
+      "afterQuantity": 100,
+      "referenceId": "PURCHASE_1769282759051",
+      "note": "金额: 3.99元",
+      "amount": 3.99,
+      "createdAt": "2026-01-24T19:25:59.051Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769282777806",
+      "materialId": "material_1769282731498",
+      "type": "purchase",
+      "quantity": 150,
+      "beforeQuantity": 0,
+      "afterQuantity": 150,
+      "referenceId": "PURCHASE_1769282777806",
+      "note": "金额: 6.8元",
+      "amount": 6.8,
+      "createdAt": "2026-01-24T19:26:17.806Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "stock_change_1769284908776",
+      "materialId": "material_1768954403962",
+      "type": "production_consumption",
+      "quantity": -1,
+      "beforeQuantity": 4303.645047867347,
+      "afterQuantity": 4302.645047867347,
+      "referenceId": "",
+      "note": "删除购买记录",
+      "createdAt": "2026-01-24T20:01:48.776Z",
+      "createdBy": "系统"
     }
   ],
   "materials": [
@@ -11810,8 +13053,9 @@
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-21T00:13:23.962Z",
-      "updatedAt": "2026-01-23T19:15:26.783Z",
-      "cost": 0.042523690773067335
+      "updatedAt": "2026-01-24T20:01:48.805Z",
+      "cost": 0.042523690773067335,
+      "unitPrice": 0.04142572062084258
     },
     {
       "id": "material_1768954414880",
@@ -12156,13 +13400,14 @@
       "type": "原材料",
       "unit": "克",
       "specification": "",
-      "currentStock": 150,
+      "currentStock": 100,
       "safetyStock": 0,
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-21T00:16:48.564Z",
-      "updatedAt": "2026-01-23T19:08:03.617Z",
-      "cost": 0
+      "updatedAt": "2026-01-24T19:25:59.051Z",
+      "cost": 0,
+      "unitPrice": 0.039900000000000005
     },
     {
       "id": "material_1769002176783",
@@ -12198,28 +13443,31 @@
       "type": "原材料",
       "unit": "克",
       "specification": "",
-      "currentStock": 158,
+      "currentStock": 658,
       "safetyStock": 0,
       "note": "",
       "isActive": true,
       "createdAt": "2026-01-21T16:30:43.158Z",
-      "updatedAt": "2026-01-23T19:05:11.693Z",
-      "cost": 0
+      "updatedAt": "2026-01-24T18:59:43.769Z",
+      "cost": 0,
+      "unitPrice": 0.040121580547112456
+    },
+    {
+      "id": "material_1769282731498",
+      "name": "紫薯粉",
+      "type": "原材料",
+      "unit": "克",
+      "specification": "",
+      "currentStock": 150,
+      "safetyStock": 0,
+      "note": "",
+      "isActive": true,
+      "createdAt": "2026-01-24T19:25:31.498Z",
+      "updatedAt": "2026-01-24T19:26:17.806Z",
+      "unitPrice": 0.04533333333333333
     }
   ],
   "packagingStockChanges": [
-    {
-      "id": "packaging_stock_change_1769047892811",
-      "packagingId": "packaging_1769047438607",
-      "type": "purchase",
-      "quantity": 100,
-      "beforeQuantity": 0,
-      "afterQuantity": 100,
-      "referenceId": "packaging_purchase_1769047892811",
-      "note": "",
-      "createdAt": "2026-01-22T02:11:32.811Z",
-      "createdBy": "系统"
-    },
     {
       "id": "packaging_stock_change_1769047902869",
       "packagingId": "packaging_1769047429722",
@@ -12242,18 +13490,6 @@
       "referenceId": "",
       "note": "删除包装购买记录",
       "createdAt": "2026-01-22T02:11:51.135Z",
-      "createdBy": "系统"
-    },
-    {
-      "id": "packaging_stock_change_1769048192234",
-      "packagingId": "packaging_1769047454049",
-      "type": "purchase",
-      "quantity": 1000,
-      "beforeQuantity": 0,
-      "afterQuantity": 1000,
-      "referenceId": "packaging_purchase_1769048192234",
-      "note": "",
-      "createdAt": "2026-01-22T02:16:32.234Z",
       "createdBy": "系统"
     },
     {
@@ -12459,9 +13695,116 @@
       "note": "金额: 31.32元",
       "createdAt": "2026-01-23T19:22:32.245Z",
       "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769280593415",
+      "packagingId": "packaging_1769047438607",
+      "type": "production_consumption",
+      "quantity": -100,
+      "beforeQuantity": 100,
+      "afterQuantity": 0,
+      "referenceId": "",
+      "note": "删除包装购买记录",
+      "createdAt": "2026-01-24T18:49:53.415Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769280609680",
+      "packagingId": "packaging_1769047438607",
+      "type": "purchase",
+      "quantity": 300,
+      "beforeQuantity": 0,
+      "afterQuantity": 300,
+      "referenceId": "PACKAGING_PURCHASE_1769280609680",
+      "note": "金额: 111.57元",
+      "createdAt": "2026-01-24T18:50:09.680Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769280623883",
+      "packagingId": "packaging_1769047454049",
+      "type": "purchase",
+      "quantity": 100,
+      "beforeQuantity": 1000,
+      "afterQuantity": 1100,
+      "referenceId": "PACKAGING_PURCHASE_1769280623883",
+      "note": "金额: 15.54元",
+      "createdAt": "2026-01-24T18:50:23.883Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769280626491",
+      "packagingId": "packaging_1769047454049",
+      "type": "production_consumption",
+      "quantity": -1000,
+      "beforeQuantity": 1100,
+      "afterQuantity": 100,
+      "referenceId": "",
+      "note": "删除包装购买记录",
+      "createdAt": "2026-01-24T18:50:26.491Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769280644577",
+      "packagingId": "packaging_1769047438607",
+      "type": "purchase",
+      "quantity": 180,
+      "beforeQuantity": 300,
+      "afterQuantity": 480,
+      "referenceId": "PACKAGING_PURCHASE_1769280644577",
+      "note": "金额: 100.33元",
+      "createdAt": "2026-01-24T18:50:44.577Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769286279782",
+      "packagingId": "packaging_1769047423184",
+      "type": "production_consumption",
+      "quantity": -1,
+      "beforeQuantity": 251,
+      "afterQuantity": 250,
+      "referenceId": "",
+      "note": "删除包装购买记录",
+      "createdAt": "2026-01-24T20:24:39.782Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769286848064",
+      "packagingId": "packaging_1769194389494",
+      "type": "production_consumption",
+      "quantity": -1,
+      "beforeQuantity": 4701,
+      "afterQuantity": 4700,
+      "referenceId": "",
+      "note": "删除包装购买记录",
+      "createdAt": "2026-01-24T20:34:08.064Z",
+      "createdBy": "系统"
+    },
+    {
+      "id": "packaging_stock_change_1769289759282",
+      "packagingId": "packaging_1769047423184",
+      "type": "production_consumption",
+      "quantity": -1,
+      "beforeQuantity": 251,
+      "afterQuantity": 250,
+      "referenceId": "",
+      "note": "删除包装购买记录",
+      "createdAt": "2026-01-24T21:22:39.282Z",
+      "createdBy": "系统"
     }
   ],
   "notifications": [
+    {
+      "id": "notification_1769280593415",
+      "type": "warning",
+      "title": "包装材料库存预警",
+      "content": "包装材料 \"纸皮箱\" 库存不足 0 个，低于安全库存 0 个，请及时补货。",
+      "read": false,
+      "referenceId": "",
+      "referenceType": "",
+      "createdAt": "2026-01-24T18:49:53.415Z",
+      "readAt": null
+    },
     {
       "id": "notification_1769194339722",
       "type": "warning",

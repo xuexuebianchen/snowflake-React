@@ -1708,8 +1708,23 @@ const DataService = {
         if (materials.some(m => m.name === material.name)) {
           throw new Error('Material with the same name already exists');
         }
-        materials.push(material);
-        return storage.set('materials', materials);
+        // 初始化必要字段
+        const newMaterial = {
+          ...material,
+          unitPrice: material.unitPrice || material.cost || 0,
+          cost: undefined, // 移除旧的cost字段
+          currentStock: material.currentStock || 0,
+          safetyStock: material.safetyStock || 100,
+          isActive: material.isActive !== false,
+          createdAt: material.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        materials.push(newMaterial);
+        const success = storage.set('materials', materials);
+        if (success) {
+          eventBus.publishDataChange('materials', 'create', newMaterial);
+        }
+        return success;
       } catch (error) {
         console.error('Error creating material:', error);
         return false;
@@ -1827,6 +1842,9 @@ const DataService = {
         if (!storage.set('materials', materials)) {
           throw new Error('Failed to update material stock');
         }
+        
+        // 发布原材料数据变更事件
+        eventBus.publishDataChange('materials', 'update', { id: materialId, data: materials[materialIndex] });
         
         // 记录库存变动
         const stockChange = {
@@ -1999,9 +2017,24 @@ const DataService = {
           throw new Error('Invalid change id');
         }
         const changes = storage.get('materialStockChanges', []);
+        const changeToDelete = changes.find(change => change.id === id);
         const filteredChanges = changes.filter(change => change.id !== id);
         const success = storage.set('materialStockChanges', filteredChanges);
         if (success) {
+          // 如果删除的是购买记录，重新计算对应材料的加权平均单价
+          if (changeToDelete && changeToDelete.type === 'purchase') {
+            const materials = storage.get('materials', []);
+            const materialIndex = materials.findIndex(m => m.id === changeToDelete.materialId);
+            if (materialIndex !== -1) {
+              // 重新计算加权平均单价
+              const purchaseChanges = filteredChanges.filter(c => c.materialId === changeToDelete.materialId && c.type === 'purchase');
+              const totalCost = purchaseChanges.reduce((sum, change) => sum + (change.amount || 0), 0);
+              const totalQuantity = purchaseChanges.reduce((sum, change) => sum + change.quantity, 0);
+              materials[materialIndex].unitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
+              materials[materialIndex].updatedAt = new Date().toISOString();
+              storage.set('materials', materials);
+            }
+          }
           eventBus.publishDataChange('materialStockChanges', 'delete', { id });
         }
         return success;
@@ -2125,7 +2158,7 @@ const DataService = {
       }
     },
     // 入库操作
-    stockIn: (id, quantity, referenceId = '', note = '', createdBy = '系统', unitPrice = 0) => {
+    stockIn: (id, quantity, referenceId = '', note = '', createdBy = '系统', amount = 0) => {
       try {
         if (!id || typeof quantity !== 'number' || quantity <= 0) {
           throw new Error('Invalid packaging stock in parameters');
@@ -2144,10 +2177,10 @@ const DataService = {
         packaging[itemIndex].currentStock = afterQuantity;
         packaging[itemIndex].updatedAt = new Date().toISOString();
         
-        // 如果提供了单价，更新包装材料的单价
-        if (unitPrice > 0) {
+        // 如果提供了金额，计算并更新加权平均单价
+        if (amount > 0) {
           // 计算加权平均单价
-          const totalCost = (packaging[itemIndex].unitPrice * beforeQuantity) + (unitPrice * quantity);
+          const totalCost = (packaging[itemIndex].unitPrice || 0) * beforeQuantity + amount;
           const totalQuantity = afterQuantity;
           packaging[itemIndex].unitPrice = totalCost / totalQuantity;
         }
@@ -2158,6 +2191,7 @@ const DataService = {
           packagingId: id,
           type: 'purchase',
           quantity: quantity,
+          amount: amount,
           beforeQuantity: beforeQuantity,
           afterQuantity: afterQuantity,
           referenceId: referenceId,
@@ -2295,9 +2329,42 @@ const DataService = {
         }
         
         const changes = storage.get('packagingStockChanges', []);
+        const changeToDelete = changes.find(change => change.id === id);
         const filteredChanges = changes.filter(change => change.id !== id);
+        const success = storage.set('packagingStockChanges', filteredChanges);
         
-        return storage.set('packagingStockChanges', filteredChanges);
+        if (success) {
+          // 如果删除的是购买记录，重新计算对应包装材料的加权平均单价
+          if (changeToDelete && changeToDelete.type === 'purchase') {
+            const packagingMaterials = storage.get('packaging', []);
+            const packagingIndex = packagingMaterials.findIndex(p => p.id === changeToDelete.packagingId);
+            if (packagingIndex !== -1) {
+              // 重新计算加权平均单价
+              const purchaseChanges = filteredChanges.filter(c => c.packagingId === changeToDelete.packagingId && c.type === 'purchase');
+              const totalCost = purchaseChanges.reduce((sum, change) => {
+                // 首先尝试使用change.amount
+                if (change.amount && change.amount > 0) {
+                  return sum + change.amount;
+                }
+                // 如果change.amount为undefined或0，尝试从change.note中提取金额
+                if (change.note) {
+                  const amountMatch = change.note.match(/金额: (\d+\.?\d*)元/);
+                  if (amountMatch) {
+                    return sum + parseFloat(amountMatch[1]);
+                  }
+                }
+                return sum;
+              }, 0);
+              const totalQuantity = purchaseChanges.reduce((sum, change) => sum + change.quantity, 0);
+              packagingMaterials[packagingIndex].unitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
+              packagingMaterials[packagingIndex].updatedAt = new Date().toISOString();
+              storage.set('packaging', packagingMaterials);
+            }
+          }
+          eventBus.publishDataChange('packagingStockChanges', 'delete', { id });
+        }
+        
+        return success;
       } catch (error) {
         console.error('Error deleting packaging stock change:', error);
         return false;

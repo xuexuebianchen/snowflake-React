@@ -185,7 +185,13 @@ const OrderManagement = () => {
       price: order.price || order.actualPrice || 0,
       shippingType: order.shippingType || 'default',
       isFamilyBox: order.isFamilyBox || false,
-      tastes: order.selectedTastes?.map(taste => taste.id) || []
+      tastes: order.selectedTastes?.map(taste => taste.id) || [],
+      // 包装信息
+      independentPackagingCount: order.independentPackagingCount || 0,
+      outerPackagingCount: order.outerPackagingCount || 0,
+      cartonCount: order.cartonCount || 0,
+      outerPackagingType: order.outerPackagingType || '外包装',
+      cartonPackagingType: order.cartonPackagingType || '纸皮箱'
     });
   };
 
@@ -247,6 +253,12 @@ const OrderManagement = () => {
           shippingType: values.shippingType || 'default',
           isFamilyBox: values.isFamilyBox || false,
           selectedTastes: updatedTasteDetails,
+          // 包装信息
+          independentPackagingCount: parseInt(values.independentPackagingCount) || 0,
+          outerPackagingCount: parseInt(values.outerPackagingCount) || 0,
+          cartonCount: parseInt(values.cartonCount) || 0,
+          outerPackagingType: values.outerPackagingType || '外包装',
+          cartonPackagingType: values.cartonPackagingType || '纸皮箱',
           // 确保包含验证所需的字段
           totalWeight: editingOrder.totalWeight || 0,
           totalCost: editingOrder.totalCost || 0,
@@ -990,6 +1002,54 @@ const OrderManagement = () => {
               ))}
             </Select>
           </Form.Item>
+
+          <Divider />
+
+          <div className="form-section">
+            <h3>包装信息</h3>
+            <div className="grid-container">
+              <Form.Item
+                label="独立包装数量"
+                name="independentPackagingCount"
+              >
+                <Input id="edit-independent-packaging-count" name="edit-independent-packaging-count" type="number" step="1" min="0" />
+              </Form.Item>
+
+              <Form.Item
+                label="外包装数量"
+                name="outerPackagingCount"
+              >
+                <Input id="edit-outer-packaging-count" name="edit-outer-packaging-count" type="number" step="1" min="0" />
+              </Form.Item>
+
+              <Form.Item
+                label="纸箱数量"
+                name="cartonCount"
+              >
+                <Input id="edit-carton-count" name="edit-carton-count" type="number" step="1" min="0" />
+              </Form.Item>
+            </div>
+
+            <Form.Item
+              label="外包装类型"
+              name="outerPackagingType"
+            >
+              <Select id="edit-outer-packaging-type" name="edit-outer-packaging-type" style={{ width: '100%' }}>
+                <Select.Option value="外包装">外包装</Select.Option>
+                <Select.Option value="100G包装">100G包装</Select.Option>
+              </Select>
+            </Form.Item>
+
+            <Form.Item
+              label="纸箱包装类型"
+              name="cartonPackagingType"
+            >
+              <Select id="edit-carton-packaging-type" name="edit-carton-packaging-type" style={{ width: '100%' }}>
+                <Select.Option value="纸皮箱">纸皮箱</Select.Option>
+                <Select.Option value="100G纸箱">100G纸箱</Select.Option>
+              </Select>
+            </Form.Item>
+          </div>
         </Form>
       </Modal>
     </div>

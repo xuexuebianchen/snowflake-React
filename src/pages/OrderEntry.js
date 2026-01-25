@@ -22,7 +22,7 @@ const OrderEntry = () => {
   const [useCustomWeights, setUseCustomWeights] = useState(false);
   const [outerBoxCapacity, setOuterBoxCapacity] = useState(6);
   const [cartonCapacity, setCartonCapacity] = useState(10);
-  // 客户相关状态
+  const [hasManuallyEditedPackaging, setHasManuallyEditedPackaging] = useState(false);
   const [customerSuggestions, setCustomerSuggestions] = useState([]);
   const [isExistingCustomer, setIsExistingCustomer] = useState(false);
   const textareaRef = useRef(null);
@@ -31,6 +31,12 @@ const OrderEntry = () => {
   const [parsePreview, setParsePreview] = useState(null);
   // 口味输入框的ref
   const tasteInputRef = useRef(null);
+  // 缓存机制
+  const [parseCache, setParseCache] = useState(new Map());
+  // 表单字段变化监听
+  const [formValues, setFormValues] = useState({});
+  // 插件系统状态
+  const [plugins, setPlugins] = useState([]);
 
 
 
@@ -201,7 +207,78 @@ const OrderEntry = () => {
     // 当客户名称变化但未选择下拉选项时，标记为新客户
     // 这里先重置，因为只有在选择下拉选项时才会标记为现有客户
     setIsExistingCustomer(false);
+    
+    // 更新表单值并同步到解析预览
+    updateFormValues({ customerName: value });
   };
+  
+  // 更新表单值并同步到解析预览
+  const updateFormValues = (newValues) => {
+    setFormValues(prev => {
+      const updatedValues = { ...prev, ...newValues };
+      
+      // 如果有解析预览，同步更新
+      if (parsePreview) {
+        const updatedPreview = { ...parsePreview };
+        
+        // 同步客户名称
+        if (newValues.customerName !== undefined) {
+          updatedPreview.customerName = newValues.customerName;
+        }
+        
+        // 同步电话号码
+        if (newValues.phoneNumber !== undefined) {
+          updatedPreview.phoneNumber = newValues.phoneNumber;
+        }
+        
+        // 同步包装规格
+        if (newValues.packageSize !== undefined) {
+          updatedPreview.packageSize = newValues.packageSize;
+        }
+        
+        // 更新解析预览
+        setParsePreview(updatedPreview);
+      }
+      
+      return updatedValues;
+    });
+  };
+  
+  // 插件系统相关功能
+  const initPlugins = () => {
+    // 初始化默认插件
+    const defaultPlugins = [
+      {
+        id: 'default',
+        name: '默认解析器',
+        preprocess: (text) => {
+          // 默认预处理逻辑
+          return text;
+        },
+        postprocess: (result) => {
+          // 默认后处理逻辑
+          return result;
+        }
+      }
+    ];
+    
+    setPlugins(defaultPlugins);
+  };
+  
+  // 添加插件
+  const addPlugin = (plugin) => {
+    setPlugins(prev => [...prev, plugin]);
+  };
+  
+  // 移除插件
+  const removePlugin = (pluginId) => {
+    setPlugins(prev => prev.filter(plugin => plugin.id !== pluginId));
+  };
+  
+  // 初始化插件系统
+  useEffect(() => {
+    initPlugins();
+  }, []);
 
   const calculateOrder = useCallback(() => {
     const packageSize = parseInt(form.getFieldValue('packageSize')) || 0;
@@ -211,14 +288,9 @@ const OrderEntry = () => {
     // 自动计算包装数量：12.5克 = 1个独立包装
     const independentPackagingCount = Math.ceil(packageSize / 12.5);
     
-    // 根据包装重量自动选择包装类型
+    // 始终使用外包装和纸皮箱作为包装类型
     let outerPackagingType = '外包装';
     let cartonPackagingType = '纸皮箱';
-    
-    if (packageSize <= 120) {
-      outerPackagingType = '100G包装';
-      cartonPackagingType = '100G纸箱';
-    }
     
     // 根据包装重量自动计算外包装数量和纸皮箱数量
     let outerPackagingCount = 1;
@@ -228,14 +300,22 @@ const OrderEntry = () => {
       outerPackagingCount = 2;
     }
     
-    // 更新表单中的包装信息
-    form.setFieldsValue({
-      independentPackagingCount,
-      outerPackagingCount,
-      cartonCount,
-      outerPackagingType,
-      cartonPackagingType
-    });
+    // 只在用户没有手动编辑过包装数量时才自动设置
+    if (!hasManuallyEditedPackaging) {
+      form.setFieldsValue({
+        independentPackagingCount,
+        outerPackagingCount,
+        cartonCount,
+        outerPackagingType,
+        cartonPackagingType
+      });
+    } else {
+      // 用户手动编辑过，只设置包装类型
+      form.setFieldsValue({
+        outerPackagingType,
+        cartonPackagingType
+      });
+    }
 
     if (selectedTastes.length === 0 || packageSize === 0) {
       setCalculation({ totalWeight: 0, totalCost: 0, profit: 0, profitRate: 0 });
@@ -306,8 +386,12 @@ const OrderEntry = () => {
     const totalCost = materialCost + packagingCost + shippingCostTotal;
 
     // 计算利润
-    const profit = actualPrice - totalCost;
-    const profitRate = actualPrice > 0 ? (profit / actualPrice * 100) : 0;
+    let profit = 0;
+    let profitRate = 0;
+    if (actualPrice > 0) {
+      profit = actualPrice - totalCost;
+      profitRate = (profit / actualPrice * 100);
+    }
 
     setCalculation({
       totalWeight,
@@ -315,7 +399,7 @@ const OrderEntry = () => {
       profit,
       profitRate
     });
-  }, [form, selectedTastes, tastes, shippingCost, remoteShippingCost, useCustomWeights, tasteWeights, calculatePackagingCost]);
+  }, [form, selectedTastes, tastes, shippingCost, remoteShippingCost, useCustomWeights, tasteWeights, calculatePackagingCost, hasManuallyEditedPackaging]);
 
   useEffect(() => {
     // 加载包装相关设置
@@ -593,7 +677,14 @@ const OrderEntry = () => {
       '每苔': '海苔',
       '资资': '贺贺',
       '五十铃抹茶奥利奥草莓': '五十铃抹茶奥利奥草莓',
-      '奥利奥草莓': '奥利奥草莓'
+      '奥利奥草莓': '奥利奥草莓',
+      // 新增用户提供的口味
+      '纯奥利奥奶糕': '纯奥利奥奶糕',
+      '芒果生椰厚乳': '芒果生椰厚乳',
+      '海苔咸蛋黄肉松': '海苔咸蛋黄肉松',
+      '五十铃抹茶双响炮': '五十铃抹茶双响炮',
+      '生椰拿铁': '生椰拿铁',
+      '4倍巧克力布朗尼': '4倍巧克力布朗尼'
     };
     
     // 1. 首先检查精确匹配
@@ -941,7 +1032,7 @@ const OrderEntry = () => {
     return processedText;
   };
 
-  // 提取姓名函数
+  // 提取姓名函数（优化版）
   const extractCustomerName = (text) => {
     console.log('开始提取姓名:', text);
     let nameMatch;
@@ -949,63 +1040,118 @@ const OrderEntry = () => {
     let extractionMethod = '';
     
     // 方法1: 查找带标签的姓名
-    nameMatch = text.match(/(收件人|姓名|顾客|客户)[:：]\s*([^\s,，]+)/);
+    nameMatch = text.match(/(收件人|姓名|顾客|客户|收货人)[:：]\s*([^\s,，]+)/);
     console.log('方法1 - 带标签的姓名匹配:', nameMatch);
     if (nameMatch) {
       customerName = nameMatch[2].trim();
+      // 移除称呼（张先生、李女士等）
+      customerName = removeHonorifics(customerName);
       extractionMethod = 'labeled';
       console.log('通过标签提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 方法2: 查找手机号前后的姓名
-    // 先尝试手机号之前的姓名（支持地址后的姓名）
-    nameMatch = text.match(/[^\d\s,，]+\s+([^\d\s,，]+)\s+[\d]{11}/);
+    // 先尝试地址后手机号前提取姓名（支持多种分隔符）
+    nameMatch = text.match(/[^\d\s,，.。]+[\s,，.。]+([^\d\s,，.。]+)[\s,，.。]+[\d]{11}/);
     console.log('方法2 - 地址后手机号前提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
+      customerName = removeHonorifics(customerName);
       extractionMethod = 'phone_before';
       console.log('通过地址后手机号前提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
-    // 再尝试简单的手机号前姓名
-    nameMatch = text.match(/([^\d\s,，]+)\s+[\d]{11}/);
+    // 再尝试简单的手机号前姓名（支持多种分隔符）
+    nameMatch = text.match(/([^\d\s,，.。]+)[\s,，.。]+[\d]{11}/);
     console.log('方法2 - 简单手机号前提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
+      customerName = removeHonorifics(customerName);
       extractionMethod = 'phone_simple';
       console.log('通过简单手机号前提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
-    // 再尝试手机号之后的姓名
-    nameMatch = text.match(/[\d]{11}\s+([^\s,，]+)(?:\s+|$)/);
+    // 再尝试手机号之后的姓名（支持多种分隔符）
+    nameMatch = text.match(/[\d]{11}[\s,，.。]+([^\s,，.。]+)(?:[\s,，.。]+|$)/);
     console.log('方法2 - 手机号后提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
+      customerName = removeHonorifics(customerName);
       extractionMethod = 'phone_after';
       console.log('通过手机号后提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 方法3: 查找开头的姓名（不跟随手机号的情况）
-    nameMatch = text.match(/^([^\d\s,，]+)(?:\s+|$)/);
+    nameMatch = text.match(/^([^\d\s,，.。]+)(?:[\s,，.。]+|$)/);
     console.log('方法3 - 开头提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
-      // 验证是否为合理的姓名（长度通常在2-4个字符）
+      // 验证是否为合理的姓名（长度通常在2-4个字符，英文姓名可更长）
       const potentialName = nameMatch[1].trim();
       console.log('潜在姓名:', potentialName, '长度:', potentialName.length);
-      if (potentialName.length >= 2 && potentialName.length <= 4) {
-        customerName = potentialName;
+      if (isValidName(potentialName)) {
+        customerName = removeHonorifics(potentialName);
         extractionMethod = 'start';
         console.log('通过开头提取姓名:', customerName);
         return { customerName, success: true, method: extractionMethod };
       }
     }
     
+    // 方法4: 专门处理用户提供的格式 - "地址.手机号.姓名"
+    nameMatch = text.match(/[\d]{11}[.。]+([^\s,，.。]+)$/);
+    console.log('方法4 - 用户格式提取姓名匹配:', nameMatch);
+    if (nameMatch && nameMatch[1]) {
+      customerName = nameMatch[1].trim();
+      customerName = removeHonorifics(customerName);
+      extractionMethod = 'user_format';
+      console.log('通过用户格式提取姓名:', customerName);
+      return { customerName, success: true, method: extractionMethod };
+    }
+    
+    // 方法5: 英文姓名提取
+    nameMatch = text.match(/([A-Z][a-z]+\s+[A-Z][a-z]+)/);
+    console.log('方法5 - 英文姓名匹配:', nameMatch);
+    if (nameMatch) {
+      customerName = nameMatch[1].trim();
+      extractionMethod = 'english';
+      console.log('通过英文姓名提取:', customerName);
+      return { customerName, success: true, method: extractionMethod };
+    }
+    
     console.log('未提取到姓名');
     return { customerName: '', success: false, method: '' };
+  };
+  
+  // 移除姓名中的称呼（张先生、李女士等）
+  const removeHonorifics = (name) => {
+    const honorifics = ['先生', '女士', '小姐', '夫人', '师傅', '老师', '总', '经理'];
+    let cleanedName = name;
+    honorifics.forEach(honorific => {
+      if (cleanedName.endsWith(honorific)) {
+        cleanedName = cleanedName.substring(0, cleanedName.length - honorific.length);
+      }
+    });
+    return cleanedName;
+  };
+  
+  // 验证是否为合理的姓名
+  const isValidName = (name) => {
+    // 中文姓名：2-4个汉字
+    if (/^[\u4e00-\u9fa5]{2,4}$/.test(name)) {
+      return true;
+    }
+    // 英文姓名：至少两个单词，每个单词首字母大写
+    if (/^[A-Z][a-z]+\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)?$/.test(name)) {
+      return true;
+    }
+    // 中英文混合姓名
+    if (name.length >= 2 && name.length <= 20) {
+      return true;
+    }
+    return false;
   };
 
   // 处理特殊情况函数
@@ -1104,10 +1250,13 @@ const OrderEntry = () => {
     }
     
     // 3. 提取单一口味重量（括号外的），但排除总重量部分
-    // 使用更精确的正则表达式，确保能匹配完整的口味名称
-    const tasteWeightMatches = text.matchAll(/([\u4e00-\u9fa5]+(?:\s*[\u4e00-\u9fa5]+)*?)\s*(\d+)\s*[Gg克]/g);
+    // 使用更精确的正则表达式，确保能匹配完整的口味名称（支持中英文混合）
+    console.log('开始匹配口味重量，输入文本:', text);
+    const tasteWeightMatches = text.matchAll(/([\u4e00-\u9fa5a-zA-Z0-9\s]+?)\s*(\d+)\s*[Gg克]/g);
+    const matchesArray = Array.from(tasteWeightMatches);
+    console.log('匹配结果:', matchesArray);
     
-    for (const match of tasteWeightMatches) {
+    for (const match of matchesArray) {
       let tasteName = match[1].trim();
       // 跳过包含"共"的部分，因为这是总重量
       if (tasteName.includes('共')) {
@@ -1334,13 +1483,53 @@ const OrderEntry = () => {
         recognizedTastes.push(matchaOreoStrawberry);
       }
     } 
-    // 只在不包含"五十铃抹茶奥利奥草莓"时才匹配"奥利奥草莓"
-    else if (oreoStrawberry && text.includes('奥利奥草莓')) {
+    // 只在不包含"五十铃抹茶"时才匹配"奥利奥草莓"
+    else if (oreoStrawberry && text.includes('奥利奥草莓') && !text.includes('五十铃抹茶')) {
       console.log('匹配到单独的奥利奥草莓');
       if (!recognizedTastes.some(t => t.id === oreoStrawberry.id)) {
         recognizedTastes.push(oreoStrawberry);
       }
     }
+    
+    // 3. 特殊处理其他可能的组合口味
+    console.log('特殊处理其他组合口味');
+    const combinationTastes = [
+      '五十铃抹茶草莓',
+      '加浓巧克力草莓',
+      '生耶拿铁',
+      '海苔咸蛋黄肉松'
+    ];
+    
+    combinationTastes.forEach(tasteName => {
+      const taste = sortedTastes.find(t => t.name === tasteName);
+      if (taste && text.includes(tasteName)) {
+        console.log('匹配到组合口味:', tasteName);
+        if (!recognizedTastes.some(t => t.id === taste.id)) {
+          recognizedTastes.push(taste);
+        }
+      }
+    });
+    
+    // 3. 特殊处理用户提供的口味
+    console.log('特殊处理用户提供的口味');
+    const userTastes = [
+      '纯奥利奥奶糕',
+      '芒果生椰厚乳',
+      '海苔咸蛋黄肉松',
+      '五十铃抹茶双响炮',
+      '生椰拿铁',
+      '4倍巧克力布朗尼'
+    ];
+    
+    userTastes.forEach(tasteName => {
+      const taste = sortedTastes.find(t => t.name === tasteName);
+      if (taste && text.includes(tasteName)) {
+        console.log('匹配到用户提供的口味:', tasteName);
+        if (!recognizedTastes.some(t => t.id === taste.id)) {
+          recognizedTastes.push(taste);
+        }
+      }
+    });
     
     // 3. 先尝试使用多种分隔符提取口味
     console.log('尝试使用多种分隔符提取潜在口味');
@@ -1362,8 +1551,8 @@ const OrderEntry = () => {
             console.log('匹配到五十铃抹茶奥利奥草莓');
             recognizedTastes.push(matchaOreoStrawberry);
           }
-        } else if (cleanItem.includes('奥利奥草莓')) {
-          // 只在不包含"五十铃抹茶奥利奥草莓"时才匹配"奥利奥草莓"
+        } else if (cleanItem.includes('奥利奥草莓') && !text.includes('五十铃抹茶')) {
+          // 只在不包含"五十铃抹茶"时才匹配"奥利奥草莓"
           if (oreoStrawberry && !recognizedTastes.some(t => t.id === oreoStrawberry.id)) {
             console.log('匹配到单独的奥利奥草莓');
             recognizedTastes.push(oreoStrawberry);
@@ -1371,10 +1560,24 @@ const OrderEntry = () => {
         } else {
           // 尝试匹配所有可能的口味
           const matchedTastes = [];
-          for (const taste of sortedTastes) {
+          
+          // 按口味名称长度排序，优先匹配长名称
+          const sortedTastesByLength = [...sortedTastes].sort((a, b) => b.name.length - a.name.length);
+          
+          // 遍历口味，优先匹配长名称，避免短名称被错误匹配
+          for (const taste of sortedTastesByLength) {
             if (cleanItem.includes(taste.name)) {
-              matchedTastes.push(taste);
-              console.log('精确匹配到口味:', taste.name);
+              // 检查是否已经有更长的口味名称被匹配
+              const isSubset = matchedTastes.some(matchedTaste => 
+                matchedTaste.name.includes(taste.name) && matchedTaste.name.length > taste.name.length
+              );
+              
+              if (!isSubset) {
+                matchedTastes.push(taste);
+                console.log('精确匹配到口味:', taste.name);
+              } else {
+                console.log('跳过子集口味:', taste.name, '因为已经匹配到更长的口味');
+              }
             }
           }
           
@@ -1390,13 +1593,13 @@ const OrderEntry = () => {
             let bestMatch = null;
             let highestScore = 0;
             
-            sortedTastes.forEach(taste => {
+            sortedTastesByLength.forEach(taste => {
               const distance = calculateEditDistance(cleanItem, taste.name);
               const maxLength = Math.max(cleanItem.length, taste.name.length);
               const similarity = (maxLength - distance) / maxLength;
               const score = similarity * 100;
               
-              if (score > highestScore && score >= 50) {
+              if (score > highestScore && score >= 70) { // 提高模糊匹配阈值
                 highestScore = score;
                 bestMatch = taste;
               }
@@ -1481,15 +1684,22 @@ const OrderEntry = () => {
     
     for (const match of groupMatches) {
       const groupContent = match[1].trim();
-      // 提取重量
-      const weightMatch = groupContent.match(/共\s*(\d+)\s*[Gg克]/);
+      console.log('处理分组内容:', groupContent);
+      
+      // 提取重量 - 更灵活的匹配方式
+      let totalWeight = 0;
+      const weightMatch = groupContent.match(/(?:共\s*)?(\d+)\s*[Gg克]/);
       if (weightMatch) {
-        const totalWeight = parseInt(weightMatch[1]);
-        // 提取口味（使用智能口味识别）
-        const groupTastes = smartTasteRecognition(groupContent);
-        if (groupTastes.length > 0) {
-          groups.push({ flavors: groupTastes, totalWeight });
-        }
+        totalWeight = parseInt(weightMatch[1]);
+        console.log('提取到分组重量:', totalWeight);
+      }
+      
+      // 提取口味（使用智能口味识别）
+      const groupTastes = smartTasteRecognition(groupContent);
+      console.log('分组内识别到的口味:', groupTastes.map(t => t.name));
+      
+      if (groupTastes.length > 0) {
+        groups.push({ flavors: groupTastes, totalWeight });
       }
     }
     
@@ -1561,6 +1771,13 @@ const OrderEntry = () => {
       processedText = processedText.replace('例如：', '').trim();
     }
     
+    // 检查缓存
+    const cacheKey = `${processedText}_${smartCorrection}`;
+    if (parseCache.has(cacheKey)) {
+      console.log('从缓存中获取解析结果');
+      return parseCache.get(cacheKey);
+    }
+    
     // 初始化结果
     const result = {
       customerName: '',
@@ -1579,14 +1796,24 @@ const OrderEntry = () => {
         learningApplied: false
       },
       originalText: text,
-      processedText: processedText
+      processedText: processedText,
+      // 添加时间戳用于缓存管理
+      timestamp: Date.now()
     };
     
     try {
       console.log('开始解析客户信息:', processedText, '智能修正模式:', smartCorrection);
       
+      // 应用插件系统的预处理
+      let pluginProcessedText = processedText;
+      plugins.forEach(plugin => {
+        if (plugin.preprocess) {
+          pluginProcessedText = plugin.preprocess(pluginProcessedText);
+        }
+      });
+      
       // 尝试从学习数据中获取最佳匹配
-      const learnedMatch = await getBestMatchFromLearningEnhanced(processedText);
+      const learnedMatch = await getBestMatchFromLearningEnhanced(pluginProcessedText);
       if (learnedMatch) {
         console.log('从学习数据中获取到匹配:', learnedMatch);
         result.parsingDetails.learningApplied = true;
@@ -1620,12 +1847,22 @@ const OrderEntry = () => {
             result.parsingDetails.extractionMethod = 'learning_structured';
             
             // 即使使用学习数据，也要执行电话号码识别
-            const phoneMatch = processedText.match(/1[3-9]\d{9}/);
+            const phoneMatch = pluginProcessedText.match(/1[3-9]\d{9}/);
             if (phoneMatch) {
               result.phoneNumber = phoneMatch[0];
               result.parsingDetails.phoneExtraction = true;
               console.log('提取的电话号码:', result.phoneNumber);
             }
+            
+            // 缓存结果
+            parseCache.set(cacheKey, result);
+            // 限制缓存大小
+            if (parseCache.size > 100) {
+              // 移除最旧的缓存
+              const oldestKey = [...parseCache.entries()].sort((a, b) => a[1].timestamp - b[1].timestamp)[0][0];
+              parseCache.delete(oldestKey);
+            }
+            setParseCache(new Map(parseCache));
             
             return result;
           }
@@ -1635,22 +1872,32 @@ const OrderEntry = () => {
         }
         
         // 使用学习数据进行解析
-        const learnedResult = parseCustomerInfo(learnedMatch, false);
+        const learnedResult = await parseCustomerInfo(learnedMatch, false);
         Object.assign(result, learnedResult);
         
         // 即使使用学习数据，也要执行电话号码识别
-        const phoneMatch = processedText.match(/1[3-9]\d{9}/);
+        const phoneMatch = pluginProcessedText.match(/1[3-9]\d{9}/);
         if (phoneMatch) {
           result.phoneNumber = phoneMatch[0];
           result.parsingDetails.phoneExtraction = true;
           console.log('提取的电话号码:', result.phoneNumber);
         }
         
+        // 缓存结果
+        parseCache.set(cacheKey, result);
+        // 限制缓存大小
+        if (parseCache.size > 100) {
+          // 移除最旧的缓存
+          const oldestKey = [...parseCache.entries()].sort((a, b) => a[1].timestamp - b[1].timestamp)[0][0];
+          parseCache.delete(oldestKey);
+        }
+        setParseCache(new Map(parseCache));
+        
         return result;
       }
       
       // 1. 姓名识别
-      const nameResult = extractCustomerName(processedText);
+      const nameResult = extractCustomerName(pluginProcessedText);
       if (nameResult.success) {
         result.customerName = nameResult.customerName;
         result.parsingDetails.nameExtraction = true;
@@ -1659,7 +1906,7 @@ const OrderEntry = () => {
       console.log('最终提取的姓名:', result.customerName);
       
       // 2. 电话号码识别
-      const phoneMatch = processedText.match(/1[3-9]\d{9}/);
+      const phoneMatch = pluginProcessedText.match(/1[3-9]\d{9}/);
       if (phoneMatch) {
         result.phoneNumber = phoneMatch[0];
         result.parsingDetails.phoneExtraction = true;
@@ -1670,7 +1917,7 @@ const OrderEntry = () => {
       let recognizedTastes = [];
       
       // 先检查是否包含全家福
-      if (processedText.includes('全家福') || processedText.includes('全口味')) {
+      if (pluginProcessedText.includes('全家福') || pluginProcessedText.includes('全口味')) {
         // 处理全家福情况：选择所有口味（排除中奖口味）
         const allTastes = tastes
           .filter(taste => taste.name !== '中奖')
@@ -1679,25 +1926,63 @@ const OrderEntry = () => {
         console.log('识别为全家福，选择所有口味');
       } else {
         // 正常口味识别
-        recognizedTastes = smartTasteRecognition(processedText);
+        recognizedTastes = smartTasteRecognition(pluginProcessedText);
       }
       
       const tasteIds = recognizedTastes.map(t => t.id);
       result.selectedTastes = tasteIds;
       result.parsingDetails.tasteExtraction = tasteIds.length > 0;
       
-      // 3. 重量识别
-      // 先提取总重量（如"共500G"）
-      const totalWeightMatch = processedText.match(/共\s*(\d+)\s*[Gg克]/);
+      // 3. 提取每个口味的具体重量
+      console.log('开始提取每个口味的具体重量，输入文本:', pluginProcessedText);
+      const tasteWeightResult = extractTasteAndWeight(pluginProcessedText);
+      console.log('extractTasteAndWeight结果:', tasteWeightResult);
+      if (tasteWeightResult.tasteWeights) {
+        console.log('提取到的单一口味重量:', tasteWeightResult.tasteWeights);
+        // 合并提取到的口味重量
+        Object.entries(tasteWeightResult.tasteWeights).forEach(([tasteId, weight]) => {
+          result.tasteWeights[tasteId] = weight;
+          console.log('合并口味重量:', tasteId, '→', weight);
+        });
+      } else {
+        console.log('未提取到任何口味重量');
+      }
+      
+      // 4. 重量识别
+      // 提取所有"共XXG"的重量并累加
+      const totalWeightMatches = pluginProcessedText.match(/共\s*(\d+)\s*[Gg克]/g);
       let totalWeight = 0;
-      if (totalWeightMatch) {
-        totalWeight = parseInt(totalWeightMatch[1]);
+      if (totalWeightMatches) {
+        // 累加所有"共XXG"的重量
+        totalWeightMatches.forEach(match => {
+          const weightMatch = match.match(/共\s*(\d+)\s*[Gg克]/);
+          if (weightMatch) {
+            totalWeight += parseInt(weightMatch[1]);
+          }
+        });
         result.packageSize = totalWeight;
         result.parsingDetails.weightExtraction = true;
-        console.log('提取总重量:', totalWeight);
+        console.log('提取总重量:', totalWeight, '（匹配到', totalWeightMatches.length, '个共XXG）');
+        
+        // 只有当没有提取到具体口味重量时，才分配平均重量
+        const hasSpecificWeights = Object.keys(result.tasteWeights).length > 0;
+        if (recognizedTastes.length > 0 && !hasSpecificWeights) {
+          console.log('有总重量但无具体口味重量，为每个口味分配平均重量');
+          const avgWeight = Math.floor(totalWeight / recognizedTastes.length);
+          const remainder = totalWeight % recognizedTastes.length;
+          
+          recognizedTastes.forEach((taste, index) => {
+            if (!result.tasteWeights[taste.id]) {
+              result.tasteWeights[taste.id] = avgWeight + (index < remainder ? 1 : 0);
+              console.log('为口味分配重量:', taste.name, '→', result.tasteWeights[taste.id]);
+            }
+          });
+        } else if (hasSpecificWeights) {
+          console.log('已提取到具体口味重量，跳过平均分配');
+        }
       } else {
         // 如果没有总重量，使用智能重量识别
-        const recognizedWeights = smartWeightRecognition(processedText);
+        const recognizedWeights = smartWeightRecognition(pluginProcessedText);
         totalWeight = recognizedWeights.reduce((sum, weight) => sum + weight, 0);
         result.packageSize = totalWeight;
         result.parsingDetails.weightExtraction = totalWeight > 0;
@@ -1705,37 +1990,58 @@ const OrderEntry = () => {
         
         // 4. 处理单一口味重量（仅当没有总重量时）
         if (recognizedTastes.length > 0 && recognizedWeights.length > 0) {
-          // 分配单一口味重量
-          recognizedTastes.forEach((taste, index) => {
-            if (index < recognizedWeights.length && !result.tasteWeights[taste.id]) {
-              result.tasteWeights[taste.id] = recognizedWeights[index];
-            }
-          });
+          console.log('无总重量，为每个口味分配识别到的重量');
+          // 更智能的重量分配
+          if (recognizedTastes.length === recognizedWeights.length) {
+            // 一一对应分配
+            recognizedTastes.forEach((taste, index) => {
+              if (!result.tasteWeights[taste.id]) {
+                result.tasteWeights[taste.id] = recognizedWeights[index];
+                console.log('为口味分配重量:', taste.name, '→', recognizedWeights[index]);
+              }
+            });
+          } else {
+            // 平均分配
+            const avgWeight = Math.floor(totalWeight / recognizedTastes.length);
+            const remainder = totalWeight % recognizedTastes.length;
+            
+            recognizedTastes.forEach((taste, index) => {
+              if (!result.tasteWeights[taste.id]) {
+                result.tasteWeights[taste.id] = avgWeight + (index < remainder ? 1 : 0);
+                console.log('为口味分配平均重量:', taste.name, '→', result.tasteWeights[taste.id]);
+              }
+            });
+          }
         }
       }
       
       // 5. 分组识别和重量分配
-      const groups = smartGroupRecognition(processedText);
+      const groups = smartGroupRecognition(pluginProcessedText);
       if (groups.length > 0) {
+        console.log('处理分组重量');
         // 处理分组重量
         let groupTotalWeight = 0;
         groups.forEach(group => {
           groupTotalWeight += group.totalWeight;
+          console.log('分组重量:', group.totalWeight, '分组口味:', group.flavors.map(t => t.name));
           
           // 6. 备注识别
-          const notes = noteRecognition(processedText);
+          const notes = noteRecognition(pluginProcessedText);
           
           // 智能分配分组重量
           const groupDistribution = smartGroupWeightDistribution(group, notes);
+          console.log('分组重量分配:', groupDistribution);
           
           // 合并重量分配
           Object.entries(groupDistribution).forEach(([tasteId, weight]) => {
             result.tasteWeights[tasteId] = weight;
+            console.log('为分组口味分配重量:', tasteId, '→', weight);
           });
         });
         
         // 更新总重量
         result.packageSize = totalWeight + groupTotalWeight;
+        console.log('更新总重量:', result.packageSize);
       }
       
       // 智能修正逻辑
@@ -1746,7 +2052,7 @@ const OrderEntry = () => {
         if (!result.customerName) {
           console.log('智能修正：尝试更宽松的姓名提取');
           // 尝试从文本开头提取2-4个连续的中文字符作为姓名
-          const looseNameMatch = processedText.match(/^([\u4e00-\u9fa5]{2,4})/);
+          const looseNameMatch = pluginProcessedText.match(/^([\u4e00-\u9fa5]{2,4})/);
           if (looseNameMatch) {
             result.customerName = looseNameMatch[1];
             result.parsingDetails.nameExtraction = true;
@@ -1764,6 +2070,13 @@ const OrderEntry = () => {
           console.log('智能修正：补充重量:', result.packageSize);
         }
       }
+      
+      // 应用插件系统的后处理
+      plugins.forEach(plugin => {
+        if (plugin.postprocess) {
+          plugin.postprocess(result);
+        }
+      });
       
       // 标记解析成功
       result.success = !!result.customerName || result.selectedTastes.length > 0 || result.packageSize > 0;
@@ -1784,6 +2097,16 @@ const OrderEntry = () => {
       console.error('解析客户信息失败:', error);
       message.error('解析失败，请手动填写');
     }
+    
+    // 缓存结果
+    parseCache.set(cacheKey, result);
+    // 限制缓存大小
+    if (parseCache.size > 100) {
+      // 移除最旧的缓存
+      const oldestKey = [...parseCache.entries()].sort((a, b) => a[1].timestamp - b[1].timestamp)[0][0];
+      parseCache.delete(oldestKey);
+    }
+    setParseCache(new Map(parseCache));
     
     return result;
   };
@@ -1954,8 +2277,12 @@ const OrderEntry = () => {
     const totalCost = materialCost + packagingCost + shippingCostTotal;
 
     // 计算利润
-    const profit = actualPrice - totalCost;
-    const profitRate = actualPrice > 0 ? (profit / actualPrice * 100) : 0;
+    let profit = 0;
+    let profitRate = 0;
+    if (actualPrice > 0) {
+      profit = actualPrice - totalCost;
+      profitRate = (profit / actualPrice * 100);
+    }
 
     // 创建订单对象
     const order = {
@@ -2064,6 +2391,7 @@ const OrderEntry = () => {
       setSelectedTastes([]);
       setTasteWeights({}); // 清空自定义口味重量
       setUseCustomWeights(false); // 重置为不使用自定义重量
+      setHasManuallyEditedPackaging(false); // 重置手动编辑标记
       setCalculation({ totalWeight: 0, totalCost: 0, profit: 0, profitRate: 0 });
       setParsePreview(null); // 清空解析预览
       
@@ -2440,6 +2768,10 @@ const OrderEntry = () => {
                 name="phone-number"
                 type="tel" 
                 placeholder="请输入客户电话号码"
+                onChange={(e) => {
+                  const value = e.target.value;
+                  updateFormValues({ phoneNumber: value });
+                }}
               />
             </Form.Item>
 
@@ -2478,6 +2810,9 @@ const OrderEntry = () => {
                       message.info('已自动选择中奖口味！');
                     }
                   }
+                  
+                  // 更新表单值并同步到解析预览
+                  updateFormValues({ packageSize: value });
                   
                   calculateOrder();
                 }}
@@ -2528,21 +2863,45 @@ const OrderEntry = () => {
               label="独立包装数量"
               name="independentPackagingCount"
             >
-              <Input id="independent-packaging-count" name="independent-packaging-count" type="number" placeholder="0" step="1" min="0" />
+              <Input 
+                id="independent-packaging-count" 
+                name="independent-packaging-count" 
+                type="number" 
+                placeholder="0" 
+                step="1" 
+                min="0" 
+                onChange={() => setHasManuallyEditedPackaging(true)} 
+              />
             </Form.Item>
 
               <Form.Item
                 label="外包装数量"
                 name="outerPackagingCount"
               >
-                <Input id="outer-packaging-count" name="outer-packaging-count" type="number" placeholder="0" step="1" min="0" />
+                <Input 
+                  id="outer-packaging-count" 
+                  name="outer-packaging-count" 
+                  type="number" 
+                  placeholder="0" 
+                  step="1" 
+                  min="0" 
+                  onChange={() => setHasManuallyEditedPackaging(true)} 
+                />
               </Form.Item>
 
               <Form.Item
                 label="纸箱数量"
                 name="cartonCount"
               >
-                <Input id="carton-count" name="carton-count" type="number" placeholder="0" step="1" min="0" />
+                <Input 
+                  id="carton-count" 
+                  name="carton-count" 
+                  type="number" 
+                  placeholder="0" 
+                  step="1" 
+                  min="0" 
+                  onChange={() => setHasManuallyEditedPackaging(true)} 
+                />
               </Form.Item>
             </div>
 

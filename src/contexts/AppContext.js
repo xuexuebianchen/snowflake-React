@@ -130,6 +130,9 @@ export const AppProvider = ({ children }) => {
           if (action === 'create' || action === 'update' || action === 'delete') {
             const updatedMaterialStockChanges = DataService.materialStockChanges.getAll();
             setMaterialStockChanges(updatedMaterialStockChanges);
+            // 同时更新materials状态，因为库存变动可能会影响材料单价
+            const updatedMaterials = DataService.materials.getAll();
+            setMaterials(updatedMaterials);
           }
           break;
         case 'productionRecords':
@@ -148,6 +151,9 @@ export const AppProvider = ({ children }) => {
           if (action === 'create' || action === 'update' || action === 'delete') {
             const updatedPackagingStockChanges = DataService.packagingStockChanges.getAll();
             setPackagingStockChanges(updatedPackagingStockChanges);
+            // 同时更新packaging状态，因为库存变动可能会影响包装材料单价
+            const updatedPackaging = DataService.packaging.getAll();
+            setPackaging(updatedPackaging);
           }
           break;
         case 'notifications':
@@ -576,6 +582,9 @@ export const AppProvider = ({ children }) => {
       if (success) {
         const updatedStockChanges = DataService.materialStockChanges.getAll();
         setMaterialStockChanges(updatedStockChanges);
+        // 同时更新materials状态，因为库存变动可能会影响材料单价
+        const updatedMaterials = DataService.materials.getAll();
+        setMaterials(updatedMaterials);
         return true;
       }
       console.error(`Failed to delete stock change ${id}: Operation returned false`);
@@ -743,7 +752,9 @@ export const AppProvider = ({ children }) => {
       const success = DataService.packagingStockChanges.delete(id);
       if (success) {
         const updatedPackagingStockChanges = DataService.packagingStockChanges.getAll();
+        const updatedPackaging = DataService.packaging.getAll();
         setPackagingStockChanges(updatedPackagingStockChanges);
+        setPackaging(updatedPackaging);
         return true;
       }
       console.error(`Failed to delete packaging stock change ${id}: Operation returned false`);
@@ -755,9 +766,9 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  const packagingStockIn = (id, quantity, referenceId = '', note = '', createdBy = '系统', unitPrice = 0) => {
+  const packagingStockIn = (id, quantity, referenceId = '', note = '', createdBy = '系统', amount = 0) => {
     try {
-      const success = DataService.packaging.stockIn(id, quantity, referenceId, note, createdBy, unitPrice);
+      const success = DataService.packaging.stockIn(id, quantity, referenceId, note, createdBy, amount);
       if (success) {
         const updatedPackaging = DataService.packaging.getAll();
         const updatedPackagingStockChanges = DataService.packagingStockChanges.getAll();

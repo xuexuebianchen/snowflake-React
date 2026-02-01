@@ -38,6 +38,20 @@ const OrderEntry = () => {
   // 插件系统状态
   const [plugins, setPlugins] = useState([]);
 
+  // 页面标题样式
+  const pageTitle = (
+    <h1 style={{ 
+      color: '#ffd89b', 
+      marginBottom: '24px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px'
+    }}>
+      <ShoppingCartOutlined />
+      订单录入
+    </h1>
+  );
+
 
 
   // 计算包装成本（使用原材料库存中的包装购买记录平均价）
@@ -3091,14 +3105,14 @@ const OrderEntry = () => {
                     <strong>¥{calculation.totalCost.toFixed(2)}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>利润：</span>
-                    <strong style={{ color: calculation.profit >= 0 ? '#52c41a' : '#ff4d4f' }}>
+                    <span style={{ color: '#d1d5db' }}>利润：</span>
+                    <strong style={{ color: calculation.profit >= 0 ? '#10b981' : '#ef4444' }}>
                       ¥{calculation.profit.toFixed(2)}
                     </strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>利润率：</span>
-                    <strong style={{ color: calculation.profitRate >= 0 ? '#52c41a' : '#ff4d4f' }}>
+                    <span style={{ color: '#d1d5db' }}>利润率：</span>
+                    <strong style={{ color: calculation.profitRate >= 0 ? '#10b981' : '#ef4444' }}>
                       {calculation.profitRate.toFixed(1)}%
                     </strong>
                   </div>
@@ -3107,10 +3121,21 @@ const OrderEntry = () => {
             )}
           </div>
 
-          <Divider />
+          <Divider style={{ borderColor: 'rgba(255, 216, 155, 0.2)' }} />
 
           <Form.Item>
-            <Button type="primary" htmlType="submit" size="large" block>
+            <Button 
+              type="primary" 
+              htmlType="submit" 
+              size="large" 
+              block
+              icon={<ShoppingCartOutlined />}
+              style={{
+                height: '48px',
+                fontSize: '16px',
+                fontWeight: 600
+              }}
+            >
               确认录入订单
             </Button>
           </Form.Item>

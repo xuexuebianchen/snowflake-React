@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Card, Table, DatePicker, Space, Row, Col, message, Tag, Button, Checkbox } from 'antd';
-import { CalendarOutlined, FileTextOutlined, BarChartOutlined, DownloadOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import { Card, Table, DatePicker, Space, Row, Col, message, Tag, Button, Checkbox, Progress, Alert, Divider } from 'antd';
+import { CalendarOutlined, FileTextOutlined, BarChartOutlined, DownloadOutlined, CheckCircleOutlined, WarningOutlined, CloseCircleOutlined, FilterOutlined } from '@ant-design/icons';
+import dayjs from '../utils/dayjsConfig';
 
 import { exportProductionPlanToExcel } from '../utils/excelExport';
 import DataService from '../utils/dataService';
@@ -25,6 +25,14 @@ const ProductionPlan = () => {
     totalByTaste: [],
     summary: {}
   });
+  
+  // 智能库存分析状态
+  const [inventoryAnalysis, setInventoryAnalysis] = useState({
+    canShip: [],      // 可正常发货订单
+    partialShip: [],  // 库存部分不足订单
+    cannotShip: []    // 库存完全不足订单
+  });
+  const [analysisFilter, setAnalysisFilter] = useState('all'); // 'all', 'canShip', 'partialShip', 'cannotShip'
 
   // 日期筛选
   const handleDateRangeChange = (dates) => {
@@ -444,6 +452,199 @@ const ProductionPlan = () => {
   useEffect(() => {
     calculateProductionPlan();
   }, [orders, selectedCustomers, tasteSelections, calculateProductionPlan]);
+  
+  // 智能库存分析函数 - 支持优先级分配
+  const analyzeInventory = useCallback(() => {
+    if (orders.length === 0) {
+      setInventoryAnalysis({
+        canShip: [],
+        partialShip: [],
+        cannotShip: []
+      });
+      return;
+    }
+
+    // 获取口味库存数据
+    let originalTasteStock = {};
+    try {
+      originalTasteStock = JSON.parse(localStorage.getItem('tasteStock') || '{}');
+    } catch (error) {
+      console.error('获取口味库存失败:', error);
+      originalTasteStock = {};
+    }
+
+    // 第一步：预分析所有订单，计算每个订单的需求和潜在完成度
+    const orderRequirements = [];
+    
+    orders.forEach(order => {
+      // 只分析已选中客户的订单
+      if (!selectedCustomers.includes(order.customerName)) {
+        return;
+      }
+
+      const orderTasteSelections = tasteSelections[order.id];
+      if (!orderTasteSelections) {
+        return;
+      }
+
+      // 获取订单需要的口味
+      let requiredTastes = [];
+      
+      if (order.isFamilyBox) {
+        // 全家福订单
+        const allTastes = DataService.tastes.getAll();
+        const totalWeight = order.totalWeight || 0;
+        const selectedTasteCount = Object.keys(orderTasteSelections).filter(
+          tasteName => orderTasteSelections[tasteName]
+        ).length;
+        const weightPerTaste = selectedTasteCount > 0 ? totalWeight / selectedTasteCount : 0;
+
+        allTastes.forEach(taste => {
+          if (taste.name !== '中奖' && orderTasteSelections[taste.name]) {
+            requiredTastes.push({
+              name: taste.name,
+              required: weightPerTaste
+            });
+          }
+        });
+      } else if (order.selectedTastes) {
+        // 非全家福订单
+        order.selectedTastes.forEach(taste => {
+          if (orderTasteSelections[taste.name]) {
+            requiredTastes.push({
+              name: taste.name,
+              required: taste.weight
+            });
+          }
+        });
+      }
+
+      // 计算该订单在不考虑库存竞争时的完成度
+      let canCompleteCount = 0;
+      let totalTasteCount = requiredTastes.length;
+      
+      requiredTastes.forEach(taste => {
+        const available = originalTasteStock[taste.name] || 0;
+        if (available >= taste.required) {
+          canCompleteCount++;
+        }
+      });
+
+      const potentialCompletionRate = totalTasteCount > 0 ? canCompleteCount / totalTasteCount : 0;
+
+      orderRequirements.push({
+        order: order,
+        requiredTastes: requiredTastes,
+        potentialCompletionRate: potentialCompletionRate,
+        totalTasteCount: totalTasteCount
+      });
+    });
+
+    // 第二步：按优先级排序订单
+    // 优先级规则：
+    // 1. 潜在完成度高的订单优先（接近100%的优先）
+    // 2. 需要口味种类少的订单优先（更容易完成）
+    orderRequirements.sort((a, b) => {
+      if (Math.abs(a.potentialCompletionRate - b.potentialCompletionRate) > 0.01) {
+        return b.potentialCompletionRate - a.potentialCompletionRate;
+      }
+      return a.totalTasteCount - b.totalTasteCount;
+    });
+
+    // 第三步：按优先级分配库存
+    const remainingStock = { ...originalTasteStock }; // 剩余库存
+    const canShip = [];
+    const partialShip = [];
+    const cannotShip = [];
+
+    orderRequirements.forEach(orderReq => {
+      const { order, requiredTastes } = orderReq;
+
+      let orderAnalysis = {
+        order: order,
+        missingTastes: [],      // 完全缺失的口味
+        insufficientTastes: [], // 库存不足的口味
+        sufficientTastes: [],   // 库存充足的口味
+        totalRequired: 0,       // 总需求量
+        totalAvailable: 0,      // 总可用量
+        totalAllocated: 0,      // 实际分配量
+        fulfillmentRate: 0,     // 满足率
+        allocatedTastes: {}     // 记录每个口味的分配量
+      };
+
+      // 分析每个口味的库存情况并分配
+      requiredTastes.forEach(taste => {
+        const available = remainingStock[taste.name] || 0;
+        const required = taste.required;
+        const allocated = Math.min(available, required); // 实际分配量
+
+        orderAnalysis.totalRequired += required;
+        orderAnalysis.totalAllocated += allocated;
+        orderAnalysis.allocatedTastes[taste.name] = allocated;
+
+        // 从剩余库存中扣除已分配的量
+        remainingStock[taste.name] = Math.max(0, available - allocated);
+
+        if (available === 0) {
+          orderAnalysis.missingTastes.push({
+            name: taste.name,
+            required: required,
+            available: 0,
+            allocated: 0,
+            shortage: required
+          });
+        } else if (available < required) {
+          orderAnalysis.insufficientTastes.push({
+            name: taste.name,
+            required: required,
+            available: available,
+            allocated: allocated,
+            shortage: required - allocated
+          });
+        } else {
+          orderAnalysis.sufficientTastes.push({
+            name: taste.name,
+            required: required,
+            available: available,
+            allocated: allocated
+          });
+        }
+      });
+
+      // 计算满足率（基于实际分配量）
+      orderAnalysis.fulfillmentRate = orderAnalysis.totalRequired > 0
+        ? (orderAnalysis.totalAllocated / orderAnalysis.totalRequired) * 100
+        : 0;
+
+      // 分类订单
+      if (orderAnalysis.missingTastes.length === 0 && orderAnalysis.insufficientTastes.length === 0) {
+        // 可正常发货
+        canShip.push(orderAnalysis);
+      } else if (orderAnalysis.missingTastes.length > 0) {
+        // 库存完全不足（有口味完全缺失）
+        cannotShip.push(orderAnalysis);
+      } else {
+        // 库存部分不足
+        partialShip.push(orderAnalysis);
+      }
+    });
+
+    // 按满足率排序（保持优先级顺序）
+    canShip.sort((a, b) => b.fulfillmentRate - a.fulfillmentRate);
+    partialShip.sort((a, b) => b.fulfillmentRate - a.fulfillmentRate);
+    cannotShip.sort((a, b) => b.fulfillmentRate - a.fulfillmentRate);
+
+    setInventoryAnalysis({
+      canShip,
+      partialShip,
+      cannotShip
+    });
+  }, [orders, selectedCustomers, tasteSelections]);
+
+  // 当订单或库存变化时重新分析
+  useEffect(() => {
+    analyzeInventory();
+  }, [analyzeInventory]);
 
   const handleExportProductionPlan = () => {
     const tastes = DataService.tastes.getAll();
@@ -482,7 +683,10 @@ const ProductionPlan = () => {
 
   return (
     <div className="page-container">
-      <h1><FileTextOutlined /> 制作清单</h1>
+      <h1>
+        <FileTextOutlined /> 
+        制作清单
+      </h1>
 
       <div className="section-card">
         <Card>
@@ -523,10 +727,16 @@ const ProductionPlan = () => {
 
             {/* 客户筛选区域 */}
             {showCustomerFilter && (
-              <div style={{ marginTop: 16, padding: 16, background: '#f5f5f5', borderRadius: 8 }}>
+              <div style={{ 
+                marginTop: 16, 
+                padding: 16, 
+                background: 'rgba(42, 53, 85, 0.5)', 
+                borderRadius: 8,
+                border: '1px solid rgba(255, 216, 155, 0.2)'
+              }}>
                 <div style={{ marginBottom: 16 }}>
-                  <h4>客户筛选</h4>
-                  <p style={{ color: '#666', fontSize: 14, marginBottom: 10 }}>
+                  <h4 style={{ color: '#ffd89b' }}>客户筛选</h4>
+                  <p style={{ color: '#d1d5db', fontSize: 14, marginBottom: 10 }}>
                     选择要计入生产计划的客户（取消选择将被排除）
                   </p>
                   <Space>
@@ -574,7 +784,7 @@ const ProductionPlan = () => {
                             onChange={(e) => toggleCustomerSelection(customerName, e.target.checked)}
                             style={{ marginRight: 8 }}
                           />
-                          <span style={{ fontWeight: 'bold', fontSize: 14 }}>{customerName}</span>
+                          <span style={{ fontWeight: 'bold', fontSize: 14, color: '#f8f9fa' }}>{customerName}</span>
                         </div>
                         
                         <div style={{ marginLeft: 24 }}>
@@ -583,8 +793,14 @@ const ProductionPlan = () => {
                             const isOrderSelected = selectedCustomers.includes(customerName);
                             
                             return (
-                              <div key={order.id} style={{ marginBottom: 12, padding: 8, background: '#fff', borderRadius: 4, border: '1px solid #e8e8e8' }}>
-                                <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>
+                              <div key={order.id} style={{ 
+                                marginBottom: 12, 
+                                padding: 8, 
+                                background: 'rgba(42, 53, 85, 0.6)', 
+                                borderRadius: 4, 
+                                border: '1px solid rgba(255, 216, 155, 0.2)' 
+                              }}>
+                                <div style={{ fontSize: 12, color: '#d1d5db', marginBottom: 8 }}>
                                   订单号: {order.id} | 日期: {(order.orderDate || order.createdAt) ? dayjs(order.orderDate || order.createdAt).format('YYYY/MM/DD') : '未知'}
                                 </div>
                                 
@@ -592,7 +808,7 @@ const ProductionPlan = () => {
                                   {order.isFamilyBox ? (
                                     // 全家福订单，显示所有口味（排除中奖口味）
                                     <div>
-                                      <span style={{ fontSize: 12, color: '#999', marginRight: 8 }}>全家福:</span>
+                                      <span style={{ fontSize: 12, color: '#9ca3af', marginRight: 8 }}>全家福:</span>
                                       {(() => {
                                         const allTastes = DataService.tastes.getAll();
                                         return allTastes.filter(taste => taste.name !== '中奖').map(taste => {
@@ -605,7 +821,7 @@ const ProductionPlan = () => {
                                               disabled={!isOrderSelected}
                                               style={{ marginRight: 8, marginBottom: 4 }}
                                             >
-                                              <span style={{ fontSize: 12 }}>{taste.name}</span>
+                                              <span style={{ fontSize: 12, color: '#f8f9fa' }}>{taste.name}</span>
                                             </Checkbox>
                                           );
                                         });
@@ -614,7 +830,7 @@ const ProductionPlan = () => {
                                   ) : order.selectedTastes ? (
                                     // 非全家福订单，显示选中的口味
                                     <div>
-                                      <span style={{ fontSize: 12, color: '#999', marginRight: 8 }}>口味:</span>
+                                      <span style={{ fontSize: 12, color: '#9ca3af', marginRight: 8 }}>口味:</span>
                                       {order.selectedTastes.map(taste => {
                                         const isSelected = isOrderSelected && tasteSelections[order.id]?.[taste.name] !== false;
                                         return (
@@ -625,13 +841,13 @@ const ProductionPlan = () => {
                                             disabled={!isOrderSelected}
                                             style={{ marginRight: 8, marginBottom: 4 }}
                                           >
-                                            <span style={{ fontSize: 12 }}>{taste.name}</span>
+                                            <span style={{ fontSize: 12, color: '#f8f9fa' }}>{taste.name}</span>
                                           </Checkbox>
                                         );
                                       })}
                                     </div>
                                   ) : (
-                                    <div style={{ fontSize: 12, color: '#999' }}>无口味信息</div>
+                                    <div style={{ fontSize: 12, color: '#9ca3af' }}>无口味信息</div>
                                   )}
                                 </div>
                               </div>
@@ -652,8 +868,8 @@ const ProductionPlan = () => {
 
       {orders.length === 0 ? (
         <Card>
-          <div style={{ textAlign: 'center', padding: '60px 0', color: '#999' }}>
-            <CalendarOutlined style={{ fontSize: '48px', marginBottom: '16px' }} />
+          <div style={{ textAlign: 'center', padding: '60px 0', color: '#9ca3af' }}>
+            <CalendarOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.5 }} />
             <p>该日期暂无订单</p>
           </div>
         </Card>
@@ -665,7 +881,13 @@ const ProductionPlan = () => {
               <div className="stat-label">今日订单数</div>
             </div>
             <div className="stat-card">
-              <div className="stat-number">{(productionData.summary.totalWeight || 0).toFixed(0)}</div>
+              <div className="stat-number">
+                {(() => {
+                  // 计算总制作量 = 所有口味的实际制作重量之和
+                  const totalActualWeight = (productionData.totalByTaste || []).reduce((sum, item) => sum + (item.actualWeight || 0), 0);
+                  return totalActualWeight.toFixed(0);
+                })()}
+              </div>
               <div className="stat-label">总制作量（克）</div>
             </div>
             <div className="stat-card">
@@ -673,7 +895,7 @@ const ProductionPlan = () => {
               <div className="stat-label">总销售额</div>
             </div>
             <div className="stat-card">
-              <div className="stat-number" style={{ color: '#52c41a' }}>
+              <div className="stat-number" style={{ color: '#10b981' }}>
                 ¥{(productionData.summary.totalProfit || 0).toFixed(2)}
               </div>
               <div className="stat-label">总利润</div>
@@ -683,34 +905,367 @@ const ProductionPlan = () => {
           {/* 成本统计卡片 */}
           <div className="stats-grid" style={{ marginTop: 16 }}>
             <div className="stat-card">
-              <div className="stat-number" style={{ color: '#1890ff' }}>
+              <div className="stat-number" style={{ color: '#3b82f6' }}>
                 ¥{(productionData.summary.totalMaterialCost || 0).toFixed(2)}
               </div>
               <div className="stat-label">总材料成本</div>
             </div>
             <div className="stat-card">
-              <div className="stat-number" style={{ color: '#1890ff' }}>
+              <div className="stat-number" style={{ color: '#3b82f6' }}>
                 ¥{(productionData.summary.totalPackagingCost || 0).toFixed(2)}
               </div>
               <div className="stat-label">总包装成本</div>
             </div>
             <div className="stat-card">
-              <div className="stat-number" style={{ color: '#1890ff' }}>
+              <div className="stat-number" style={{ color: '#3b82f6' }}>
                 ¥{(productionData.summary.totalLaborCost || 0).toFixed(2)}
               </div>
               <div className="stat-label">总人工成本</div>
             </div>
             <div className="stat-card">
-              <div className="stat-number" style={{ color: '#ff7875' }}>
+              <div className="stat-number" style={{ color: '#ef4444' }}>
                 ¥{(productionData.summary.totalProductionCost || 0).toFixed(2)}
               </div>
               <div className="stat-label">总生产成本</div>
             </div>
           </div>
 
+          {/* 智能库存分析模块 */}
+          <div className="section-card" style={{ marginTop: 24 }}>
+            <Card 
+              title={
+                <span style={{ color: '#ffd89b', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <BarChartOutlined />
+                  智能库存分析
+                  <Tag color="gold" style={{ marginLeft: 8 }}>AI智能</Tag>
+                </span>
+              }
+              size="small"
+              extra={
+                <Space>
+                  <Button 
+                    type={analysisFilter === 'all' ? 'primary' : 'default'}
+                    size="small"
+                    onClick={() => setAnalysisFilter('all')}
+                  >
+                    全部 ({inventoryAnalysis.canShip.length + inventoryAnalysis.partialShip.length + inventoryAnalysis.cannotShip.length})
+                  </Button>
+                  <Button 
+                    type={analysisFilter === 'canShip' ? 'primary' : 'default'}
+                    size="small"
+                    icon={<CheckCircleOutlined />}
+                    onClick={() => setAnalysisFilter('canShip')}
+                    style={{ 
+                      borderColor: analysisFilter === 'canShip' ? '#52c41a' : undefined,
+                      color: analysisFilter === 'canShip' ? '#52c41a' : undefined
+                    }}
+                  >
+                    可发货 ({inventoryAnalysis.canShip.length})
+                  </Button>
+                  <Button 
+                    type={analysisFilter === 'partialShip' ? 'primary' : 'default'}
+                    size="small"
+                    icon={<WarningOutlined />}
+                    onClick={() => setAnalysisFilter('partialShip')}
+                    style={{ 
+                      borderColor: analysisFilter === 'partialShip' ? '#faad14' : undefined,
+                      color: analysisFilter === 'partialShip' ? '#faad14' : undefined
+                    }}
+                  >
+                    部分不足 ({inventoryAnalysis.partialShip.length})
+                  </Button>
+                  <Button 
+                    type={analysisFilter === 'cannotShip' ? 'primary' : 'default'}
+                    size="small"
+                    icon={<CloseCircleOutlined />}
+                    onClick={() => setAnalysisFilter('cannotShip')}
+                    style={{ 
+                      borderColor: analysisFilter === 'cannotShip' ? '#ff4d4f' : undefined,
+                      color: analysisFilter === 'cannotShip' ? '#ff4d4f' : undefined
+                    }}
+                  >
+                    完全不足 ({inventoryAnalysis.cannotShip.length})
+                  </Button>
+                </Space>
+              }
+            >
+              {/* 统计概览 */}
+              <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+                <Col xs={24} sm={8}>
+                  <div className="inventory-stat-card" style={{
+                    background: 'linear-gradient(135deg, rgba(82, 196, 26, 0.1) 0%, rgba(82, 196, 26, 0.05) 100%)',
+                    border: '1px solid rgba(82, 196, 26, 0.3)',
+                    borderRadius: 8,
+                    padding: 16,
+                    textAlign: 'center'
+                  }}>
+                    <CheckCircleOutlined style={{ fontSize: 32, color: '#52c41a', marginBottom: 8 }} />
+                    <div style={{ fontSize: 24, fontWeight: 'bold', color: '#52c41a', marginBottom: 4 }}>
+                      {inventoryAnalysis.canShip.length}
+                    </div>
+                    <div style={{ color: '#f8f9fa', fontSize: 14 }}>可正常发货订单</div>
+                    <div style={{ color: '#d1d5db', fontSize: 12, marginTop: 4 }}>
+                      库存充足，优先处理
+                    </div>
+                  </div>
+                </Col>
+                <Col xs={24} sm={8}>
+                  <div className="inventory-stat-card" style={{
+                    background: 'linear-gradient(135deg, rgba(250, 173, 20, 0.1) 0%, rgba(250, 173, 20, 0.05) 100%)',
+                    border: '1px solid rgba(250, 173, 20, 0.3)',
+                    borderRadius: 8,
+                    padding: 16,
+                    textAlign: 'center'
+                  }}>
+                    <WarningOutlined style={{ fontSize: 32, color: '#faad14', marginBottom: 8 }} />
+                    <div style={{ fontSize: 24, fontWeight: 'bold', color: '#faad14', marginBottom: 4 }}>
+                      {inventoryAnalysis.partialShip.length}
+                    </div>
+                    <div style={{ color: '#f8f9fa', fontSize: 14 }}>库存部分不足订单</div>
+                    <div style={{ color: '#d1d5db', fontSize: 12, marginTop: 4 }}>
+                      部分口味需补充
+                    </div>
+                  </div>
+                </Col>
+                <Col xs={24} sm={8}>
+                  <div className="inventory-stat-card" style={{
+                    background: 'linear-gradient(135deg, rgba(255, 77, 79, 0.1) 0%, rgba(255, 77, 79, 0.05) 100%)',
+                    border: '1px solid rgba(255, 77, 79, 0.3)',
+                    borderRadius: 8,
+                    padding: 16,
+                    textAlign: 'center'
+                  }}>
+                    <CloseCircleOutlined style={{ fontSize: 32, color: '#ff4d4f', marginBottom: 8 }} />
+                    <div style={{ fontSize: 24, fontWeight: 'bold', color: '#ff4d4f', marginBottom: 4 }}>
+                      {inventoryAnalysis.cannotShip.length}
+                    </div>
+                    <div style={{ color: '#f8f9fa', fontSize: 14 }}>库存完全不足订单</div>
+                    <div style={{ color: '#d1d5db', fontSize: 12, marginTop: 4 }}>
+                      关键口味缺失
+                    </div>
+                  </div>
+                </Col>
+              </Row>
+
+              <Divider style={{ borderColor: 'rgba(255, 216, 155, 0.2)', margin: '16px 0' }} />
+
+              {/* 订单详情列表 */}
+              <div style={{ maxHeight: 600, overflowY: 'auto' }}>
+                {(() => {
+                  let displayOrders = [];
+                  if (analysisFilter === 'all') {
+                    displayOrders = [
+                      ...inventoryAnalysis.canShip,
+                      ...inventoryAnalysis.partialShip,
+                      ...inventoryAnalysis.cannotShip
+                    ];
+                  } else if (analysisFilter === 'canShip') {
+                    displayOrders = inventoryAnalysis.canShip;
+                  } else if (analysisFilter === 'partialShip') {
+                    displayOrders = inventoryAnalysis.partialShip;
+                  } else if (analysisFilter === 'cannotShip') {
+                    displayOrders = inventoryAnalysis.cannotShip;
+                  }
+
+                  if (displayOrders.length === 0) {
+                    return (
+                      <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>
+                        <FilterOutlined style={{ fontSize: 48, marginBottom: 16, opacity: 0.5 }} />
+                        <p>暂无符合条件的订单</p>
+                      </div>
+                    );
+                  }
+
+                  return displayOrders.map((analysis, index) => {
+                    const order = analysis.order;
+                    let statusColor = '#52c41a';
+                    let statusText = '可正常发货';
+                    let statusIcon = <CheckCircleOutlined />;
+
+                    if (analysis.missingTastes.length > 0) {
+                      statusColor = '#ff4d4f';
+                      statusText = '库存完全不足';
+                      statusIcon = <CloseCircleOutlined />;
+                    } else if (analysis.insufficientTastes.length > 0) {
+                      statusColor = '#faad14';
+                      statusText = '库存部分不足';
+                      statusIcon = <WarningOutlined />;
+                    }
+
+                    return (
+                      <div 
+                        key={order.id}
+                        className="inventory-order-card"
+                        style={{
+                          background: 'rgba(42, 53, 85, 0.5)',
+                          border: `1px solid ${statusColor}40`,
+                          borderRadius: 8,
+                          padding: 16,
+                          marginBottom: 16,
+                          transition: 'all 0.3s ease',
+                          animation: `fadeInUp 0.5s ease ${index * 0.1}s both`
+                        }}
+                      >
+                        {/* 订单头部 */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <Tag color={statusColor} icon={statusIcon} style={{ fontSize: 14, padding: '4px 12px' }}>
+                              {statusText}
+                            </Tag>
+                            <span style={{ color: '#ffd89b', fontWeight: 'bold', fontSize: 16 }}>
+                              {order.customerName}
+                            </span>
+                            <span style={{ color: '#d1d5db', fontSize: 12 }}>
+                              订单号: {order.id}
+                            </span>
+                          </div>
+                          <div style={{ textAlign: 'right' }}>
+                            <div style={{ color: '#f8f9fa', fontSize: 14, marginBottom: 4 }}>
+                              满足率: <span style={{ color: statusColor, fontWeight: 'bold', fontSize: 16 }}>
+                                {analysis.fulfillmentRate.toFixed(1)}%
+                              </span>
+                            </div>
+                            <Progress 
+                              percent={analysis.fulfillmentRate} 
+                              strokeColor={statusColor}
+                              size="small"
+                              style={{ width: 120 }}
+                              showInfo={false}
+                            />
+                          </div>
+                        </div>
+
+                        {/* 订单信息 */}
+                        <Row gutter={[16, 8]} style={{ marginBottom: 12 }}>
+                          <Col span={8}>
+                            <span style={{ color: '#9ca3af', fontSize: 12 }}>下单日期: </span>
+                            <span style={{ color: '#f8f9fa', fontSize: 12 }}>
+                              {order.orderDate || (order.createdAt ? dayjs(order.createdAt).format('YYYY/MM/DD') : '未知')}
+                            </span>
+                          </Col>
+                          <Col span={8}>
+                            <span style={{ color: '#9ca3af', fontSize: 12 }}>总需求: </span>
+                            <span style={{ color: '#f8f9fa', fontSize: 12, fontWeight: 'bold' }}>
+                              {analysis.totalRequired.toFixed(0)}g
+                            </span>
+                          </Col>
+                          <Col span={8}>
+                            <span style={{ color: '#9ca3af', fontSize: 12 }}>实际分配: </span>
+                            <span style={{ color: statusColor, fontSize: 12, fontWeight: 'bold' }}>
+                              {analysis.totalAllocated.toFixed(0)}g
+                            </span>
+                          </Col>
+                        </Row>
+
+                        {/* 库存详情 */}
+                        <div style={{ 
+                          background: 'rgba(0, 0, 0, 0.2)', 
+                          borderRadius: 6, 
+                          padding: 12,
+                          marginTop: 12
+                        }}>
+                          {/* 库存充足的口味 */}
+                          {analysis.sufficientTastes.length > 0 && (
+                            <div style={{ marginBottom: 8 }}>
+                              <div style={{ color: '#52c41a', fontSize: 12, marginBottom: 6, fontWeight: 'bold' }}>
+                                ✓ 库存充足 ({analysis.sufficientTastes.length}个口味)
+                              </div>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                {analysis.sufficientTastes.map(taste => (
+                                  <Tag 
+                                    key={taste.name}
+                                    color="green"
+                                    style={{ margin: 0, fontSize: 11 }}
+                                  >
+                                    {taste.name}: 已分配 {taste.allocated.toFixed(0)}g (需{taste.required.toFixed(0)}g)
+                                  </Tag>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 库存不足的口味 */}
+                          {analysis.insufficientTastes.length > 0 && (
+                            <div style={{ marginBottom: 8 }}>
+                              <div style={{ color: '#faad14', fontSize: 12, marginBottom: 6, fontWeight: 'bold' }}>
+                                ⚠ 库存不足 ({analysis.insufficientTastes.length}个口味)
+                              </div>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                {analysis.insufficientTastes.map(taste => (
+                                  <Tag 
+                                    key={taste.name}
+                                    color="orange"
+                                    style={{ margin: 0, fontSize: 11 }}
+                                  >
+                                    {taste.name}: 已分配 {taste.allocated.toFixed(0)}g，还缺 {taste.shortage.toFixed(0)}g (需{taste.required.toFixed(0)}g)
+                                  </Tag>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 完全缺失的口味 */}
+                          {analysis.missingTastes.length > 0 && (
+                            <div>
+                              <div style={{ color: '#ff4d4f', fontSize: 12, marginBottom: 6, fontWeight: 'bold' }}>
+                                ✗ 库存为零 ({analysis.missingTastes.length}个口味)
+                              </div>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                {analysis.missingTastes.map(taste => (
+                                  <Tag 
+                                    key={taste.name}
+                                    color="red"
+                                    style={{ margin: 0, fontSize: 11 }}
+                                  >
+                                    {taste.name}: 无库存，缺 {taste.shortage.toFixed(0)}g (需{taste.required.toFixed(0)}g)
+                                  </Tag>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+
+              {/* 底部提示 */}
+              {(inventoryAnalysis.canShip.length + inventoryAnalysis.partialShip.length + inventoryAnalysis.cannotShip.length) > 0 && (
+                <Alert
+                  message="智能建议"
+                  description={
+                    <div style={{ fontSize: 12 }}>
+                      <p style={{ margin: '4px 0' }}>
+                        • 优先处理<span style={{ color: '#52c41a', fontWeight: 'bold' }}> {inventoryAnalysis.canShip.length} </span>个可正常发货的订单
+                      </p>
+                      {inventoryAnalysis.partialShip.length > 0 && (
+                        <p style={{ margin: '4px 0' }}>
+                          • 对于<span style={{ color: '#faad14', fontWeight: 'bold' }}> {inventoryAnalysis.partialShip.length} </span>个部分不足的订单，建议优先补充缺失口味
+                        </p>
+                      )}
+                      {inventoryAnalysis.cannotShip.length > 0 && (
+                        <p style={{ margin: '4px 0' }}>
+                          • <span style={{ color: '#ff4d4f', fontWeight: 'bold' }}>{inventoryAnalysis.cannotShip.length} </span>个订单存在关键口味缺失，需紧急制作
+                        </p>
+                      )}
+                    </div>
+                  }
+                  type="info"
+                  showIcon
+                  style={{ 
+                    marginTop: 16,
+                    background: 'rgba(24, 144, 255, 0.1)',
+                    border: '1px solid rgba(24, 144, 255, 0.3)'
+                  }}
+                />
+              )}
+            </Card>
+          </div>
+
           <div className="section-card">
             <Card 
-              title={<span><BarChartOutlined /> 按口味统计制作需求</span>} 
+              title={<span style={{ color: '#ffd89b' }}><BarChartOutlined /> 按口味统计制作需求</span>} 
               size="small"
               extra={
                 <Button 
@@ -800,7 +1355,7 @@ const ProductionPlan = () => {
                     // 渲染客户信息表格
                     return (
                       <div style={{ margin: '16px 0' }}>
-                        <h4 style={{ marginBottom: '8px', color: '#666', fontWeight: 'bold' }}>
+                        <h4 style={{ marginBottom: '8px', color: '#ffd89b', fontWeight: 'bold' }}>
                           购买「{record.taste}」口味的客户信息
                         </h4>
                         <Table
@@ -827,7 +1382,7 @@ const ProductionPlan = () => {
                                   return order.selectedTastes.map(taste => (
                                     <span key={taste.name} style={{ 
                                       marginRight: '8px',
-                                      color: taste.name === record.taste ? '#1890ff' : '#666',
+                                      color: taste.name === record.taste ? '#ffd89b' : '#d1d5db',
                                       fontWeight: taste.name === record.taste ? 'bold' : 'normal'
                                     }}>
                                       {taste.name}
@@ -878,7 +1433,7 @@ const ProductionPlan = () => {
           </div>
 
           <div className="section-card">
-            <Card title="口味制作优先级" size="small">
+            <Card title={<span style={{ color: '#ffd89b' }}>口味制作优先级</span>} size="small">
               <Row gutter={[16, 16]}>
                 {(productionData.totalByTaste || []).map((item, index) => (
                   <Col xs={24} sm={12} md={8} lg={6} key={item.taste}>
@@ -892,10 +1447,10 @@ const ProductionPlan = () => {
                             #{index + 1}
                           </Tag>
                         </div>
-                        <div style={{ textAlign: 'center', fontWeight: 'bold' }}>
+                        <div style={{ textAlign: 'center', fontWeight: 'bold', color: '#f8f9fa' }}>
                           {item.taste}
                         </div>
-                        <div style={{ textAlign: 'center', color: '#666' }}>
+                        <div style={{ textAlign: 'center', color: '#d1d5db' }}>
                           <div>总重量: {item.totalWeight.toFixed(0)} 克</div>
                           <div>数量: {item.count || 0} 个</div>
                         </div>
@@ -908,15 +1463,20 @@ const ProductionPlan = () => {
           </div>
 
           <div className="section-card">
-            <Card title="制作提醒" size="small">
+            <Card title={<span style={{ color: '#ffd89b' }}>制作提醒</span>} size="small">
               <Space direction="vertical" style={{ width: '100%' }}>
-                <div>
-                  <strong>今日制作总量：</strong>{(productionData.summary.totalWeight || 0).toFixed(0)} 克
+                <div style={{ color: '#f8f9fa' }}>
+                  <strong style={{ color: '#ffd89b' }}>今日制作总量：</strong>
+                  {(() => {
+                    // 计算总制作量 = 所有口味的实际制作重量之和
+                    const totalActualWeight = (productionData.totalByTaste || []).reduce((sum, item) => sum + (item.actualWeight || 0), 0);
+                    return totalActualWeight.toFixed(0);
+                  })()} 克
                 </div>
-                <div>
-                  <strong>全家福订单：</strong>{productionData.summary.familyBoxOrders || 0} 个
+                <div style={{ color: '#f8f9fa' }}>
+                  <strong style={{ color: '#ffd89b' }}>全家福订单：</strong>{productionData.summary.familyBoxOrders || 0} 个
                 </div>
-                <div style={{ color: '#666', fontSize: '12px' }}>
+                <div style={{ color: '#d1d5db', fontSize: '12px' }}>
                   建议按制作量优先级顺序进行，优先制作需求量大的口味
                 </div>
               </Space>

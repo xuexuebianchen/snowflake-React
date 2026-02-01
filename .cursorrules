@@ -1,0 +1,27 @@
+# Cursor 中国风UI改造规则
+
+## 🎨 设计系统总纲
+1.  **所有视觉设计必须严格遵循** `src/design-system/design-tokens.js` 中定义的 `chineseColors`、`chineseSpacing`、`chineseBorderRadius`、`chineseShadows` 和 `chineseTypography`。
+2.  **核心原则**：营造“雪花酥”品牌的中式点心感，色彩温润（朱砂、宣纸、黛蓝），布局疏朗有层次，避免过度装饰。
+
+## 🛠️ 技术栈与工作流
+1.  **基础框架**：项目使用 **React 18 + Ant Design (antd)**。
+2.  **主题配置**：任何全局样式修改，必须通过覆写 `design-tokens.js` 中的 `antdThemeOverrides` 对象来实现，**禁止**在组件中硬编码Ant Design的LESS变量或直接覆盖全局CSS。
+3.  **组件开发流程**：
+    - 优先使用和修改 `src/components/` 下的现有组件。
+    - 新建组件时，必须引用设计令牌。
+    - 修改涉及数据（订单、产品）的UI时，先理解 `src/models/` 和 `src/pages/` 中的相关逻辑。
+
+## 📝 与AI协作规范
+1.  **当收到UI设计或修改指令时**（如“把这个页面改成中国风”）：
+    a. 首先，确认具体要修改的**文件路径**（例如：`@src/pages/OrderList.js`）。
+    b. 然后，分析现有组件的结构和数据流。
+    c. 最后，输出代码时，必须**使用设计令牌**，并附上简要的修改思路。
+2.  **当需要添加中式元素时**（如纹样、图标）：
+    - 优先使用 `@ant-design/icons` 库中的图标。
+    - 如需自定义，建议使用SVG格式，颜色从 `chineseColors` 中选取，并考虑添加到 `public/` 或 `src/assets/`。
+3.  **修改完成后**：必须检查是否影响了现有功能（特别是订单处理、数据展示），并在注释中说明。
+
+## 🔧 打包与部署提示
+- 项目已集成Electron，位于 `electron/` 目录。UI改造**完成并充分测试后**，再运行 `npm run electron:build` 进行打包。
+- 关注Electron窗口大小，确保中式布局在不同尺寸下依然美观。

@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import dayjs from 'dayjs';
+import dayjs from './dayjsConfig';
 
 // 导出订单数据到Excel
 export const exportOrdersToExcel = (orders, tastes, specifications) => {

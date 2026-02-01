@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 
 /**
  * 日期过滤自定义Hook，用于统一处理日期相关逻辑

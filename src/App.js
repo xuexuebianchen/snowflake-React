@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { Layout, Menu, Button, Drawer, Modal, message, ConfigProvider } from 'antd';
 import {  
   DashboardOutlined,  
@@ -15,7 +15,9 @@ import {
 } from '@ant-design/icons';
 import { AppProvider } from './contexts/AppContext';
 import { updateOrderTastes } from './utils/updateOrderTastes';
+import nightMarketTheme from './theme/chineseNightMarket';
 import './App.css';
+import './theme/animations.css';
 
 import Dashboard from './pages/Dashboard';
 import OrderEntry from './pages/OrderEntry';
@@ -51,6 +53,7 @@ function AppContent() {
   const [collapsed, setCollapsed] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
 
 
@@ -150,140 +153,168 @@ function AppContent() {
 
   const isMobile = window.innerWidth <= 768;
 
+  // 根据路由获取当前选中的菜单项
+  const getCurrentMenuKey = () => {
+    const item = menuItems.find(item => item.path === location.pathname);
+    return item ? [item.key] : ['dashboard'];
+  };
+
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      {/* 桌面端侧边栏 */}
-      {!isMobile && (
-        <Sider
-          breakpoint="lg"
-          collapsedWidth="0"
-          collapsible
-          collapsed={collapsed}
-          onCollapse={(collapsed) => setCollapsed(collapsed)}
-          style={{
-            overflow: 'auto',
-            height: '100vh',
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            bottom: 0,
-          }}
-        >
-          <div className="logo">
-            <h2 style={{ color: 'white', textAlign: 'center', margin: '16px 0' }}>
-              {collapsed ? '雪' : '雪花酥管理系统'}
-            </h2>
-          </div>
-          <Menu
-            theme="dark"
-            mode="inline"
-            defaultSelectedKeys={['dashboard']}
-            items={menuItems}
-            onClick={handleMenuClick}
-          />
-        </Sider>
-      )}
+    <>
+      {/* 下雪背景装饰 */}
+      <div className="sky-lanterns-container">
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+        <div className="sky-lantern"></div>
+      </div>
+
+      <Layout style={{ minHeight: '100vh' }}>
+        {/* 桌面端侧边栏 */}
+        {!isMobile && (
+          <Sider
+            breakpoint="lg"
+            collapsedWidth="0"
+            collapsible
+            collapsed={collapsed}
+            onCollapse={(collapsed) => setCollapsed(collapsed)}
+            style={{
+              overflow: 'auto',
+              height: '100vh',
+              position: 'fixed',
+              left: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          >
+            <div className="logo">
+              <h2>
+                {collapsed ? '雪' : '雪花酥管理系统'}
+              </h2>
+            </div>
+            <Menu
+              theme="dark"
+              mode="inline"
+              selectedKeys={getCurrentMenuKey()}
+              items={menuItems}
+              onClick={handleMenuClick}
+            />
+          </Sider>
+        )}
 
       {/* 移动端顶部导航 */}
       {isMobile && (
         <Header style={{ 
           padding: '0 16px', 
-          background: '#001529', 
+          background: 'rgba(26, 31, 58, 0.95)', 
           display: 'flex', 
           alignItems: 'center',
           position: 'fixed',
           top: 0,
           left: 0,
           right: 0,
-          zIndex: 1000
+          zIndex: 1000,
+          backdropFilter: 'blur(10px)',
+          borderBottom: '1px solid rgba(255, 216, 155, 0.2)'
         }}>
           <Button
             type="text"
             icon={<MenuOutlined />}
             onClick={() => setMobileDrawerVisible(true)}
-            style={{ color: 'white', fontSize: '16px' }}
+            style={{ color: '#ffd89b', fontSize: '16px' }}
           />
           <h1 style={{ 
-            color: 'white', 
+            color: '#ffd89b', 
             margin: '0 0 0 16px', 
             fontSize: '18px',
-            flex: 1
+            flex: 1,
+            textShadow: '0 2px 8px rgba(255, 216, 155, 0.3)'
           }}>
             雪花酥管理系统
           </h1>
-          <NotificationComponent style={{ color: '#fff', fontSize: '16px' }} badgeProps={{ color: '#ff4d4f' }} />
+          <NotificationComponent style={{ color: '#ffd89b', fontSize: '16px' }} badgeProps={{ color: '#ff6b6b' }} />
         </Header>
       )}
 
       {/* 移动端抽屉导航 */}
       {isMobile && (
         <Drawer
-          title="导航菜单"
+          title={<span style={{ color: '#ffd89b' }}>导航菜单</span>}
           placement="left"
           onClose={() => setMobileDrawerVisible(false)}
           open={mobileDrawerVisible}
-          bodyStyle={{ padding: 0 }}
+          bodyStyle={{ padding: 0, background: 'rgba(15, 20, 37, 0.98)' }}
+          headerStyle={{ 
+            background: 'rgba(255, 216, 155, 0.1)', 
+            borderBottom: '1px solid rgba(255, 216, 155, 0.2)' 
+          }}
           width={250}
         >
           <Menu
             mode="inline"
-            defaultSelectedKeys={['dashboard']}
+            selectedKeys={getCurrentMenuKey()}
             items={menuItems}
             onClick={handleMenuClick}
+            style={{ background: 'transparent', border: 'none' }}
           />
         </Drawer>
       )}
 
       <Layout style={{ 
         marginLeft: isMobile ? 0 : (collapsed ? 80 : 200),
-        marginTop: isMobile ? 64 : 0 
+        marginTop: isMobile ? 64 : 0,
+        background: 'transparent'
       }}>
         {!isMobile && (
           <Header style={{ 
             padding: '0 24px', 
-            background: '#fff', 
-            boxShadow: '0 1px 4px rgba(0,21,41,.08)',
+            background: 'rgba(26, 31, 58, 0.95)', 
+            boxShadow: '0 2px 12px rgba(0, 0, 0, 0.3)',
             display: 'flex',
-            alignItems: 'center'
+            alignItems: 'center',
+            backdropFilter: 'blur(10px)',
+            borderBottom: '1px solid rgba(255, 216, 155, 0.2)'
           }}>
-            <h1 style={{ margin: 0, fontSize: '20px', flex: 1 }}>雪花酥订单管理系统</h1>
+            <h1 style={{ 
+              margin: 0, 
+              fontSize: '20px', 
+              flex: 1, 
+              color: '#ffd89b',
+              textShadow: '0 2px 8px rgba(255, 216, 155, 0.3)'
+            }}>
+              雪花酥订单管理系统
+            </h1>
             <Button 
               type="text" 
               onClick={() => setCollapsed(!collapsed)}
-              icon={collapsed ? <MenuOutlined /> : <MenuOutlined />}
+              icon={<MenuOutlined />}
+              style={{ color: '#ffd89b' }}
             />
             {/* 通知组件 */}
-            <NotificationComponent style={{ marginLeft: '16px', fontSize: '16px' }} />
-            {/* 窗口控制按钮 */}
-            <div style={{ display: 'flex', marginLeft: '20px' }}>
-              <Button 
-                type="text" 
-                onClick={() => window.electron?.window?.minimize?.()}
-                style={{ marginRight: '8px' }}
-              >
-                _
-              </Button>
-              <Button 
-                type="text" 
-                onClick={() => window.electron?.window?.maximize?.()}
-                style={{ marginRight: '8px' }}
-              >
-                □
-              </Button>
-              <Button 
-                type="text" 
-                onClick={() => window.electron?.window?.close?.()}
-              >
-                ×
-              </Button>
-            </div>
+            <NotificationComponent style={{ marginLeft: '16px', fontSize: '16px', color: '#ffd89b' }} />
           </Header>
         )}
         
         <Content style={{ margin: isMobile ? '16px 8px 0' : '24px 16px 0', overflow: 'initial' }}>
           <div style={{ 
             padding: isMobile ? 16 : 24, 
-            background: '#fff', 
+            background: 'transparent', 
             minHeight: isMobile ? 'calc(100vh - 80px)' : 360,
             borderRadius: isMobile ? 0 : 8
           }}>
@@ -301,19 +332,36 @@ function AppContent() {
           </div>
         </Content>
       </Layout>
-
-
-
     </Layout>
+    </>
   );
 }
 
 // 错误边界回退组件
 const ErrorFallback = ({ error, resetErrorBoundary }) => {
   return (
-    <div role="alert" style={{ padding: '2rem', textAlign: 'center' }}>
-      <h2>出错了！</h2>
-      <pre style={{ whiteSpace: 'pre-wrap', textAlign: 'left', maxWidth: '600px', margin: '1rem auto' }}>
+    <div role="alert" style={{ 
+      padding: '2rem', 
+      textAlign: 'center',
+      background: 'rgba(26, 31, 58, 0.95)',
+      color: '#f8f9fa',
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }}>
+      <h2 style={{ color: '#ff6b6b', marginBottom: '1rem' }}>出错了！</h2>
+      <pre style={{ 
+        whiteSpace: 'pre-wrap', 
+        textAlign: 'left', 
+        maxWidth: '600px', 
+        margin: '1rem auto',
+        background: 'rgba(42, 53, 85, 0.6)',
+        padding: '1rem',
+        borderRadius: '8px',
+        color: '#d1d5db'
+      }}>
         {error.message}
       </pre>
       <Button type="primary" onClick={resetErrorBoundary}>
@@ -332,11 +380,13 @@ function App() {
         console.error('全局错误捕获:', error, errorInfo);
       }}
     >
-      <Router>
-        <AppProvider>
-          <AppContent />
-        </AppProvider>
-      </Router>
+      <ConfigProvider theme={nightMarketTheme.antdTheme}>
+        <Router>
+          <AppProvider>
+            <AppContent />
+          </AppProvider>
+        </Router>
+      </ConfigProvider>
     </ErrorBoundary>
   );
 }

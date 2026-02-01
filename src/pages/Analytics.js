@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, DatePicker, Row, Col, Statistic, Table, Select, Space, Tag, Progress, Typography, Button, Tooltip } from 'antd';
 import { BarChartOutlined, DollarOutlined, ShoppingCartOutlined, UserOutlined, DownloadOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 import { exportAnalyticsToExcel } from '../utils/excelExport';
 import DataService from '../utils/dataService';
 import { useAppContext } from '../contexts/AppContext';
@@ -196,7 +196,9 @@ const Analytics = () => {
     const filteredOrders = orders.filter(order => {
       // 使用orderDate字段进行过滤，而不是createdAt
       const orderDate = dayjs(order.orderDate || order.createdAt);
-      return orderDate.isAfter(startDate.startOf('day')) && orderDate.isBefore(endDate.endOf('day'));
+      // 使用 isSameOrAfter 和 isSameOrBefore 来包含边界日期
+      // 或者使用 isBetween 方法并指定包含边界 '[]'
+      return orderDate.isBetween(startDate.startOf('day'), endDate.endOf('day'), null, '[]');
     });
 
     // 汇总统计

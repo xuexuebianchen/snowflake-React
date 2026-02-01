@@ -1,5 +1,15 @@
 // 配置dayjs，确保所有必要的方法都已添加
 import dayjs from 'dayjs';
+import isBetween from 'dayjs/plugin/isBetween';
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import relativeTime from 'dayjs/plugin/relativeTime';
+
+// 扩展 dayjs 插件
+dayjs.extend(isBetween);
+dayjs.extend(isSameOrAfter);
+dayjs.extend(isSameOrBefore);
+dayjs.extend(relativeTime);
 
 // 为了确保weekday方法可用，我们可以添加polyfill
 if (!dayjs.prototype.weekday) {

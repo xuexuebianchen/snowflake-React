@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table, Tag, Button, Space } from 'antd';
 import { ShoppingCartOutlined, DollarOutlined, CalendarOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 
 /**
  * 通用订单表格组件

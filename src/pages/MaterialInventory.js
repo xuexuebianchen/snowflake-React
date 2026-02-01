@@ -3,7 +3,7 @@ import { Card, Form, Input, InputNumber, Button, Table, Space, Tag, Modal, Typog
 import { PlusOutlined, EditOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined, WarningOutlined, FileTextOutlined, AlertOutlined, BoxPlotOutlined, CheckOutlined } from '@ant-design/icons';
 import { useAppContext } from '../contexts/AppContext';
 import { Material, ProductionRecord, Packaging } from '../models';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 

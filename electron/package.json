@@ -1,0 +1,68 @@
+{
+  "name": "snowflake-electron",
+  "version": "1.0.0",
+  "description": "源哥超级系统 - Electron桌面版",
+  "main": "./electron/main.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package --platform=win32 --arch=x64",
+    "make": "electron-forge make --platform=win32 --arch=x64",
+    "dev": "electron .",
+    "build": "react-scripts build",
+    "start:react": "react-scripts start",
+    "preview": "echo 'Preview...'"
+  },
+  "keywords": [
+    "electron",
+    "snowflake",
+    "management"
+  ],
+  "author": "源哥",
+  "license": "MIT",
+  "config": {
+    "forge": {
+      "packagerConfig": {
+        "name": "源哥超级系统",
+        "executableName": "snowflake-system",
+        "icon": "./assets/icon",
+        "asar": true,
+        "win32metadata": {
+          "ProductName": "源哥超级系统",
+          "CompanyName": "源哥",
+          "FileDescription": "雪花酥订单管理系统",
+          "OriginalFilename": "snowflake-system.exe"
+        }
+      },
+      "makers": [
+        {
+          "name": "@electron-forge/maker-zip",
+          "platforms": [
+            "win32"
+          ],
+          "config": {
+            "name": "源哥超级系统"
+          }
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^7.2.0",
+    "@electron-forge/maker-zip": "^7.2.0",
+    "@electron-forge/plugin-auto-unpack-natives": "^7.2.0",
+    "electron": "^28.0.0"
+  },
+  "dependencies": {
+    "antd": "^5.12.0",
+    "dayjs": "^1.11.10",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.20.0",
+    "xlsx": "^0.18.5",
+    "electron-store": "^8.1.0",
+    "winston": "^3.11.0",
+    "node-schedule": "^2.1.1",
+    "electron-is-dev": "^2.0.0",
+    "react-scripts": "^5.0.1"
+  }
+}

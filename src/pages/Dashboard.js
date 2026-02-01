@@ -10,9 +10,10 @@ import {
   PlusOutlined,
   BarChartOutlined,
   DownloadOutlined,
-  DatabaseOutlined
+  DatabaseOutlined,
+  DashboardOutlined
 } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 import { useNavigate } from 'react-router-dom';
 import { exportOrdersToExcel, exportAnalyticsToExcel } from '../utils/excelExport';
 import { useAppContext } from '../contexts/AppContext';
@@ -107,13 +108,14 @@ const Dashboard = () => {
       title: '客户',
       dataIndex: 'customerName',
       key: 'customerName',
-      width: 100
+      width: 100,
+      render: (text) => <span style={{ color: '#f8f9fa' }}>{text}</span>
     },
     {
       title: '规格',
       dataIndex: 'specification',
       key: 'specification',
-      render: (spec) => <Tag color="blue">{spec}</Tag>,
+      render: (spec) => <Tag color="#3b82f6">{spec}</Tag>,
       width: 80
     },
     {
@@ -122,7 +124,7 @@ const Dashboard = () => {
       key: 'price',
       render: (_, record) => {
         const price = record.actualPrice || record.price || 0;
-        return `¥${price.toFixed(2)}`;
+        return <span style={{ color: '#10b981', fontWeight: 600 }}>¥{price.toFixed(2)}</span>;
       },
       width: 80
     },
@@ -131,7 +133,7 @@ const Dashboard = () => {
       dataIndex: 'profit',
       key: 'profit',
       render: (profit) => (
-        <span style={{ color: (profit || 0) >= 0 ? '#52c41a' : '#ff4d4f' }}>
+        <span style={{ color: (profit || 0) >= 0 ? '#10b981' : '#ef4444', fontWeight: 600 }}>
           ¥{(profit || 0).toFixed(2)}
         </span>
       ),
@@ -141,7 +143,7 @@ const Dashboard = () => {
       title: '时间',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => dayjs(date).format('HH:mm'),
+      render: (date) => <span style={{ color: '#9ca3af' }}>{dayjs(date).format('HH:mm')}</span>,
       width: 80
     }
   ];
@@ -206,73 +208,81 @@ const Dashboard = () => {
 
   return (
     <div className="page-container">
-      <h1>雪花酥管理系统 - 仪表板</h1>
+      <h1>
+        <DashboardOutlined />
+        雪花酥管理系统 - 仪表板
+      </h1>
       <div style={{ marginBottom: '16px', textAlign: 'right' }}>
         <Button 
           type="primary" 
           icon={<DatabaseOutlined />} 
           onClick={() => window.dispatchEvent(new CustomEvent('manualMigrate'))}
+          style={{ 
+            color: '#0f1425',
+            fontWeight: '900',
+            letterSpacing: '0.8px'
+          }}
         >
           手动迁移数据
         </Button>
       </div>
 
       <div className="stats-grid">
-        <div className="stat-card">
+        <div className="stat-card" style={{ animationDelay: '0.1s' }}>
           <Statistic
             title="今日订单"
             value={summary.todayOrders}
             prefix={<ShoppingCartOutlined />}
-            valueStyle={{ color: '#1890ff' }}
+            valueStyle={{ color: '#ffd89b' }}
           />
           <div className="stat-footer">
-            <Text type="secondary">
-              较昨日 <Text type={summary.todayOrders >= 10 ? 'success' : 'danger'}>
+            <Text type="secondary" style={{ color: '#d1d5db' }}>
+              较昨日 <Text style={{ color: summary.todayOrders >= 10 ? '#10b981' : '#ef4444' }}>
                 {summary.todayOrders >= 10 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
                 {Math.abs(summary.todayOrders - 10)}
               </Text>
             </Text>
           </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card" style={{ animationDelay: '0.2s' }}>
           <Statistic
             title="今日收入"
             value={summary.todayRevenue}
             precision={2}
             prefix={<DollarOutlined />}
-            valueStyle={{ color: '#52c41a' }}
+            valueStyle={{ color: '#10b981' }}
             suffix="元"
           />
           <div className="stat-footer">
-            <Text type="secondary">
+            <Text type="secondary" style={{ color: '#d1d5db' }}>
               利润率 {summary.profitMargin.toFixed(1)}%
             </Text>
           </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card" style={{ animationDelay: '0.3s' }}>
           <Statistic
             title="今日利润"
             value={summary.todayProfit}
             precision={2}
             prefix={<ArrowUpOutlined />}
-            valueStyle={{ color: summary.todayProfit >= 0 ? '#52c41a' : '#ff4d4f' }}
+            valueStyle={{ color: summary.todayProfit >= 0 ? '#10b981' : '#ef4444' }}
             suffix="元"
           />
           <div className="stat-footer">
-            <Text type="secondary">
+            <Text type="secondary" style={{ color: '#d1d5db' }}>
               月增长 {summary.monthlyGrowth}%
             </Text>
           </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card" style={{ animationDelay: '0.4s' }}>
           <Statistic
             title="总订单"
             value={summary.totalOrders}
             prefix={<ShoppingCartOutlined />}
-            valueStyle={{ color: '#722ed1' }}
+            valueStyle={{ color: '#ffd89b' }}
           />
           <div className="stat-footer">
-            <Text type="secondary">
+            <Text type="secondary" style={{ color: '#d1d5db' }}>
               客户数 {summary.totalCustomers}
             </Text>
           </div>
@@ -284,18 +294,29 @@ const Dashboard = () => {
           <div className="section-card">
             <Card 
               title={
-                <Space>
+                <Space style={{ color: '#ffd89b' }}>
                   <ShoppingCartOutlined />
                   最近订单
-                  <Button type="link" onClick={() => navigate('/orders')}>
-                    查看全部
-                  </Button>
                 </Space>
               }
               extra={
-                <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/order')}>
-                  新增订单
-                </Button>
+                <Space>
+                  <Button type="link" onClick={() => navigate('/order-management')} style={{ color: '#ffd89b' }}>
+                    查看全部
+                  </Button>
+                  <Button 
+                    type="primary" 
+                    icon={<PlusOutlined />} 
+                    onClick={() => navigate('/order-entry')}
+                    style={{ 
+                      color: '#0f1425',
+                      fontWeight: '900',
+                      letterSpacing: '0.8px'
+                    }}
+                  >
+                    新增订单
+                  </Button>
+                </Space>
               }
             >
               <Table
@@ -306,8 +327,9 @@ const Dashboard = () => {
                 rowKey="key"
               />
               {orders.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '20px', color: '#999' }}>
-                  暂无订单数据
+                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9ca3af' }}>
+                  <ShoppingCartOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.5 }} />
+                  <p>暂无订单数据</p>
                 </div>
               )}
             </Card>
@@ -319,20 +341,43 @@ const Dashboard = () => {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
           <div className="section-card">
-            <Card title="热门口味排行">
+            <Card title={<span style={{ color: '#ffd89b' }}>热门口味排行</span>}>
               {getPopularTastes().length > 0 ? (
                 getPopularTastes().map(([taste, count], index) => (
-                  <div key={taste} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: index < getPopularTastes().length - 1 ? '1px solid #f0f0f0' : 'none' }}>
+                  <div key={taste} style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    padding: '12px 0', 
+                    borderBottom: index < getPopularTastes().length - 1 ? '1px solid rgba(255, 216, 155, 0.1)' : 'none',
+                    transition: 'all 0.3s',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 216, 155, 0.05)';
+                    e.currentTarget.style.paddingLeft = '8px';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'transparent';
+                    e.currentTarget.style.paddingLeft = '0';
+                  }}
+                  >
                     <Space>
-                      <Tag color={index < 3 ? 'red' : 'blue'}>#{index + 1}</Tag>
-                      <Text>{taste}</Text>
+                      <Tag color={index < 3 ? '#ff6b6b' : '#3b82f6'} style={{ 
+                        fontWeight: 'bold',
+                        boxShadow: index < 3 ? '0 2px 8px rgba(255, 107, 107, 0.3)' : 'none'
+                      }}>
+                        #{index + 1}
+                      </Tag>
+                      <Text style={{ color: '#f8f9fa', fontWeight: index < 3 ? 600 : 400 }}>{taste}</Text>
                     </Space>
-                    <Text type="secondary">{count}次</Text>
+                    <Text type="secondary" style={{ color: '#9ca3af' }}>{count}次</Text>
                   </div>
                 ))
               ) : (
-                <div style={{ textAlign: 'center', padding: '20px', color: '#999' }}>
-                  暂无口味数据
+                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9ca3af' }}>
+                  <GiftOutlined style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.5 }} />
+                  <p>暂无口味数据</p>
                 </div>
               )}
             </Card>
@@ -340,18 +385,22 @@ const Dashboard = () => {
         </Col>
         <Col xs={24} lg={8}>
           <div className="section-card">
-            <Card title="快捷操作">
+            <Card title={<span style={{ color: '#ffd89b' }}>快捷操作</span>}>
               <div className="quick-actions">
-                {quickActions.map(action => (
+                {quickActions.map((action, index) => (
                   <Button 
                     key={action.title}
                     type="primary" 
                     icon={action.icon} 
                     style={{ 
-                      backgroundColor: action.color,
+                      background: `linear-gradient(135deg, ${action.color} 0%, ${action.color}dd 100%)`,
                       borderColor: action.color,
                       margin: '8px',
-                      width: 'calc(50% - 16px)'
+                      width: 'calc(50% - 16px)',
+                      boxShadow: `0 4px 12px ${action.color}40`,
+                      color: '#0f1425',
+                      fontWeight: '900',
+                      letterSpacing: '0.8px'
                     }}
                     onClick={action.action}
                   >
@@ -364,23 +413,23 @@ const Dashboard = () => {
         </Col>
         <Col xs={24} lg={8}>
           <div className="section-card">
-            <Card title="业务概况">
+            <Card title={<span style={{ color: '#ffd89b' }}>业务概况</span>}>
               <div style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <Text>总销售额</Text>
-                  <Text strong>¥{summary.totalRevenue.toFixed(2)}</Text>
+                  <Text style={{ color: '#d1d5db' }}>总销售额</Text>
+                  <Text strong style={{ color: '#ffd89b' }}>¥{summary.totalRevenue.toFixed(2)}</Text>
                 </div>
-                <Progress percent={100} showInfo={false} strokeColor="#52c41a" />
+                <Progress percent={100} showInfo={false} strokeColor="#10b981" />
               </div>
               <div style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <Text>总利润</Text>
-                  <Text strong>¥{summary.totalProfit.toFixed(2)}</Text>
+                  <Text style={{ color: '#d1d5db' }}>总利润</Text>
+                  <Text strong style={{ color: '#ffd89b' }}>¥{summary.totalProfit.toFixed(2)}</Text>
                 </div>
                 <Progress 
                   percent={summary.totalRevenue > 0 ? (summary.totalProfit / summary.totalRevenue * 100) : 0} 
                   showInfo={false} 
-                  strokeColor="#1890ff" 
+                  strokeColor="#ffd89b" 
                 />
               </div>
 

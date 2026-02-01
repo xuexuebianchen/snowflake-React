@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Input, Table, Space, Tag, Row, Col, List, Typography, message, Button, Modal, Form, InputNumber, DatePicker, Select, Popconfirm } from 'antd';
 import { UserOutlined, SearchOutlined, ShoppingCartOutlined, GiftOutlined, DownloadOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 import { exportCustomerHistoryToExcel } from '../utils/excelExport';
 import DataService from '../utils/dataService';
 

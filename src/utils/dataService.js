@@ -12,6 +12,70 @@ const TASTE_NAME_MAP = {
   '巧克力草莓': '加浓巧克力草莓'
 };
 
+// 生成唯一ID的函数
+function generateUniqueId(prefix = 'id') {
+  const timestamp = Date.now();
+  const randomPart = Math.random().toString(36).substr(2, 9);
+  const microseconds = performance.now().toString().split('.')[1] || '000';
+  return `${prefix}_${timestamp}_${randomPart}_${microseconds}`;
+}
+
+// 通用的口味名称转换函数
+function convertTasteNames(order) {
+  // 检查订单是否有制作清单
+  if (order.productionList && Array.isArray(order.productionList)) {
+    // 更新制作清单中的口味名称
+    const updatedProductionList = order.productionList.map(item => {
+      const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
+      if (newTaste !== item.taste) {
+        return { ...item, taste: newTaste };
+      }
+      return item;
+    });
+    
+    // 更新订单
+    order = {
+      ...order,
+      productionList: updatedProductionList,
+      // 如果订单是全口味，标记为全家福订单
+      isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
+    };
+  }
+  
+  // 检查订单是否直接有taste字段
+  if (order.taste) {
+    const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
+    if (newTaste !== order.taste) {
+      order = {
+        ...order,
+        taste: newTaste,
+        isFamilyBox: order.isFamilyBox || order.taste === '全口味'
+      };
+    }
+  }
+  
+  // 检查订单是否有selectedTastes字段
+  if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
+    const updatedSelectedTastes = order.selectedTastes.map(taste => {
+      if (taste.name) {
+        const newName = TASTE_NAME_MAP[taste.name] || taste.name;
+        if (newName !== taste.name) {
+          return { ...taste, name: newName };
+        }
+      }
+      return taste;
+    });
+    
+    order = {
+      ...order,
+      selectedTastes: updatedSelectedTastes,
+      isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
+    };
+  }
+  
+  return order;
+}
+
 // 初始化默认配方
 function initializeDefaultRecipes() {
   const defaultRecipes = [
@@ -281,7 +345,7 @@ function initializeDefaultRecipes() {
     const totalWeight = recipe.ingredients.reduce((sum, ing) => sum + ing.amount, 0);
     return {
       ...recipe,
-      id: `recipe_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: generateUniqueId('recipe'),
       totalWeight,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -463,56 +527,7 @@ const DataService = {
         
         // 自动转换全口味为全家福
         if (order) {
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            order = {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              order = {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
-            }
-          }
-          
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
-            order = {
-              ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-            };
-          }
+          order = convertTasteNames(order);
         }
         
         return order;
@@ -528,60 +543,7 @@ const DataService = {
         const apiData = await ApiService.orders.getAll();
         if (apiData) {
           // 自动转换全口味为全家福
-        const updatedApiData = apiData.map(order => {
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            return {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              return {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
-            }
-          }
-          
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
-            return {
-              ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-            };
-          }
-          
-          return order;
-        });
+          const updatedApiData = apiData.map(order => convertTasteNames(order));
           
           // 将API数据同步到本地存储
           storage.set('orders', updatedApiData);
@@ -591,60 +553,7 @@ const DataService = {
         let orders = storage.get('orders', []);
         
         // 自动转换全口味为全家福
-        orders = orders.map(order => {
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            return {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              return {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
-            }
-          }
-          
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
-            return {
-              ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-            };
-          }
-          
-          return order;
-        });
+        orders = orders.map(order => convertTasteNames(order));
         
         return orders;
       } catch (error) {
@@ -653,60 +562,7 @@ const DataService = {
         let orders = storage.get('orders', []);
         
         // 自动转换全口味为全家福
-        orders = orders.map(order => {
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            return {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              return {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
-            }
-          }
-          
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
-            return {
-              ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-            };
-          }
-          
-          return order;
-        });
+        orders = orders.map(order => convertTasteNames(order));
         
         return orders;
       }
@@ -717,58 +573,7 @@ const DataService = {
         const apiData = await ApiService.orders.getById(id);
         if (apiData) {
           // 自动转换全口味为全家福
-        let order = apiData;
-        
-        // 检查订单是否有制作清单
-        if (order.productionList && Array.isArray(order.productionList)) {
-          // 更新制作清单中的口味名称
-          const updatedProductionList = order.productionList.map(item => {
-            const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-            if (newTaste !== item.taste) {
-              return { ...item, taste: newTaste };
-            }
-            return item;
-          });
-          
-          // 更新订单
-          order = {
-            ...order,
-            productionList: updatedProductionList,
-            // 如果订单是全口味，标记为全家福订单
-            isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-          };
-        }
-        
-        // 检查订单是否直接有taste字段
-        if (order.taste) {
-          const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-          if (newTaste !== order.taste) {
-            order = {
-              ...order,
-              taste: newTaste,
-              isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-            };
-          }
-        }
-        
-        // 检查订单是否有selectedTastes字段
-        if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-          const updatedSelectedTastes = order.selectedTastes.map(taste => {
-            if (taste.name) {
-              const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-              if (newName !== taste.name) {
-                return { ...taste, name: newName };
-              }
-            }
-            return taste;
-          });
-          
-          order = {
-            ...order,
-            selectedTastes: updatedSelectedTastes,
-            isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-          };
-        }
+        let order = convertTasteNames(apiData);
           
           return order;
         }
@@ -778,56 +583,7 @@ const DataService = {
         
         // 自动转换全口味为全家福
         if (order) {
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            order = {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              order = {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
-            }
-          }
-          
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
-            order = {
-              ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-            };
-          }
+          order = convertTasteNames(order);
         }
         
         return order;
@@ -838,56 +594,7 @@ const DataService = {
         
         // 自动转换全口味为全家福
         if (order) {
-          // 检查订单是否有制作清单
-          if (order.productionList && Array.isArray(order.productionList)) {
-            // 更新制作清单中的口味名称
-            const updatedProductionList = order.productionList.map(item => {
-              const newTaste = TASTE_NAME_MAP[item.taste] || item.taste;
-              if (newTaste !== item.taste) {
-                return { ...item, taste: newTaste };
-              }
-              return item;
-            });
-            
-            // 更新订单
-            order = {
-              ...order,
-              productionList: updatedProductionList,
-              // 如果订单是全口味，标记为全家福订单
-              isFamilyBox: order.isFamilyBox || order.productionList.some(item => item.taste === '全口味')
-            };
-          }
-          
-          // 检查订单是否直接有taste字段
-          if (order.taste) {
-            const newTaste = TASTE_NAME_MAP[order.taste] || order.taste;
-            if (newTaste !== order.taste) {
-              order = {
-                ...order,
-                taste: newTaste,
-                isFamilyBox: order.isFamilyBox || order.taste === '全口味'
-              };
-            }
-          }
-          
-          // 检查订单是否有selectedTastes字段
-          if (order.selectedTastes && Array.isArray(order.selectedTastes)) {
-            const updatedSelectedTastes = order.selectedTastes.map(taste => {
-              if (taste.name) {
-                const newName = TASTE_NAME_MAP[taste.name] || taste.name;
-                if (newName !== taste.name) {
-                  return { ...taste, name: newName };
-                }
-              }
-              return taste;
-            });
-            
-            order = {
-              ...order,
-              selectedTastes: updatedSelectedTastes,
-              isFamilyBox: order.isFamilyBox || order.selectedTastes.some(taste => taste.name === '全口味')
-            };
-          }
+          order = convertTasteNames(order);
         }
         
         return order;
@@ -1177,24 +884,39 @@ const DataService = {
         if (order.independentPackagingCount > 0) {
           const independentPackaging = storage.get('packaging', []).find(p => p.name === '独立包装');
           if (independentPackaging) {
-            independentPackaging.currentStock -= order.independentPackagingCount;
-            if (independentPackaging.currentStock < 0) independentPackaging.currentStock = 0;
+            DataService.packaging.stockOut(
+              independentPackaging.id,
+              order.independentPackagingCount,
+              id,
+              `订单发货: ${order.customerName}`,
+              '系统'
+            );
           }
         }
         
         if (order.outerPackagingCount > 0 && order.outerPackagingType) {
           const outerPackaging = storage.get('packaging', []).find(p => p.name === order.outerPackagingType);
           if (outerPackaging) {
-            outerPackaging.currentStock -= order.outerPackagingCount;
-            if (outerPackaging.currentStock < 0) outerPackaging.currentStock = 0;
+            DataService.packaging.stockOut(
+              outerPackaging.id,
+              order.outerPackagingCount,
+              id,
+              `订单发货: ${order.customerName}`,
+              '系统'
+            );
           }
         }
         
         if (order.cartonCount > 0 && order.cartonPackagingType) {
           const cartonPackaging = storage.get('packaging', []).find(p => p.name === order.cartonPackagingType);
           if (cartonPackaging) {
-            cartonPackaging.currentStock -= order.cartonCount;
-            if (cartonPackaging.currentStock < 0) cartonPackaging.currentStock = 0;
+            DataService.packaging.stockOut(
+              cartonPackaging.id,
+              order.cartonCount,
+              id,
+              `订单发货: ${order.customerName}`,
+              '系统'
+            );
           }
         }
         
@@ -1218,9 +940,6 @@ const DataService = {
           eventBus.publishDataChange('tasteStock', 'update', {});
         }
         
-        // 保存包装库存更新
-        storage.set('packaging', storage.get('packaging', []));
-        
         // 更新订单状态
         orders[index].shipped = true;
         orders[index].shippedAt = new Date().toISOString();
@@ -1229,7 +948,6 @@ const DataService = {
         const success = storage.set('orders', orders);
         if (success) {
           eventBus.publishDataChange('orders', 'update', { id, data: orders[index] });
-          eventBus.publishDataChange('packaging', 'update', {});
         }
         return success;
       } catch (error) {
@@ -1817,7 +1535,11 @@ const DataService = {
           throw new Error('Invalid stock in parameters');
         }
         
-        const materials = storage.get('materials', []);
+        // 保存当前状态，用于回滚
+        const originalMaterials = storage.get('materials', []);
+        const originalStockChanges = storage.get('materialStockChanges', []);
+        
+        const materials = [...originalMaterials];
         const materialIndex = materials.findIndex(m => m.id === materialId);
         
         if (materialIndex === -1) {
@@ -1838,17 +1560,9 @@ const DataService = {
           materials[materialIndex].unitPrice = totalCost / totalQuantity;
         }
         
-        // 保存库存更新
-        if (!storage.set('materials', materials)) {
-          throw new Error('Failed to update material stock');
-        }
-        
-        // 发布原材料数据变更事件
-        eventBus.publishDataChange('materials', 'update', { id: materialId, data: materials[materialIndex] });
-        
         // 记录库存变动
         const stockChange = {
-          id: `stock_change_${Date.now()}`,
+          id: generateUniqueId('stock_change'),
           materialId,
           type: 'purchase',
           quantity,
@@ -1861,7 +1575,25 @@ const DataService = {
           createdBy
         };
         
-        return DataService.materialStockChanges.create(stockChange);
+        // 保存库存更新
+        if (!storage.set('materials', materials)) {
+          // 回滚到原始状态
+          storage.set('materials', originalMaterials);
+          throw new Error('Failed to update material stock');
+        }
+        
+        // 创建库存变动记录
+        if (!DataService.materialStockChanges.create(stockChange)) {
+          // 回滚到原始状态
+          storage.set('materials', originalMaterials);
+          storage.set('materialStockChanges', originalStockChanges);
+          throw new Error('Failed to create stock change record');
+        }
+        
+        // 发布原材料数据变更事件
+        eventBus.publishDataChange('materials', 'update', { id: materialId, data: materials[materialIndex] });
+        
+        return true;
       } catch (error) {
         console.error('Error performing stock in:', error);
         return false;
@@ -1881,11 +1613,15 @@ const DataService = {
           throw new Error('Material not found');
         }
         
-        // 不检查库存是否足够，允许库存变为负数
+        // 检查库存是否足够，不允许库存变为负数
         const beforeQuantity = materials[materialIndex].currentStock;
+        const afterQuantity = beforeQuantity - quantity;
+        
+        if (afterQuantity < 0) {
+          throw new Error('Insufficient material stock');
+        }
         
         // 更新库存
-        const afterQuantity = beforeQuantity - quantity;
         materials[materialIndex].currentStock = afterQuantity;
         materials[materialIndex].updatedAt = new Date().toISOString();
         
@@ -1894,9 +1630,12 @@ const DataService = {
           throw new Error('Failed to update material stock');
         }
         
+        // 发布原材料数据变更事件
+        eventBus.publishDataChange('materials', 'update', { id: materialId, data: materials[materialIndex] });
+        
         // 记录库存变动
         const stockChange = {
-          id: `stock_change_${Date.now()}`,
+          id: generateUniqueId('stock_change'),
           materialId,
           type: 'production_consumption',
           quantity: -quantity,
@@ -1956,7 +1695,7 @@ const DataService = {
         
         // 记录库存变动
         const stockChange = {
-          id: `stock_change_${Date.now()}`,
+          id: generateUniqueId('stock_change'),
           materialId,
           type: changeType,
           quantity,
@@ -2109,7 +1848,11 @@ const DataService = {
         }
         
         packaging.push(packagingItem);
-        return storage.set('packaging', packaging);
+        const success = storage.set('packaging', packaging);
+        if (success) {
+          eventBus.publishDataChange('packaging', 'create', packagingItem);
+        }
+        return success;
       } catch (error) {
         console.error('Error creating packaging material:', error);
         return false;
@@ -2136,7 +1879,11 @@ const DataService = {
         };
         
         packaging[itemIndex] = updatedItem;
-        return storage.set('packaging', packaging);
+        const success = storage.set('packaging', packaging);
+        if (success) {
+          eventBus.publishDataChange('packaging', 'update', { id, data: updatedItem });
+        }
+        return success;
       } catch (error) {
         console.error('Error updating packaging material:', error);
         return false;
@@ -2151,7 +1898,11 @@ const DataService = {
         const packaging = storage.get('packaging', []);
         const filteredPackaging = packaging.filter(item => item.id !== id);
         
-        return storage.set('packaging', filteredPackaging);
+        const success = storage.set('packaging', filteredPackaging);
+        if (success) {
+          eventBus.publishDataChange('packaging', 'delete', { id });
+        }
+        return success;
       } catch (error) {
         console.error('Error deleting packaging material:', error);
         return false;
@@ -2187,7 +1938,7 @@ const DataService = {
         
         // 创建库存变动记录
         const stockChange = {
-          id: `packaging_stock_change_${Date.now()}`,
+          id: generateUniqueId('packaging_stock_change'),
           packagingId: id,
           type: 'purchase',
           quantity: quantity,
@@ -2204,7 +1955,12 @@ const DataService = {
         changes.push(stockChange);
         storage.set('packagingStockChanges', changes);
         
-        return storage.set('packaging', packaging);
+        const success = storage.set('packaging', packaging);
+        if (success) {
+          eventBus.publishDataChange('packaging', 'update', { id, data: packaging[itemIndex] });
+          eventBus.publishDataChange('packagingStockChanges', 'create', stockChange);
+        }
+        return success;
       } catch (error) {
         console.error('Error performing packaging stock in:', error);
         return false;
@@ -2238,7 +1994,7 @@ const DataService = {
         
         // 创建库存变动记录
         const stockChange = {
-          id: `packaging_stock_change_${Date.now()}`,
+          id: generateUniqueId('packaging_stock_change'),
           packagingId: id,
           type: 'production_consumption',
           quantity: -quantity,
@@ -2271,7 +2027,12 @@ const DataService = {
           DataService.notifications.create(notificationData);
         }
         
-        return storage.set('packaging', packaging);
+        const success = storage.set('packaging', packaging);
+        if (success) {
+          eventBus.publishDataChange('packaging', 'update', { id, data: updatedPackaging });
+          eventBus.publishDataChange('packagingStockChanges', 'create', stockChange);
+        }
+        return success;
       } catch (error) {
         console.error('Error performing packaging stock out:', error);
         return false;
@@ -2296,7 +2057,11 @@ const DataService = {
         
         const changes = storage.get('packagingStockChanges', []);
         changes.push(stockChange);
-        return storage.set('packagingStockChanges', changes);
+        const success = storage.set('packagingStockChanges', changes);
+        if (success) {
+          eventBus.publishDataChange('packagingStockChanges', 'create', stockChange);
+        }
+        return success;
       } catch (error) {
         console.error('Error creating packaging stock change:', error);
         return false;
@@ -2316,7 +2081,11 @@ const DataService = {
         }
         
         changes[changeIndex] = { ...changes[changeIndex], ...updates };
-        return storage.set('packagingStockChanges', changes);
+        const success = storage.set('packagingStockChanges', changes);
+        if (success) {
+          eventBus.publishDataChange('packagingStockChanges', 'update', { id, data: changes[changeIndex] });
+        }
+        return success;
       } catch (error) {
         console.error('Error updating packaging stock change:', error);
         return false;
@@ -2359,6 +2128,7 @@ const DataService = {
               packagingMaterials[packagingIndex].unitPrice = totalQuantity > 0 ? totalCost / totalQuantity : 0;
               packagingMaterials[packagingIndex].updatedAt = new Date().toISOString();
               storage.set('packaging', packagingMaterials);
+              eventBus.publishDataChange('packaging', 'update', { id: changeToDelete.packagingId, data: packagingMaterials[packagingIndex] });
             }
           }
           eventBus.publishDataChange('packagingStockChanges', 'delete', { id });
@@ -2609,10 +2379,12 @@ const DataService = {
           }
         });
         
-        // 移除不在基础设置中的配方
-        recipes = recipes.filter(recipe => {
-          return tastes.some(taste => taste.name === recipe.name);
-        });
+        // 只有当有口味数据时，才移除不在基础设置中的配方
+        if (tastes.length > 0) {
+          recipes = recipes.filter(recipe => {
+            return tastes.some(taste => taste.name === recipe.name);
+          });
+        }
         
         // 如果没有配方，初始化默认配方
         if (recipes.length === 0) {
@@ -2664,7 +2436,7 @@ const DataService = {
         // 为配方生成ID和添加总重量
         const newRecipe = {
           ...recipe,
-          id: recipe.id || `recipe_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: recipe.id || generateUniqueId('recipe'),
           totalWeight,
           createdAt: recipe.createdAt || new Date().toISOString(),
           updatedAt: new Date().toISOString()
@@ -2930,7 +2702,7 @@ const DataService = {
         notifications[index].readAt = new Date().toISOString();
         
         if (storage.set('notifications', notifications)) {
-          eventBus.publishDataChange('notifications', 'update', notifications[index]);
+          eventBus.publishDataChange('notifications', 'update', { id, data: notifications[index] });
           return notifications[index];
         }
         return null;
@@ -3027,13 +2799,20 @@ const DataService = {
         
         const history = storage.get('history', []);
         const historyItem = {
-          id: `history_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: generateUniqueId('history'),
           type,
           data,
           createdAt: new Date().toISOString()
         };
         
         history.push(historyItem);
+        
+        // 限制历史记录数量，最多保留1000条
+        const MAX_HISTORY_ITEMS = 1000;
+        if (history.length > MAX_HISTORY_ITEMS) {
+          history.splice(0, history.length - MAX_HISTORY_ITEMS);
+        }
+        
         return storage.set('history', history);
       } catch (error) {
         console.error('Error adding history record:', error);

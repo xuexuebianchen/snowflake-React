@@ -3,7 +3,7 @@ import { Card, Table, Button, Modal, Form, Select, Input, DatePicker, Space, mes
 import { EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, FilterOutlined, CheckCircleOutlined, DownOutlined, UpOutlined } from '@ant-design/icons';
 import { useAppContext } from '../contexts/AppContext';
 import DataService from '../utils/dataService';
-import dayjs from 'dayjs';
+import dayjs from '../utils/dayjsConfig';
 
 const { RangePicker } = DatePicker;
 

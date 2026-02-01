@@ -2,11 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Drawer, List, Button, Tag, Badge, Space, Popconfirm } from 'antd';
 import { BellOutlined, CheckOutlined, DeleteOutlined, ClearOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useAppContext } from '../contexts/AppContext';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
-
-// 初始化dayjs相对时间插件
-dayjs.extend(relativeTime);
+import dayjs from '../utils/dayjsConfig';
 
 /**
  * 通知组件

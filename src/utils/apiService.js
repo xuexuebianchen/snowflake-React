@@ -5,10 +5,8 @@
 
 // API配置
 const API_CONFIG = {
-  // 是否启用后端API（默认启用Firebase云同步）
-  enableBackend: true,
-  // 使用Firebase作为后端
-  useFirebase: true,
+  // 是否启用后端API（默认关闭，使用本地存储）
+  enableBackend: false,
   // API基础URL
   baseUrl: process.env.REACT_APP_API_URL || 'http://localhost:3001/api',
   // 请求超时时间（毫秒）

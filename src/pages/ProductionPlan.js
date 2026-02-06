@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Table, DatePicker, Space, Row, Col, message, Tag, Button, Checkbox, Progress, Alert, Divider } from 'antd';
 import { CalendarOutlined, FileTextOutlined, BarChartOutlined, DownloadOutlined, CheckCircleOutlined, WarningOutlined, CloseCircleOutlined, FilterOutlined } from '@ant-design/icons';
 import dayjs from '../utils/dayjsConfig';
-import logger from '../utils/logger';
 
 import { exportProductionPlanToExcel } from '../utils/excelExport';
 import DataService from '../utils/dataService';
@@ -24,7 +23,9 @@ const ProductionPlan = () => {
   const [productionData, setProductionData] = useState({
     bySpec: [],
     totalByTaste: [],
-    summary: {}
+    summary: {},
+    customProduction: [],    // 定制单独制作
+    attentionOrders: []      // 需要注意的订单
   });
   
   // 智能库存分析状态
@@ -66,8 +67,8 @@ const ProductionPlan = () => {
 
   // 确认日期筛选
   const confirmDateFilter = () => {
-    logger.log('确认日期筛选，当前allOrders数量:', allOrders.length);
-    logger.log('确认日期筛选，当前orders数量:', orders.length);
+    console.log('确认日期筛选，当前allOrders数量:', allOrders.length);
+    console.log('确认日期筛选，当前orders数量:', orders.length);
     filterOrders();
     selectAllCustomers();
   };
@@ -270,7 +271,7 @@ const ProductionPlan = () => {
         if (prev.bySpec.length === 0 && prev.totalByTaste.length === 0 && Object.keys(prev.summary).length === 0) {
           return prev;
         }
-        return { bySpec: [], totalByTaste: [], summary: {}, standardProduction: [], customProduction: [], attentionOrders: [] };
+        return { bySpec: [], totalByTaste: [], summary: {} };
       });
       return;
     }
@@ -292,11 +293,6 @@ const ProductionPlan = () => {
       familyBoxOrders: 0
     };
 
-    // ========== 定制订单三区域分类 ==========
-    const standardProduction = {}; // 标准批量制作
-    const customProduction = [];   // 定制单独制作
-    const attentionOrders = [];    // 需要注意的订单
-
     orders.forEach(order => {
       // 检查订单是否被选中
       const customerName = order.customerName;
@@ -308,17 +304,6 @@ const ProductionPlan = () => {
       const orderTasteSelections = tasteSelections[order.id];
       if (!orderTasteSelections) {
         return;
-      }
-
-      // ========== 检查是否有订单备注 → 加入"需要注意"区域 ==========
-      if (order.notes && order.notes.trim()) {
-        attentionOrders.push({
-          orderId: order.id,
-          customerName: order.customerName,
-          orderNote: order.notes,
-          orderDate: order.orderDate,
-          selectedTastes: order.selectedTastes || []
-        });
       }
 
       // 获取规格名称，处理对象格式的规格
@@ -359,24 +344,6 @@ const ProductionPlan = () => {
             }
             tasteStats[tasteName].totalWeight += weightPerTaste;
             tasteStats[tasteName].count += 1;
-
-            // ========== 三区域分类：全家福订单的口味处理 ==========
-            // 全家福订单通常不定制，加入标准批量制作
-            if (!standardProduction[tasteName]) {
-              standardProduction[tasteName] = {
-                tasteName: tasteName,
-                totalWeight: 0,
-                orderCount: 0,
-                orders: []
-              };
-            }
-            standardProduction[tasteName].totalWeight += weightPerTaste;
-            standardProduction[tasteName].orderCount += 1;
-            standardProduction[tasteName].orders.push({
-              orderId: order.id,
-              customerName: order.customerName,
-              weight: weightPerTaste
-            });
           }
         });
 
@@ -400,63 +367,25 @@ const ProductionPlan = () => {
           const weightRatio = orderTotalWeight > 0 ? selectedTotalWeight / orderTotalWeight : 0;
           
           selectedTastes.forEach(taste => {
-            // 安全检查：确保口味数据完整
-            if (!taste || !taste.name) {
-              logger.warn('口味数据不完整，已跳过:', taste);
+            // 跳过需要单独制作的定制口味，不纳入批量统计
+            if (taste.isCustomized && taste.needSeparateProduction) {
               return;
             }
             
-            // 使用空值合并运算符提供默认值
-            const isCustomized = taste.isCustomized ?? false;
-            const needSeparate = taste.needSeparateProduction ?? false;
-            const customNote = taste.customNote ?? '';
-            const weight = taste.weight ?? 0;
-            
-            // ========== 三区域分类：判断是否定制 ==========
-            if (isCustomized && needSeparate) {
-              // 定制口味 → 加入"定制单独制作"区域，不加入总统计
-              customProduction.push({
-                orderId: order.id,
-                customerName: order.customerName,
-                tasteName: taste.name,
-                weight: weight,
-                customNote: customNote,
-                orderDate: order.orderDate
-              });
-            } else {
-              // 标准口味 → 加入规格统计和总统计
-              if (!specStats[specName][taste.name]) {
-                specStats[specName][taste.name] = 0;
-              }
-              specStats[specName][taste.name] += taste.weight;
-
-              // 更新口味统计
-              if (!tasteStats[taste.name]) {
-                tasteStats[taste.name] = {
-                  totalWeight: 0,
-                  count: 0
-                };
-              }
-              tasteStats[taste.name].totalWeight += taste.weight;
-              tasteStats[taste.name].count += 1;
-
-              // 标准口味 → 加入"标准批量制作"区域（汇总）
-              if (!standardProduction[taste.name]) {
-                standardProduction[taste.name] = {
-                  tasteName: taste.name,
-                  totalWeight: 0,
-                  orderCount: 0,
-                  orders: []
-                };
-              }
-              standardProduction[taste.name].totalWeight += taste.weight;
-              standardProduction[taste.name].orderCount += 1;
-              standardProduction[taste.name].orders.push({
-                orderId: order.id,
-                customerName: order.customerName,
-                weight: taste.weight
-              });
+            if (!specStats[specName][taste.name]) {
+              specStats[specName][taste.name] = 0;
             }
+            specStats[specName][taste.name] += taste.weight;
+
+            // 更新口味统计
+            if (!tasteStats[taste.name]) {
+              tasteStats[taste.name] = {
+                totalWeight: 0,
+                count: 0
+              };
+            }
+            tasteStats[taste.name].totalWeight += taste.weight;
+            tasteStats[taste.name].count += 1;
           });
 
           // 更新汇总信息
@@ -489,35 +418,68 @@ const ProductionPlan = () => {
       tasteStock = {};
     }
 
-    // 转换为按口味统计的数组（过滤掉中奖口味）
-    const totalByTasteArray = Object.keys(tasteStats)
-      .filter(tasteName => tasteName !== '中奖') // 过滤掉中奖口味
-      .map(tasteName => {
-        const stats = tasteStats[tasteName];
-        const tasteData = allTastes.find(taste => taste.name === tasteName);
-        const cost = tasteData && tasteData.cost ? (stats.totalWeight * tasteData.cost).toFixed(2) : '0.00';
-        
-        // 获取该口味的现有库存
-        const existingWeight = tasteStock[tasteName] || 0;
-        // 计算实际制作重量 = 总重量 - 现有成品克数
-        const actualWeight = Math.max(0, stats.totalWeight - existingWeight);
-        
-        return {
-          taste: tasteName,
-          totalWeight: stats.totalWeight,
-          existingWeight: existingWeight, // 现有成品克数，从本地存储获取
-          actualWeight: actualWeight, // 实际制作重量 = 总重量 - 现有成品克数
-          count: stats.count,
-          expectedCost: cost
-        };
-      }).sort((a, b) => b.totalWeight - a.totalWeight);
+    // 转换为按口味统计的数组
+    const totalByTasteArray = Object.keys(tasteStats).map(tasteName => {
+      const stats = tasteStats[tasteName];
+      const tasteData = allTastes.find(taste => taste.name === tasteName);
+      const cost = tasteData && tasteData.cost ? (stats.totalWeight * tasteData.cost).toFixed(2) : '0.00';
+      
+      // 获取该口味的现有库存
+      const existingWeight = tasteStock[tasteName] || 0;
+      // 计算实际制作重量 = 总重量 - 现有成品克数
+      const actualWeight = Math.max(0, stats.totalWeight - existingWeight);
+      
+      return {
+        taste: tasteName,
+        totalWeight: stats.totalWeight,
+        existingWeight: existingWeight, // 现有成品克数，从本地存储获取
+        actualWeight: actualWeight, // 实际制作重量 = 总重量 - 现有成品克数
+        count: stats.count,
+        expectedCost: cost
+      };
+    }).sort((a, b) => b.totalWeight - a.totalWeight);
+
+    // 三区域分类逻辑
+    const customProduction = [];   // 定制单独制作
+    const attentionOrders = [];    // 需要注意的订单
+
+    orders.forEach(order => {
+      // 检查订单是否被选中
+      if (!selectedCustomers.includes(order.customerName)) return;
+      
+      // 检查是否有订单备注 → 加入"需要注意"区域
+      if (order.notes && order.notes.trim()) {
+        attentionOrders.push(order);
+      }
+      
+      // 处理口味（只处理非全家福订单）
+      if (!order.isFamilyBox && order.selectedTastes) {
+        order.selectedTastes.forEach(taste => {
+          // 检查口味是否被选中
+          const orderTasteSelections = tasteSelections[order.id];
+          if (!orderTasteSelections || !orderTasteSelections[taste.name]) return;
+          
+          // 判断是否定制且需要单独制作
+          if (taste.isCustomized && taste.needSeparateProduction) {
+            // 定制口味 → 加入"定制单独制作"区域
+            customProduction.push({
+              orderId: order.id,
+              customerName: order.customerName,
+              tasteName: taste.name,
+              weight: taste.weight,
+              customNote: taste.customNote,
+              orderDate: order.orderDate
+            });
+          }
+        });
+      }
+    });
 
     // 构建新的生产计划数据
     const newProductionData = {
       bySpec,
       totalByTaste: totalByTasteArray,
       summary,
-      standardProduction: Object.values(standardProduction),
       customProduction,
       attentionOrders
     };
@@ -1013,6 +975,89 @@ const ProductionPlan = () => {
             </div>
           </div>
 
+          {/* 两区域分类显示 */}
+          <div className="section-card" style={{ marginTop: 24 }}>
+            <Row gutter={[16, 16]}>
+              {/* 区域1：定制单独制作 */}
+              <Col xs={24} md={12}>
+                <Card 
+                  title={<span style={{ color: '#ffd89b' }}>🔧 定制单独制作</span>}
+                  size="small"
+                  style={{ height: '100%' }}
+                >
+                  {productionData.customProduction && productionData.customProduction.length > 0 ? (
+                    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                      {productionData.customProduction.map((item, idx) => (
+                        <div key={`${item.orderId}_${item.tasteName}_${idx}`} style={{ 
+                          padding: 12, 
+                          background: 'rgba(42, 53, 85, 0.5)', 
+                          borderRadius: 6,
+                          border: '1px solid rgba(250, 173, 20, 0.3)'
+                        }}>
+                          <h4 style={{ color: '#faad14', marginBottom: 8 }}>
+                            📌 {item.customerName}
+                          </h4>
+                          <p style={{ color: '#f8f9fa', marginBottom: 4 }}>
+                            {item.tasteName} <strong>{item.weight.toFixed(0)}g</strong>
+                          </p>
+                          <p style={{ color: '#faad14', fontSize: 12, marginBottom: 4 }}>
+                            💬 {item.customNote}
+                          </p>
+                          <p style={{ color: '#9ca3af', fontSize: 11 }}>
+                            订单号: {item.orderId}
+                          </p>
+                        </div>
+                      ))}
+                    </Space>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>
+                      <p>暂无定制单独制作订单</p>
+                    </div>
+                  )}
+                </Card>
+              </Col>
+
+              {/* 区域2：需要注意的订单 */}
+              <Col xs={24} md={12}>
+                <Card 
+                  title={<span style={{ color: '#ffd89b' }}>⚠️ 需要注意的订单</span>}
+                  size="small"
+                  style={{ height: '100%' }}
+                >
+                  {productionData.attentionOrders && productionData.attentionOrders.length > 0 ? (
+                    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                      {productionData.attentionOrders.map(order => (
+                        <div key={order.id} style={{ 
+                          padding: 12, 
+                          background: 'rgba(42, 53, 85, 0.5)', 
+                          borderRadius: 6,
+                          border: '1px solid rgba(255, 77, 79, 0.3)'
+                        }}>
+                          <h4 style={{ color: '#ff4d4f', marginBottom: 8 }}>
+                            📌 {order.customerName}
+                          </h4>
+                          <p style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 8 }}>
+                            📝 {order.notes}
+                          </p>
+                          <p style={{ color: '#f8f9fa', fontSize: 12, marginBottom: 4 }}>
+                            口味：{order.selectedTastes ? order.selectedTastes.map(t => t.name).join('、') : '无'}
+                          </p>
+                          <p style={{ color: '#9ca3af', fontSize: 11 }}>
+                            订单号: {order.id} | 日期: {order.orderDate || '未知'}
+                          </p>
+                        </div>
+                      ))}
+                    </Space>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>
+                      <p>暂无需要注意的订单</p>
+                    </div>
+                  )}
+                </Card>
+              </Col>
+            </Row>
+          </div>
+
           {/* 智能库存分析模块 */}
           <div className="section-card" style={{ marginTop: 24 }}>
             <Card 
@@ -1360,167 +1405,6 @@ const ProductionPlan = () => {
               )}
             </Card>
           </div>
-
-          {/* ========== 定制订单三区域显示 ========== */}
-          {(productionData.standardProduction?.length > 0 || productionData.customProduction?.length > 0 || productionData.attentionOrders?.length > 0) && (
-            <div className="section-card" style={{ marginTop: 24 }}>
-              <Card 
-                title={
-                  <span style={{ color: '#ffd89b', fontSize: '18px', fontWeight: 'bold' }}>
-                    🔧 定制订单分类
-                  </span>
-                }
-                size="small"
-              >
-                <Row gutter={[16, 16]}>
-                  {/* 区域1：📦 标准批量制作 */}
-                  {productionData.standardProduction?.length > 0 && (
-                    <Col xs={24} lg={8}>
-                      <Card
-                        title={<span style={{ color: '#52c41a', fontSize: '16px' }}>📦 标准批量制作</span>}
-                        size="small"
-                        style={{
-                          background: 'rgba(82, 196, 26, 0.05)',
-                          border: '1px solid rgba(82, 196, 26, 0.3)',
-                          height: '100%'
-                        }}
-                      >
-                        <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                          {productionData.standardProduction.map(item => (
-                            <div 
-                              key={item.tasteName} 
-                              style={{ 
-                                marginBottom: 16, 
-                                padding: 12,
-                                background: 'rgba(42, 53, 85, 0.6)',
-                                borderRadius: 8,
-                                border: '1px solid rgba(82, 196, 26, 0.2)'
-                              }}
-                            >
-                              <h4 style={{ color: '#ffd89b', marginBottom: 8 }}>{item.tasteName}</h4>
-                              <p style={{ color: '#f8f9fa', marginBottom: 4 }}>
-                                总计：<strong>{item.totalWeight.toFixed(0)}g</strong> ({item.orderCount}个订单)
-                              </p>
-                              <Button 
-                                size="small" 
-                                type="link"
-                                onClick={() => {
-                                  // 显示订单详情
-                                  const orderDetails = item.orders.map(o => 
-                                    `${o.customerName}: ${o.weight.toFixed(0)}g`
-                                  ).join('\n');
-                                  message.info({
-                                    content: (
-                                      <div>
-                                        <div style={{ fontWeight: 'bold', marginBottom: 8 }}>
-                                          {item.tasteName} - 订单详情
-                                        </div>
-                                        <div style={{ whiteSpace: 'pre-line' }}>{orderDetails}</div>
-                                      </div>
-                                    ),
-                                    duration: 5
-                                  });
-                                }}
-                                style={{ padding: 0, color: '#52c41a' }}
-                              >
-                                查看详情
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      </Card>
-                    </Col>
-                  )}
-
-                  {/* 区域2：🔧 定制单独制作 */}
-                  {productionData.customProduction?.length > 0 && (
-                    <Col xs={24} lg={8}>
-                      <Card
-                        title={<span style={{ color: '#faad14', fontSize: '16px' }}>🔧 定制单独制作</span>}
-                        size="small"
-                        style={{
-                          background: 'rgba(250, 173, 20, 0.05)',
-                          border: '1px solid rgba(250, 173, 20, 0.3)',
-                          height: '100%'
-                        }}
-                      >
-                        <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                          {productionData.customProduction.map((item, index) => (
-                            <div 
-                              key={`${item.orderId}_${item.tasteName}_${index}`}
-                              style={{ 
-                                marginBottom: 16, 
-                                padding: 12,
-                                background: 'rgba(42, 53, 85, 0.6)',
-                                borderRadius: 8,
-                                border: '1px solid rgba(250, 173, 20, 0.2)'
-                              }}
-                            >
-                              <h4 style={{ color: '#ffd89b', marginBottom: 8 }}>
-                                📌 订单 #{item.orderId} - {item.customerName}
-                              </h4>
-                              <p style={{ color: '#f8f9fa', marginBottom: 4 }}>
-                                {item.tasteName} <strong>{item.weight.toFixed(0)}g</strong>
-                              </p>
-                              <p style={{ color: '#faad14', marginBottom: 8, fontSize: '13px' }}>
-                                💬 {item.customNote}
-                              </p>
-                              <div style={{ fontSize: '12px', color: '#999' }}>
-                                下单日期: {item.orderDate ? dayjs(item.orderDate).format('YYYY/MM/DD') : '未知'}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </Card>
-                    </Col>
-                  )}
-
-                  {/* 区域3：⚠️ 需要注意的订单 */}
-                  {productionData.attentionOrders?.length > 0 && (
-                    <Col xs={24} lg={8}>
-                      <Card
-                        title={<span style={{ color: '#ff4d4f', fontSize: '16px' }}>⚠️ 需要注意的订单</span>}
-                        size="small"
-                        style={{
-                          background: 'rgba(255, 77, 79, 0.05)',
-                          border: '1px solid rgba(255, 77, 79, 0.3)',
-                          height: '100%'
-                        }}
-                      >
-                        <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                          {productionData.attentionOrders.map(order => (
-                            <div 
-                              key={order.orderId}
-                              style={{ 
-                                marginBottom: 16, 
-                                padding: 12,
-                                background: 'rgba(42, 53, 85, 0.6)',
-                                borderRadius: 8,
-                                border: '1px solid rgba(255, 77, 79, 0.2)'
-                              }}
-                            >
-                              <h4 style={{ color: '#ffd89b', marginBottom: 8 }}>
-                                📌 订单 #{order.orderId} - {order.customerName}
-                              </h4>
-                              <p style={{ color: '#ff4d4f', marginBottom: 8, fontSize: '14px' }}>
-                                📝 {order.orderNote}
-                              </p>
-                              <p style={{ color: '#f8f9fa', fontSize: '13px', marginBottom: 4 }}>
-                                口味：{order.selectedTastes.map(t => t.name).join('、')}
-                              </p>
-                              <div style={{ fontSize: '12px', color: '#999' }}>
-                                下单日期: {order.orderDate ? dayjs(order.orderDate).format('YYYY/MM/DD') : '未知'}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </Card>
-                    </Col>
-                  )}
-                </Row>
-              </Card>
-            </div>
-          )}
 
           <div className="section-card">
             <Card 

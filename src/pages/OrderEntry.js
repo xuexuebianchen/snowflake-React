@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Card, Form, Input, Button, Select, Checkbox, Space, message, Divider, Radio, InputNumber, AutoComplete, Spin, Modal } from 'antd';
+import { Card, Form, Input, Button, Select, Checkbox, Space, message, Divider, Radio, InputNumber, AutoComplete, Spin, Modal, Tag } from 'antd';
 import { ShoppingCartOutlined, CalculatorOutlined, CameraOutlined, LoadingOutlined, FileTextOutlined } from '@ant-design/icons';
 import DataService from '../utils/dataService';
-import logger from '../utils/logger';
 // 导入AppContext
 import { useAppContext } from '../contexts/AppContext';
 
@@ -38,13 +37,12 @@ const OrderEntry = () => {
   const [formValues, setFormValues] = useState({});
   // 插件系统状态
   const [plugins, setPlugins] = useState([]);
-  
-  // 定制订单相关状态
+
+  // 定制功能状态
   const [customModalVisible, setCustomModalVisible] = useState(false);
   const [currentCustomizingTaste, setCurrentCustomizingTaste] = useState(null);
   const [customTags, setCustomTags] = useState([]);
   const [newTagInput, setNewTagInput] = useState('');
-  const [tasteCustomizations, setTasteCustomizations] = useState({}); // 存储每个口味的定制信息
 
   // 页面标题样式
   const pageTitle = (
@@ -60,91 +58,6 @@ const OrderEntry = () => {
     </h1>
   );
 
-  // ========== 定制订单相关函数 ==========
-  
-  // 打开定制面板
-  const handleOpenCustomModal = (taste) => {
-    // 获取该口味的定制信息（如果有）
-    const customization = tasteCustomizations[taste.id] || {};
-    setCurrentCustomizingTaste({
-      ...taste,
-      customNote: customization.customNote || '',
-      needSeparateProduction: customization.needSeparateProduction || false
-    });
-    setCustomModalVisible(true);
-  };
-
-  // 点击快速标签
-  const handleQuickTagClick = (tag) => {
-    if (!currentCustomizingTaste) return;
-    const currentNote = currentCustomizingTaste.customNote || '';
-    const newNote = currentNote ? `${currentNote}、${tag}` : tag;
-    setCurrentCustomizingTaste({
-      ...currentCustomizingTaste,
-      customNote: newNote
-    });
-  };
-
-  // 添加新标签
-  const handleAddNewTag = () => {
-    if (!newTagInput.trim()) {
-      message.warning('请输入标签内容');
-      return;
-    }
-    
-    const tags = JSON.parse(localStorage.getItem('customOrderTags') || '{"tags":[]}');
-    if (tags.tags.includes(newTagInput.trim())) {
-      message.info('该标签已存在');
-      setNewTagInput('');
-      return;
-    }
-    
-    tags.tags.push(newTagInput.trim());
-    tags.updatedAt = new Date().toISOString();
-    localStorage.setItem('customOrderTags', JSON.stringify(tags));
-    setCustomTags(tags.tags);
-    setNewTagInput('');
-    message.success('标签添加成功');
-  };
-
-  // 删除标签
-  const handleDeleteTag = (tag) => {
-    const tags = JSON.parse(localStorage.getItem('customOrderTags') || '{"tags":[]}');
-    tags.tags = tags.tags.filter(t => t !== tag);
-    tags.updatedAt = new Date().toISOString();
-    localStorage.setItem('customOrderTags', JSON.stringify(tags));
-    setCustomTags(tags.tags);
-    message.success('标签删除成功');
-  };
-
-  // 确认定制
-  const handleConfirmCustom = () => {
-    if (!currentCustomizingTaste) return;
-    
-    // 保存定制信息到 tasteCustomizations
-    setTasteCustomizations(prev => ({
-      ...prev,
-      [currentCustomizingTaste.id]: {
-        isCustomized: currentCustomizingTaste.customNote ? true : false,
-        customNote: currentCustomizingTaste.customNote || '',
-        needSeparateProduction: currentCustomizingTaste.needSeparateProduction || false
-      }
-    }));
-    
-    setCustomModalVisible(false);
-    setCurrentCustomizingTaste(null);
-    
-    if (currentCustomizingTaste.customNote) {
-      message.success('定制信息已保存');
-    }
-  };
-
-  // 取消定制
-  const handleCancelCustom = () => {
-    setCustomModalVisible(false);
-    setCurrentCustomizingTaste(null);
-  };
-
 
 
   // 计算包装成本（使用原材料库存中的包装购买记录平均价）
@@ -153,7 +66,7 @@ const OrderEntry = () => {
     const outerPackagingType = form.getFieldValue('outerPackagingType') || '外包装';
     const cartonPackagingType = form.getFieldValue('cartonPackagingType') || '纸皮箱';
     
-    logger.log('Calculating packaging cost for:', {
+    console.log('Calculating packaging cost for:', {
       independentCount,
       outerCount,
       cartonCount,
@@ -163,24 +76,24 @@ const OrderEntry = () => {
     
     // 从DataService中获取所有包装采购记录
     const allPurchases = DataService.packaging.getAllPurchases();
-    logger.log('All packaging purchases:', allPurchases);
+    console.log('All packaging purchases:', allPurchases);
     
     // 根据包装类型获取平均单价
     const getAverageUnitPrice = (packagingType) => {
       if (!packagingType || packagingType === '运费') return 0;
       
-      logger.log('Getting average unit price for:', packagingType);
+      console.log('Getting average unit price for:', packagingType);
       
       // 筛选出当前包装类型的采购记录
       const typePurchases = allPurchases.filter(purchase => purchase.packagingType === packagingType);
-      logger.log('Type purchases:', typePurchases);
+      console.log('Type purchases:', typePurchases);
       
       if (typePurchases.length === 0) {
         // 如果没有采购记录，尝试从packaging数据中获取单价
         const packagingItem = packaging.find(p => p.name === packagingType);
-        logger.log('Found packaging item:', packagingItem);
+        console.log('Found packaging item:', packagingItem);
         if (packagingItem && packagingItem.unitPrice) {
-          logger.log('Using unit price from packaging item:', packagingItem.unitPrice);
+          console.log('Using unit price from packaging item:', packagingItem.unitPrice);
           return packagingItem.unitPrice;
         }
         // 如果还是没有，使用默认价格
@@ -192,31 +105,31 @@ const OrderEntry = () => {
           '100G纸箱': 0.8
         };
         const defaultPrice = defaultPrices[packagingType] || 0;
-        logger.log('Using default price:', defaultPrice);
+        console.log('Using default price:', defaultPrice);
         return defaultPrice;
       }
       
       // 计算总金额和总数量
       const totalAmount = typePurchases.reduce((sum, purchase) => sum + purchase.price, 0);
       const totalQuantity = typePurchases.reduce((sum, purchase) => sum + purchase.quantity, 0);
-      logger.log('Total amount:', totalAmount, 'Total quantity:', totalQuantity);
+      console.log('Total amount:', totalAmount, 'Total quantity:', totalQuantity);
       
       // 计算平均单价
       const averageUnitPrice = totalQuantity > 0 ? totalAmount / totalQuantity : 0;
-      logger.log('Calculated average unit price:', averageUnitPrice);
+      console.log('Calculated average unit price:', averageUnitPrice);
       return averageUnitPrice;
     };
     
     // 计算各类型包装的成本
     const independentCost = getAverageUnitPrice('独立包装') * independentCount;
-    logger.log('Independent cost:', independentCost);
+    console.log('Independent cost:', independentCost);
     const outerCost = getAverageUnitPrice(outerPackagingType) * outerCount;
-    logger.log('Outer cost:', outerCost);
+    console.log('Outer cost:', outerCost);
     const cartonCost = getAverageUnitPrice(cartonPackagingType) * cartonCount;
-    logger.log('Carton cost:', cartonCost);
+    console.log('Carton cost:', cartonCost);
     
     const totalPackagingCost = independentCost + outerCost + cartonCost;
-    logger.log('Total packaging cost:', totalPackagingCost);
+    console.log('Total packaging cost:', totalPackagingCost);
     return totalPackagingCost;
   }, [form, packaging]);
 
@@ -230,7 +143,7 @@ const OrderEntry = () => {
     
     // 直接从localStorage获取订单数据，避免DataService可能的转换
     const rawOrders = JSON.parse(localStorage.getItem('orders') || '[]');
-    logger.log('Raw orders from localStorage:', rawOrders);
+    console.log('Raw orders from localStorage:', rawOrders);
     
     // 从历史订单中查找匹配的客户名称
     const orders = DataService.orders.getAll();
@@ -244,10 +157,10 @@ const OrderEntry = () => {
     }
     
     // 调试：输出所有订单的字段名
-    logger.log('All orders from DataService:', orders);
+    console.log('All orders from DataService:', orders);
     if (orders.length > 0) {
-      logger.log('First order keys:', Object.keys(orders[0]));
-      logger.log('First order:', JSON.stringify(orders[0], null, 2));
+      console.log('First order keys:', Object.keys(orders[0]));
+      console.log('First order:', JSON.stringify(orders[0], null, 2));
     }
     
     // 遍历订单，收集所有匹配的客户信息
@@ -272,13 +185,13 @@ const OrderEntry = () => {
         }
         
         // 输出订单的所有字段，帮助调试
-        logger.log('Order fields:', Object.keys(order));
-        logger.log('Order customer:', order.customerName);
-        logger.log('Order orderDate:', order.orderDate);
-        logger.log('Order date:', order.date);
-        logger.log('Order createdAt:', order.createdAt);
-        logger.log('Order updatedAt:', order.updatedAt);
-        logger.log('Selected date:', orderDate);
+        console.log('Order fields:', Object.keys(order));
+        console.log('Order customer:', order.customerName);
+        console.log('Order orderDate:', order.orderDate);
+        console.log('Order date:', order.date);
+        console.log('Order createdAt:', order.createdAt);
+        console.log('Order updatedAt:', order.updatedAt);
+        console.log('Selected date:', orderDate);
         
         // 使用客户名称作为key，存储最近的订单日期
         if (!customerMap.has(order.customerName) || 
@@ -382,11 +295,6 @@ const OrderEntry = () => {
     setPlugins(prev => prev.filter(plugin => plugin.id !== pluginId));
   };
   
-  // 初始化插件系统
-  useEffect(() => {
-    initPlugins();
-  }, []);
-
   // 加载定制标签
   useEffect(() => {
     const tags = JSON.parse(localStorage.getItem('customOrderTags') || '{"tags":[]}');
@@ -402,6 +310,110 @@ const OrderEntry = () => {
     } else {
       setCustomTags(tags.tags);
     }
+  }, []);
+
+  // 打开定制面板
+  const handleOpenCustomModal = (tasteId) => {
+    const taste = tastes.find(t => t.id === tasteId);
+    if (!taste) return;
+    
+    // 从 selectedTastes 中找到对应的口味信息（包含定制信息）
+    const tasteInfo = selectedTastes.find(id => id === tasteId);
+    
+    setCurrentCustomizingTaste({
+      id: tasteId,
+      name: taste.name,
+      isCustomized: taste.isCustomized || false,
+      customNote: taste.customNote || '',
+      needSeparateProduction: taste.needSeparateProduction || false
+    });
+    setCustomModalVisible(true);
+  };
+
+  // 点击快速标签
+  const handleQuickTagClick = (tag) => {
+    if (!currentCustomizingTaste) return;
+    const currentNote = currentCustomizingTaste.customNote || '';
+    const newNote = currentNote ? `${currentNote}、${tag}` : tag;
+    setCurrentCustomizingTaste({
+      ...currentCustomizingTaste,
+      customNote: newNote
+    });
+  };
+
+  // 添加新标签
+  const handleAddNewTag = () => {
+    if (!newTagInput.trim()) return;
+    
+    const tags = JSON.parse(localStorage.getItem('customOrderTags') || '{"tags":[]}');
+    if (!tags.tags.includes(newTagInput.trim())) {
+      tags.tags.push(newTagInput.trim());
+      tags.updatedAt = new Date().toISOString();
+      localStorage.setItem('customOrderTags', JSON.stringify(tags));
+      setCustomTags(tags.tags);
+      message.success(`已添加标签：${newTagInput.trim()}`);
+    } else {
+      message.info('该标签已存在');
+    }
+    setNewTagInput('');
+  };
+
+  // 删除标签
+  const handleDeleteTag = (tag) => {
+    const tags = JSON.parse(localStorage.getItem('customOrderTags') || '{"tags":[]}');
+    tags.tags = tags.tags.filter(t => t !== tag);
+    tags.updatedAt = new Date().toISOString();
+    localStorage.setItem('customOrderTags', JSON.stringify(tags));
+    setCustomTags(tags.tags);
+    message.success(`已删除标签：${tag}`);
+  };
+
+  // 确认定制
+  const handleConfirmCustom = () => {
+    if (!currentCustomizingTaste) return;
+    
+    // 更新 selectedTastes 中对应口味的定制信息
+    // 注意：这里需要修改 tastes 数组中的对应项
+    const updatedTastes = tastes.map(taste => {
+      if (taste.id === currentCustomizingTaste.id) {
+        return {
+          ...taste,
+          isCustomized: true,
+          customNote: currentCustomizingTaste.customNote,
+          needSeparateProduction: currentCustomizingTaste.needSeparateProduction
+        };
+      }
+      return taste;
+    });
+    
+    // 由于 tastes 来自 AppContext，我们需要在提交时处理定制信息
+    // 这里先保存到一个临时状态
+    const customInfo = {
+      tasteId: currentCustomizingTaste.id,
+      isCustomized: true,
+      customNote: currentCustomizingTaste.customNote,
+      needSeparateProduction: currentCustomizingTaste.needSeparateProduction
+    };
+    
+    // 保存到 sessionStorage 或 state
+    const existingCustomInfo = JSON.parse(sessionStorage.getItem('tasteCustomInfo') || '{}');
+    existingCustomInfo[currentCustomizingTaste.id] = customInfo;
+    sessionStorage.setItem('tasteCustomInfo', JSON.stringify(existingCustomInfo));
+    
+    message.success(`已设置 ${currentCustomizingTaste.name} 的定制信息`);
+    setCustomModalVisible(false);
+    setCurrentCustomizingTaste(null);
+  };
+
+  // 取消定制
+  const handleCancelCustom = () => {
+    setCustomModalVisible(false);
+    setCurrentCustomizingTaste(null);
+  };
+
+  // 初始化插件系统
+  useEffect(() => {
+    initPlugins();
   }, []);
 
   const calculateOrder = useCallback(() => {
@@ -555,7 +567,6 @@ const OrderEntry = () => {
     setSelectedTastes([]);
     setTasteWeights({});
     setUseCustomWeights(false);
-    setTasteCustomizations({}); // 清空定制信息
     form.setFieldsValue({ isFamilyBox: false });
   };
 
@@ -566,26 +577,26 @@ const OrderEntry = () => {
   // 处理输入变化，实时解析预览
   const handleInputChange = async (e) => {
     const inputValue = e.target.value;
-    logger.log('输入变化触发:', inputValue);
+    console.log('输入变化触发:', inputValue);
     const trimmedValue = inputValue.trim();
-    logger.log('输入变化(trimmed):', trimmedValue);
+    console.log('输入变化(trimmed):', trimmedValue);
     if (!trimmedValue) {
-      logger.log('输入为空，清空预览');
+      console.log('输入为空，清空预览');
       setParsePreview(null);
       return;
     }
     
     // 实时解析预览
     try {
-      logger.log('开始解析输入:', trimmedValue);
+      console.log('开始解析输入:', trimmedValue);
       const parsedData = await parseCustomerInfo(trimmedValue);
-      logger.log('解析结果:', parsedData);
-      logger.log('解析结果success:', parsedData.success);
-      logger.log('解析结果customerName:', parsedData.customerName);
-      logger.log('解析结果packageSize:', parsedData.packageSize);
-      logger.log('解析结果selectedTastes:', parsedData.selectedTastes);
+      console.log('解析结果:', parsedData);
+      console.log('解析结果success:', parsedData.success);
+      console.log('解析结果customerName:', parsedData.customerName);
+      console.log('解析结果packageSize:', parsedData.packageSize);
+      console.log('解析结果selectedTastes:', parsedData.selectedTastes);
       setParsePreview(parsedData);
-      logger.log('设置预览结果完成');
+      console.log('设置预览结果完成');
     } catch (error) {
       console.error('实时解析失败:', error);
       setParsePreview(null);
@@ -595,36 +606,36 @@ const OrderEntry = () => {
   // 专用于文本处理的函数
   const handleTextPaste = async (text) => {
     const parsedData = await parseCustomerInfo(text);
-    logger.log('解析结果:', parsedData);
+    console.log('解析结果:', parsedData);
     
     // 设置解析预览状态，确保预览区域显示解析结果
     setParsePreview(parsedData);
-    logger.log('设置预览结果完成');
+    console.log('设置预览结果完成');
     
     // 自动填写表单
     // 即使部分信息缺失，也尝试填充可用的信息
     if (parsedData.customerName && parsedData.customerName.trim()) {
-      logger.log('填充客户姓名:', parsedData.customerName);
+      console.log('填充客户姓名:', parsedData.customerName);
       form.setFieldsValue({ customerName: parsedData.customerName.trim() });
     }
     
     if (parsedData.phoneNumber) {
-      logger.log('填充电话号码:', parsedData.phoneNumber);
+      console.log('填充电话号码:', parsedData.phoneNumber);
       form.setFieldsValue({ phoneNumber: parsedData.phoneNumber });
     }
     
     if (parsedData.packageSize > 0) {
-      logger.log('填充包装规格:', parsedData.packageSize);
+      console.log('填充包装规格:', parsedData.packageSize);
       form.setFieldsValue({ packageSize: parsedData.packageSize });
     }
     
     // 即使只识别出部分口味，也进行填充
     if (parsedData.selectedTastes && parsedData.selectedTastes.length > 0) {
-      logger.log('填充口味数量:', parsedData.selectedTastes.length);
+      console.log('填充口味数量:', parsedData.selectedTastes.length);
       setSelectedTastes(parsedData.selectedTastes);
       // 更新口味重量
       if (parsedData.tasteWeights) {
-        logger.log('填充口味重量:', parsedData.tasteWeights);
+        console.log('填充口味重量:', parsedData.tasteWeights);
         setTasteWeights(parsedData.tasteWeights);
       }
     }
@@ -711,10 +722,10 @@ const OrderEntry = () => {
       if (phonePattern.test(correctedText)) {
         // 如果在手机号前，可能是姓名"贺贺"
         correctedText = correctedText.replace('资资', '贺贺');
-        logger.log('上下文推断: 资资 → 贺贺 (手机号附近)');
+        console.log('上下文推断: 资资 → 贺贺 (手机号附近)');
       } else {
         // 其他情况，保持默认处理
-        logger.log('上下文推断: 资资保持不变');
+        console.log('上下文推断: 资资保持不变');
       }
     }
     
@@ -837,7 +848,7 @@ const OrderEntry = () => {
     }
     
     if (bestMatch) {
-      logger.log(`模糊匹配: ${tasteName} → ${bestMatch} (编辑距离: ${minDistance})`);
+      console.log(`模糊匹配: ${tasteName} → ${bestMatch} (编辑距离: ${minDistance})`);
       return bestMatch;
     }
     
@@ -851,7 +862,7 @@ const OrderEntry = () => {
     }
     
     if (bestMatch) {
-      logger.log(`基于现有口味的模糊匹配: ${tasteName} → ${bestMatch} (编辑距离: ${minDistance})`);
+      console.log(`基于现有口味的模糊匹配: ${tasteName} → ${bestMatch} (编辑距离: ${minDistance})`);
       return bestMatch;
     }
     
@@ -872,7 +883,7 @@ const OrderEntry = () => {
       };
       
       request.onsuccess = () => {
-        logger.log('IndexedDB初始化成功');
+        console.log('IndexedDB初始化成功');
         resolve(request.result);
       };
       
@@ -914,7 +925,7 @@ const OrderEntry = () => {
         const request = store.add(correction);
         
         request.onsuccess = () => {
-          logger.log('修正记录保存成功:', correction);
+          console.log('修正记录保存成功:', correction);
           resolve(correction);
         };
         
@@ -939,7 +950,7 @@ const OrderEntry = () => {
         const request = store.getAll();
         
         request.onsuccess = () => {
-          logger.log('获取修正记录成功:', request.result.length);
+          console.log('获取修正记录成功:', request.result.length);
           resolve(request.result);
         };
         
@@ -964,7 +975,7 @@ const OrderEntry = () => {
         const request = store.clear();
         
         request.onsuccess = () => {
-          logger.log('修正记录清除成功');
+          console.log('修正记录清除成功');
           resolve(true);
         };
         
@@ -996,7 +1007,7 @@ const OrderEntry = () => {
         const request = store.add(statData);
         
         request.onsuccess = () => {
-          logger.log('学习效果统计保存成功:', statData);
+          console.log('学习效果统计保存成功:', statData);
           resolve(statData);
         };
         
@@ -1029,7 +1040,7 @@ const OrderEntry = () => {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             return diffDays <= days;
           });
-          logger.log('获取学习效果统计成功:', recentStats.length);
+          console.log('获取学习效果统计成功:', recentStats.length);
           resolve(recentStats);
         };
         
@@ -1096,7 +1107,7 @@ const OrderEntry = () => {
       });
       
       if (bestMatch) {
-        logger.log(`从学习数据中获取匹配: ${inputText} → ${bestMatch} (分数: ${highestScore})`);
+        console.log(`从学习数据中获取匹配: ${inputText} → ${bestMatch} (分数: ${highestScore})`);
       }
       
       return bestMatch;
@@ -1128,7 +1139,7 @@ const OrderEntry = () => {
             request.onsuccess = () => {
               successCount++;
               if (successCount === corrections.length) {
-                logger.log(`批量修正记录保存成功: ${successCount}条`);
+                console.log(`批量修正记录保存成功: ${successCount}条`);
                 resolve(successCount);
               }
             };
@@ -1153,100 +1164,100 @@ const OrderEntry = () => {
   const preprocessText = (text) => {
     let processedText = text.replace(/\s+/g, ' ').trim();
     processedText = correctCommonErrors(processedText);
-    logger.log('预处理后的文本:', processedText);
+    console.log('预处理后的文本:', processedText);
     return processedText;
   };
 
   // 提取姓名函数（优化版）
   const extractCustomerName = (text) => {
-    logger.log('开始提取姓名:', text);
+    console.log('开始提取姓名:', text);
     let nameMatch;
     let customerName = '';
     let extractionMethod = '';
     
     // 方法1: 查找带标签的姓名
     nameMatch = text.match(/(收件人|姓名|顾客|客户|收货人)[:：]\s*([^\s,，]+)/);
-    logger.log('方法1 - 带标签的姓名匹配:', nameMatch);
+    console.log('方法1 - 带标签的姓名匹配:', nameMatch);
     if (nameMatch) {
       customerName = nameMatch[2].trim();
       // 移除称呼（张先生、李女士等）
       customerName = removeHonorifics(customerName);
       extractionMethod = 'labeled';
-      logger.log('通过标签提取姓名:', customerName);
+      console.log('通过标签提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 方法2: 查找手机号前后的姓名
     // 先尝试地址后手机号前提取姓名（支持多种分隔符）
     nameMatch = text.match(/[^\d\s,，.。]+[\s,，.。]+([^\d\s,，.。]+)[\s,，.。]+[\d]{11}/);
-    logger.log('方法2 - 地址后手机号前提取姓名匹配:', nameMatch);
+    console.log('方法2 - 地址后手机号前提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
       customerName = removeHonorifics(customerName);
       extractionMethod = 'phone_before';
-      logger.log('通过地址后手机号前提取姓名:', customerName);
+      console.log('通过地址后手机号前提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 再尝试简单的手机号前姓名（支持多种分隔符）
     nameMatch = text.match(/([^\d\s,，.。]+)[\s,，.。]+[\d]{11}/);
-    logger.log('方法2 - 简单手机号前提取姓名匹配:', nameMatch);
+    console.log('方法2 - 简单手机号前提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
       customerName = removeHonorifics(customerName);
       extractionMethod = 'phone_simple';
-      logger.log('通过简单手机号前提取姓名:', customerName);
+      console.log('通过简单手机号前提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 再尝试手机号之后的姓名（支持多种分隔符）
     nameMatch = text.match(/[\d]{11}[\s,，.。]+([^\s,，.。]+)(?:[\s,，.。]+|$)/);
-    logger.log('方法2 - 手机号后提取姓名匹配:', nameMatch);
+    console.log('方法2 - 手机号后提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
       customerName = removeHonorifics(customerName);
       extractionMethod = 'phone_after';
-      logger.log('通过手机号后提取姓名:', customerName);
+      console.log('通过手机号后提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 方法3: 查找开头的姓名（不跟随手机号的情况）
     nameMatch = text.match(/^([^\d\s,，.。]+)(?:[\s,，.。]+|$)/);
-    logger.log('方法3 - 开头提取姓名匹配:', nameMatch);
+    console.log('方法3 - 开头提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       // 验证是否为合理的姓名（长度通常在2-4个字符，英文姓名可更长）
       const potentialName = nameMatch[1].trim();
-      logger.log('潜在姓名:', potentialName, '长度:', potentialName.length);
+      console.log('潜在姓名:', potentialName, '长度:', potentialName.length);
       if (isValidName(potentialName)) {
         customerName = removeHonorifics(potentialName);
         extractionMethod = 'start';
-        logger.log('通过开头提取姓名:', customerName);
+        console.log('通过开头提取姓名:', customerName);
         return { customerName, success: true, method: extractionMethod };
       }
     }
     
     // 方法4: 专门处理用户提供的格式 - "地址.手机号.姓名"
     nameMatch = text.match(/[\d]{11}[.。]+([^\s,，.。]+)$/);
-    logger.log('方法4 - 用户格式提取姓名匹配:', nameMatch);
+    console.log('方法4 - 用户格式提取姓名匹配:', nameMatch);
     if (nameMatch && nameMatch[1]) {
       customerName = nameMatch[1].trim();
       customerName = removeHonorifics(customerName);
       extractionMethod = 'user_format';
-      logger.log('通过用户格式提取姓名:', customerName);
+      console.log('通过用户格式提取姓名:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
     // 方法5: 英文姓名提取
     nameMatch = text.match(/([A-Z][a-z]+\s+[A-Z][a-z]+)/);
-    logger.log('方法5 - 英文姓名匹配:', nameMatch);
+    console.log('方法5 - 英文姓名匹配:', nameMatch);
     if (nameMatch) {
       customerName = nameMatch[1].trim();
       extractionMethod = 'english';
-      logger.log('通过英文姓名提取:', customerName);
+      console.log('通过英文姓名提取:', customerName);
       return { customerName, success: true, method: extractionMethod };
     }
     
-    logger.log('未提取到姓名');
+    console.log('未提取到姓名');
     return { customerName: '', success: false, method: '' };
   };
   
@@ -1287,12 +1298,12 @@ const OrderEntry = () => {
       const allTasteIds = tastes
         .filter(taste => taste.name !== '中奖')
         .map(taste => taste.id);
-      logger.log('识别为全口味，选择所有口味');
+      console.log('识别为全口味，选择所有口味');
       
       // 提取重量
       const weightMatch = text.match(/(\d+)\s*[Gg克斤两]/);
       const packageSize = weightMatch ? parseInt(weightMatch[1]) : 0;
-      logger.log('提取重量:', packageSize);
+      console.log('提取重量:', packageSize);
       
       return {
         selectedTastes: allTasteIds,
@@ -1308,12 +1319,12 @@ const OrderEntry = () => {
       const allTasteIds = tastes
         .filter(taste => taste.name !== '中奖')
         .map(taste => taste.id);
-      logger.log('识别为全家福，选择所有口味');
+      console.log('识别为全家福，选择所有口味');
       
       // 提取重量
       const weightMatch = text.match(/(\d+)\s*[Gg克斤两]/);
       const packageSize = weightMatch ? parseInt(weightMatch[1]) : 0;
-      logger.log('提取重量:', packageSize);
+      console.log('提取重量:', packageSize);
       
       return {
         selectedTastes: allTasteIds,
@@ -1327,12 +1338,12 @@ const OrderEntry = () => {
     if (text.includes('随机') || text.includes('任意') || text.includes('随便')) {
       const winningTaste = tastes.find(taste => taste.name === '中奖');
       const selectedTastes = winningTaste ? [winningTaste.id] : [];
-      logger.log('识别为随机口味，选择中奖口味');
+      console.log('识别为随机口味，选择中奖口味');
       
       // 提取重量
       const weightMatch = text.match(/(\d+)\s*[Gg克斤两]/);
       const packageSize = weightMatch ? parseInt(weightMatch[1]) : 0;
-      logger.log('提取重量:', packageSize);
+      console.log('提取重量:', packageSize);
       
       return {
         selectedTastes,
@@ -1358,7 +1369,7 @@ const OrderEntry = () => {
     if (totalWeightMatch) {
       packageSize = parseInt(totalWeightMatch[1]);
       weightExtraction = true;
-      logger.log('提取总重量:', packageSize);
+      console.log('提取总重量:', packageSize);
     } else {
       // 2. 如果没有总重量，提取所有重量的总和
       const allWeightMatches = text.match(/(\d+)\s*[Gg克]/g);
@@ -1370,29 +1381,29 @@ const OrderEntry = () => {
         }, 0);
         packageSize = totalWeight;
         weightExtraction = true;
-        logger.log('计算总重量（所有匹配）:', packageSize);
+        console.log('计算总重量（所有匹配）:', packageSize);
       }
     }
     
     // 3. 提取单一口味重量（括号外的），但排除总重量部分
     // 使用更精确的正则表达式，确保能匹配完整的口味名称（支持中英文混合）
-    logger.log('开始匹配口味重量，输入文本:', text);
+    console.log('开始匹配口味重量，输入文本:', text);
     const tasteWeightMatches = text.matchAll(/([\u4e00-\u9fa5a-zA-Z0-9\s]+?)\s*(\d+)\s*[Gg克]/g);
     const matchesArray = Array.from(tasteWeightMatches);
-    logger.log('匹配结果:', matchesArray);
+    console.log('匹配结果:', matchesArray);
     
     for (const match of matchesArray) {
       let tasteName = match[1].trim();
       // 跳过包含"共"的部分，因为这是总重量
       if (tasteName.includes('共')) {
-        logger.log('跳过总重量部分:', tasteName);
+        console.log('跳过总重量部分:', tasteName);
         continue;
       }
       
       // 应用增强口味匹配
       tasteName = enhancedTasteMatching(tasteName);
       const weight = parseInt(match[2]);
-      logger.log('提取口味重量:', tasteName, weight);
+      console.log('提取口味重量:', tasteName, weight);
       
       // 查找匹配的口味
       const matchingTaste = findMatchingTaste(tasteName);
@@ -1402,14 +1413,14 @@ const OrderEntry = () => {
           tasteExtraction = true;
         }
         tasteWeights[matchingTaste.id] = weight;
-        logger.log('匹配到口味:', matchingTaste.name);
+        console.log('匹配到口味:', matchingTaste.name);
       } else {
-        logger.log('未匹配到口味:', tasteName);
+        console.log('未匹配到口味:', tasteName);
       }
     }
     
-    logger.log('最终提取的口味:', selectedTastes);
-    logger.log('最终提取的重量:', packageSize);
+    console.log('最终提取的口味:', selectedTastes);
+    console.log('最终提取的重量:', packageSize);
     
     return {
       selectedTastes,
@@ -1424,7 +1435,7 @@ const OrderEntry = () => {
   const findMatchingTaste = (tasteName) => {
     // 方法1: 精确匹配
     let matchingTaste = tastes.find(taste => taste.name.toLowerCase() === tasteName.toLowerCase());
-    logger.log('方法1 - 精确匹配:', matchingTaste);
+    console.log('方法1 - 精确匹配:', matchingTaste);
     
     // 方法2: 完整包含匹配（优先匹配长名称）
     if (!matchingTaste) {
@@ -1435,7 +1446,7 @@ const OrderEntry = () => {
         const inputNameLower = tasteName.toLowerCase();
         if (tasteNameLower.includes(inputNameLower) || inputNameLower.includes(tasteNameLower)) {
           matchingTaste = taste;
-          logger.log('方法2 - 完整包含匹配:', matchingTaste.name);
+          console.log('方法2 - 完整包含匹配:', matchingTaste.name);
           break;
         }
       }
@@ -1453,7 +1464,7 @@ const OrderEntry = () => {
         return commonChars / tasteNameLower.length > 0.5 || 
                commonChars / inputNameLower.length > 0.5;
       });
-      logger.log('方法3 - 部分匹配:', matchingTaste);
+      console.log('方法3 - 部分匹配:', matchingTaste);
     }
     
     return matchingTaste;
@@ -1569,55 +1580,55 @@ const OrderEntry = () => {
     const recognizedTastes = [];
     const tastePositions = [];
     
-    logger.log('开始智能口味识别，文本:', text);
-    logger.log('系统中可用的口味:', tastes.map(t => t.name));
+    console.log('开始智能口味识别，文本:', text);
+    console.log('系统中可用的口味:', tastes.map(t => t.name));
     
     // 按口味名称长度排序，优先匹配长名称
     const sortedTastes = [...tastes].sort((a, b) => b.name.length - a.name.length);
     
     // 1. 检查是否包含随机口味或中奖口味
-    logger.log('检查是否包含随机口味或中奖口味');
+    console.log('检查是否包含随机口味或中奖口味');
     // 增强的随机口味关键词，包括"100G随机"模式
     const randomKeywords = ['100G随机', '随机一种口味', '随机口味', '中奖口味', '随机'];
     const hasRandomTaste = randomKeywords.some(keyword => text.includes(keyword));
     
     if (hasRandomTaste) {
-      logger.log('识别到随机口味/中奖口味');
+      console.log('识别到随机口味/中奖口味');
       // 查找系统中的中奖口味
       const winningTaste = sortedTastes.find(taste => 
         taste.name.includes('中奖') || taste.name.includes('随机')
       );
       
       if (winningTaste) {
-        logger.log('匹配到中奖口味:', winningTaste.name);
+        console.log('匹配到中奖口味:', winningTaste.name);
         recognizedTastes.push(winningTaste);
       } else {
-        logger.log('系统中未找到中奖口味，使用默认处理');
+        console.log('系统中未找到中奖口味，使用默认处理');
       }
     }
     
     // 2. 特殊处理：同时处理"奥利奥草莓"和"五十铃抹茶奥利奥草莓"
-    logger.log('特殊处理奥利奥草莓相关口味');
+    console.log('特殊处理奥利奥草莓相关口味');
     const oreoStrawberry = sortedTastes.find(t => t.name === '奥利奥草莓');
     const matchaOreoStrawberry = sortedTastes.find(t => t.name === '五十铃抹茶奥利奥草莓');
     
     // 优先匹配长名称的"五十铃抹茶奥利奥草莓"
     if (matchaOreoStrawberry && text.includes('五十铃抹茶奥利奥草莓')) {
-      logger.log('匹配到五十铃抹茶奥利奥草莓');
+      console.log('匹配到五十铃抹茶奥利奥草莓');
       if (!recognizedTastes.some(t => t.id === matchaOreoStrawberry.id)) {
         recognizedTastes.push(matchaOreoStrawberry);
       }
     } 
     // 只在不包含"五十铃抹茶"时才匹配"奥利奥草莓"
     else if (oreoStrawberry && text.includes('奥利奥草莓') && !text.includes('五十铃抹茶')) {
-      logger.log('匹配到单独的奥利奥草莓');
+      console.log('匹配到单独的奥利奥草莓');
       if (!recognizedTastes.some(t => t.id === oreoStrawberry.id)) {
         recognizedTastes.push(oreoStrawberry);
       }
     }
     
     // 3. 特殊处理其他可能的组合口味
-    logger.log('特殊处理其他组合口味');
+    console.log('特殊处理其他组合口味');
     const combinationTastes = [
       '五十铃抹茶草莓',
       '加浓巧克力草莓',
@@ -1628,7 +1639,7 @@ const OrderEntry = () => {
     combinationTastes.forEach(tasteName => {
       const taste = sortedTastes.find(t => t.name === tasteName);
       if (taste && text.includes(tasteName)) {
-        logger.log('匹配到组合口味:', tasteName);
+        console.log('匹配到组合口味:', tasteName);
         if (!recognizedTastes.some(t => t.id === taste.id)) {
           recognizedTastes.push(taste);
         }
@@ -1636,7 +1647,7 @@ const OrderEntry = () => {
     });
     
     // 3. 特殊处理用户提供的口味
-    logger.log('特殊处理用户提供的口味');
+    console.log('特殊处理用户提供的口味');
     const userTastes = [
       '纯奥利奥奶糕',
       '芒果生椰厚乳',
@@ -1649,7 +1660,7 @@ const OrderEntry = () => {
     userTastes.forEach(tasteName => {
       const taste = sortedTastes.find(t => t.name === tasteName);
       if (taste && text.includes(tasteName)) {
-        logger.log('匹配到用户提供的口味:', tasteName);
+        console.log('匹配到用户提供的口味:', tasteName);
         if (!recognizedTastes.some(t => t.id === taste.id)) {
           recognizedTastes.push(taste);
         }
@@ -1657,29 +1668,29 @@ const OrderEntry = () => {
     });
     
     // 3. 先尝试使用多种分隔符提取口味
-    logger.log('尝试使用多种分隔符提取潜在口味');
+    console.log('尝试使用多种分隔符提取潜在口味');
     // 使用逗号、空格、换行等多种分隔符
     const allItems = text.split(/[,，\s\n]+/).map(item => item.trim()).filter(item => item.length > 2);
-    logger.log('多分隔符提取的项目:', allItems);
+    console.log('多分隔符提取的项目:', allItems);
     
     // 对每个提取的项目进行处理
     allItems.forEach((item, index) => {
       // 移除重量信息
       const cleanItem = item.replace(/\s*\d+[Gg克]/g, '').trim();
       if (cleanItem.length > 2) {
-        logger.log('处理后的项目:', cleanItem);
+        console.log('处理后的项目:', cleanItem);
         
         // 跳过已经处理过的奥利奥草莓相关口味
         if (cleanItem.includes('五十铃抹茶奥利奥草莓')) {
           // 优先匹配长名称的"五十铃抹茶奥利奥草莓"
           if (matchaOreoStrawberry && !recognizedTastes.some(t => t.id === matchaOreoStrawberry.id)) {
-            logger.log('匹配到五十铃抹茶奥利奥草莓');
+            console.log('匹配到五十铃抹茶奥利奥草莓');
             recognizedTastes.push(matchaOreoStrawberry);
           }
         } else if (cleanItem.includes('奥利奥草莓') && !text.includes('五十铃抹茶')) {
           // 只在不包含"五十铃抹茶"时才匹配"奥利奥草莓"
           if (oreoStrawberry && !recognizedTastes.some(t => t.id === oreoStrawberry.id)) {
-            logger.log('匹配到单独的奥利奥草莓');
+            console.log('匹配到单独的奥利奥草莓');
             recognizedTastes.push(oreoStrawberry);
           }
         } else {
@@ -1699,9 +1710,9 @@ const OrderEntry = () => {
               
               if (!isSubset) {
                 matchedTastes.push(taste);
-                logger.log('精确匹配到口味:', taste.name);
+                console.log('精确匹配到口味:', taste.name);
               } else {
-                logger.log('跳过子集口味:', taste.name, '因为已经匹配到更长的口味');
+                console.log('跳过子集口味:', taste.name, '因为已经匹配到更长的口味');
               }
             }
           }
@@ -1731,12 +1742,12 @@ const OrderEntry = () => {
             });
             
             if (bestMatch) {
-              logger.log('模糊匹配到口味:', cleanItem, '→', bestMatch.name, '分数:', highestScore);
+              console.log('模糊匹配到口味:', cleanItem, '→', bestMatch.name, '分数:', highestScore);
               if (!recognizedTastes.some(t => t.id === bestMatch.id)) {
                 recognizedTastes.push(bestMatch);
               }
             } else {
-              logger.log('未匹配到口味:', cleanItem);
+              console.log('未匹配到口味:', cleanItem);
             }
           }
         }
@@ -1744,7 +1755,7 @@ const OrderEntry = () => {
     });
     
     // 4. 直接遍历所有口味，尝试在文本中查找匹配
-    logger.log('直接遍历所有口味进行匹配');
+    console.log('直接遍历所有口味进行匹配');
     sortedTastes.forEach(taste => {
       // 跳过已经处理过的奥利奥草莓相关口味
       if (taste.name === '奥利奥草莓' || taste.name === '五十铃抹茶奥利奥草莓') {
@@ -1752,7 +1763,7 @@ const OrderEntry = () => {
       }
       
       if (text.includes(taste.name)) {
-        logger.log('直接匹配到口味:', taste.name);
+        console.log('直接匹配到口味:', taste.name);
         if (!recognizedTastes.some(t => t.id === taste.id)) {
           recognizedTastes.push(taste);
         }
@@ -1760,7 +1771,7 @@ const OrderEntry = () => {
     });
     
     // 5. 处理其他特殊格式
-    logger.log('处理其他特殊格式的口味');
+    console.log('处理其他特殊格式的口味');
     const specialCases = [
       '厚乳草莓巴旦木',
       '芒果生椰厚乳',
@@ -1772,7 +1783,7 @@ const OrderEntry = () => {
       if (text.includes(caseName)) {
         const taste = sortedTastes.find(t => t.name === caseName);
         if (taste && !recognizedTastes.some(t => t.id === taste.id)) {
-          logger.log('特殊格式匹配到口味:', caseName);
+          console.log('特殊格式匹配到口味:', caseName);
           recognizedTastes.push(taste);
         }
       }
@@ -1780,7 +1791,7 @@ const OrderEntry = () => {
     
     // 去重
     const uniqueTastes = [...new Map(recognizedTastes.map(t => [t.id, t])).values()];
-    logger.log('最终识别到的口味:', uniqueTastes.map(t => t.name));
+    console.log('最终识别到的口味:', uniqueTastes.map(t => t.name));
     return uniqueTastes;
   };
   
@@ -1797,7 +1808,7 @@ const OrderEntry = () => {
       }
     }
     
-    logger.log('智能识别到的重量:', weights);
+    console.log('智能识别到的重量:', weights);
     return weights;
   };
   
@@ -1809,26 +1820,26 @@ const OrderEntry = () => {
     
     for (const match of groupMatches) {
       const groupContent = match[1].trim();
-      logger.log('处理分组内容:', groupContent);
+      console.log('处理分组内容:', groupContent);
       
       // 提取重量 - 更灵活的匹配方式
       let totalWeight = 0;
       const weightMatch = groupContent.match(/(?:共\s*)?(\d+)\s*[Gg克]/);
       if (weightMatch) {
         totalWeight = parseInt(weightMatch[1]);
-        logger.log('提取到分组重量:', totalWeight);
+        console.log('提取到分组重量:', totalWeight);
       }
       
       // 提取口味（使用智能口味识别）
       const groupTastes = smartTasteRecognition(groupContent);
-      logger.log('分组内识别到的口味:', groupTastes.map(t => t.name));
+      console.log('分组内识别到的口味:', groupTastes.map(t => t.name));
       
       if (groupTastes.length > 0) {
         groups.push({ flavors: groupTastes, totalWeight });
       }
     }
     
-    logger.log('智能识别到的分组:', groups);
+    console.log('智能识别到的分组:', groups);
     return groups;
   };
   
@@ -1847,7 +1858,7 @@ const OrderEntry = () => {
       });
     }
     
-    logger.log('智能识别到的备注:', notes);
+    console.log('智能识别到的备注:', notes);
     return notes;
   };
   
@@ -1882,7 +1893,7 @@ const OrderEntry = () => {
       }
     });
     
-    logger.log('智能分配的重量:', distribution);
+    console.log('智能分配的重量:', distribution);
     return distribution;
   };
   
@@ -1899,7 +1910,7 @@ const OrderEntry = () => {
     // 检查缓存
     const cacheKey = `${processedText}_${smartCorrection}`;
     if (parseCache.has(cacheKey)) {
-      logger.log('从缓存中获取解析结果');
+      console.log('从缓存中获取解析结果');
       return parseCache.get(cacheKey);
     }
     
@@ -1927,7 +1938,7 @@ const OrderEntry = () => {
     };
     
     try {
-      logger.log('开始解析客户信息:', processedText, '智能修正模式:', smartCorrection);
+      console.log('开始解析客户信息:', processedText, '智能修正模式:', smartCorrection);
       
       // 应用插件系统的预处理
       let pluginProcessedText = processedText;
@@ -1940,7 +1951,7 @@ const OrderEntry = () => {
       // 尝试从学习数据中获取最佳匹配
       const learnedMatch = await getBestMatchFromLearningEnhanced(pluginProcessedText);
       if (learnedMatch) {
-        logger.log('从学习数据中获取到匹配:', learnedMatch);
+        console.log('从学习数据中获取到匹配:', learnedMatch);
         result.parsingDetails.learningApplied = true;
         
         // 检查learnedMatch是否为JSON格式的结构化数据
@@ -1948,7 +1959,7 @@ const OrderEntry = () => {
           const parsedMatch = JSON.parse(learnedMatch);
           if (parsedMatch.customerName || parsedMatch.selectedTastes) {
             // 直接使用结构化数据作为解析结果
-            logger.log('使用结构化学习数据解析');
+            console.log('使用结构化学习数据解析');
             result.customerName = parsedMatch.customerName || '';
             result.packageSize = parsedMatch.packageSize || 0;
             result.selectedTastes = [];
@@ -1976,7 +1987,7 @@ const OrderEntry = () => {
             if (phoneMatch) {
               result.phoneNumber = phoneMatch[0];
               result.parsingDetails.phoneExtraction = true;
-              logger.log('提取的电话号码:', result.phoneNumber);
+              console.log('提取的电话号码:', result.phoneNumber);
             }
             
             // 缓存结果
@@ -1993,7 +2004,7 @@ const OrderEntry = () => {
           }
         } catch (e) {
           // 不是JSON格式，继续使用文本解析
-          logger.log('学习数据不是JSON格式，使用文本解析');
+          console.log('学习数据不是JSON格式，使用文本解析');
         }
         
         // 使用学习数据进行解析
@@ -2005,7 +2016,7 @@ const OrderEntry = () => {
         if (phoneMatch) {
           result.phoneNumber = phoneMatch[0];
           result.parsingDetails.phoneExtraction = true;
-          logger.log('提取的电话号码:', result.phoneNumber);
+          console.log('提取的电话号码:', result.phoneNumber);
         }
         
         // 缓存结果
@@ -2028,14 +2039,14 @@ const OrderEntry = () => {
         result.parsingDetails.nameExtraction = true;
         result.parsingDetails.extractionMethod = nameResult.method;
       }
-      logger.log('最终提取的姓名:', result.customerName);
+      console.log('最终提取的姓名:', result.customerName);
       
       // 2. 电话号码识别
       const phoneMatch = pluginProcessedText.match(/1[3-9]\d{9}/);
       if (phoneMatch) {
         result.phoneNumber = phoneMatch[0];
         result.parsingDetails.phoneExtraction = true;
-        logger.log('提取的电话号码:', result.phoneNumber);
+        console.log('提取的电话号码:', result.phoneNumber);
       }
       
       // 2. 口味识别（智能识别，利用固定口味名称库作为锚点）
@@ -2048,7 +2059,7 @@ const OrderEntry = () => {
           .filter(taste => taste.name !== '中奖')
           .map(taste => taste);
         recognizedTastes = allTastes;
-        logger.log('识别为全家福，选择所有口味');
+        console.log('识别为全家福，选择所有口味');
       } else {
         // 正常口味识别
         recognizedTastes = smartTasteRecognition(pluginProcessedText);
@@ -2059,18 +2070,18 @@ const OrderEntry = () => {
       result.parsingDetails.tasteExtraction = tasteIds.length > 0;
       
       // 3. 提取每个口味的具体重量
-      logger.log('开始提取每个口味的具体重量，输入文本:', pluginProcessedText);
+      console.log('开始提取每个口味的具体重量，输入文本:', pluginProcessedText);
       const tasteWeightResult = extractTasteAndWeight(pluginProcessedText);
-      logger.log('extractTasteAndWeight结果:', tasteWeightResult);
+      console.log('extractTasteAndWeight结果:', tasteWeightResult);
       if (tasteWeightResult.tasteWeights) {
-        logger.log('提取到的单一口味重量:', tasteWeightResult.tasteWeights);
+        console.log('提取到的单一口味重量:', tasteWeightResult.tasteWeights);
         // 合并提取到的口味重量
         Object.entries(tasteWeightResult.tasteWeights).forEach(([tasteId, weight]) => {
           result.tasteWeights[tasteId] = weight;
-          logger.log('合并口味重量:', tasteId, '→', weight);
+          console.log('合并口味重量:', tasteId, '→', weight);
         });
       } else {
-        logger.log('未提取到任何口味重量');
+        console.log('未提取到任何口味重量');
       }
       
       // 4. 重量识别
@@ -2087,23 +2098,23 @@ const OrderEntry = () => {
         });
         result.packageSize = totalWeight;
         result.parsingDetails.weightExtraction = true;
-        logger.log('提取总重量:', totalWeight, '（匹配到', totalWeightMatches.length, '个共XXG）');
+        console.log('提取总重量:', totalWeight, '（匹配到', totalWeightMatches.length, '个共XXG）');
         
         // 只有当没有提取到具体口味重量时，才分配平均重量
         const hasSpecificWeights = Object.keys(result.tasteWeights).length > 0;
         if (recognizedTastes.length > 0 && !hasSpecificWeights) {
-          logger.log('有总重量但无具体口味重量，为每个口味分配平均重量');
+          console.log('有总重量但无具体口味重量，为每个口味分配平均重量');
           const avgWeight = Math.floor(totalWeight / recognizedTastes.length);
           const remainder = totalWeight % recognizedTastes.length;
           
           recognizedTastes.forEach((taste, index) => {
             if (!result.tasteWeights[taste.id]) {
               result.tasteWeights[taste.id] = avgWeight + (index < remainder ? 1 : 0);
-              logger.log('为口味分配重量:', taste.name, '→', result.tasteWeights[taste.id]);
+              console.log('为口味分配重量:', taste.name, '→', result.tasteWeights[taste.id]);
             }
           });
         } else if (hasSpecificWeights) {
-          logger.log('已提取到具体口味重量，跳过平均分配');
+          console.log('已提取到具体口味重量，跳过平均分配');
         }
       } else {
         // 如果没有总重量，使用智能重量识别
@@ -2111,18 +2122,18 @@ const OrderEntry = () => {
         totalWeight = recognizedWeights.reduce((sum, weight) => sum + weight, 0);
         result.packageSize = totalWeight;
         result.parsingDetails.weightExtraction = totalWeight > 0;
-        logger.log('智能识别到的总重量:', totalWeight);
+        console.log('智能识别到的总重量:', totalWeight);
         
         // 4. 处理单一口味重量（仅当没有总重量时）
         if (recognizedTastes.length > 0 && recognizedWeights.length > 0) {
-          logger.log('无总重量，为每个口味分配识别到的重量');
+          console.log('无总重量，为每个口味分配识别到的重量');
           // 更智能的重量分配
           if (recognizedTastes.length === recognizedWeights.length) {
             // 一一对应分配
             recognizedTastes.forEach((taste, index) => {
               if (!result.tasteWeights[taste.id]) {
                 result.tasteWeights[taste.id] = recognizedWeights[index];
-                logger.log('为口味分配重量:', taste.name, '→', recognizedWeights[index]);
+                console.log('为口味分配重量:', taste.name, '→', recognizedWeights[index]);
               }
             });
           } else {
@@ -2133,7 +2144,7 @@ const OrderEntry = () => {
             recognizedTastes.forEach((taste, index) => {
               if (!result.tasteWeights[taste.id]) {
                 result.tasteWeights[taste.id] = avgWeight + (index < remainder ? 1 : 0);
-                logger.log('为口味分配平均重量:', taste.name, '→', result.tasteWeights[taste.id]);
+                console.log('为口味分配平均重量:', taste.name, '→', result.tasteWeights[taste.id]);
               }
             });
           }
@@ -2143,56 +2154,56 @@ const OrderEntry = () => {
       // 5. 分组识别和重量分配
       const groups = smartGroupRecognition(pluginProcessedText);
       if (groups.length > 0) {
-        logger.log('处理分组重量');
+        console.log('处理分组重量');
         // 处理分组重量
         let groupTotalWeight = 0;
         groups.forEach(group => {
           groupTotalWeight += group.totalWeight;
-          logger.log('分组重量:', group.totalWeight, '分组口味:', group.flavors.map(t => t.name));
+          console.log('分组重量:', group.totalWeight, '分组口味:', group.flavors.map(t => t.name));
           
           // 6. 备注识别
           const notes = noteRecognition(pluginProcessedText);
           
           // 智能分配分组重量
           const groupDistribution = smartGroupWeightDistribution(group, notes);
-          logger.log('分组重量分配:', groupDistribution);
+          console.log('分组重量分配:', groupDistribution);
           
           // 合并重量分配
           Object.entries(groupDistribution).forEach(([tasteId, weight]) => {
             result.tasteWeights[tasteId] = weight;
-            logger.log('为分组口味分配重量:', tasteId, '→', weight);
+            console.log('为分组口味分配重量:', tasteId, '→', weight);
           });
         });
         
         // 更新总重量
         result.packageSize = totalWeight + groupTotalWeight;
-        logger.log('更新总重量:', result.packageSize);
+        console.log('更新总重量:', result.packageSize);
       }
       
       // 智能修正逻辑
       if (smartCorrection) {
-        logger.log('启用智能修正模式');
+        console.log('启用智能修正模式');
         
         // 1. 尝试更宽松的姓名提取
         if (!result.customerName) {
-          logger.log('智能修正：尝试更宽松的姓名提取');
+          console.log('智能修正：尝试更宽松的姓名提取');
           // 尝试从文本开头提取2-4个连续的中文字符作为姓名
           const looseNameMatch = pluginProcessedText.match(/^([\u4e00-\u9fa5]{2,4})/);
           if (looseNameMatch) {
             result.customerName = looseNameMatch[1];
             result.parsingDetails.nameExtraction = true;
             result.parsingDetails.extractionMethod = 'loose';
-            logger.log('智能修正：提取到姓名:', result.customerName);
+            console.log('智能修正：提取到姓名:', result.customerName);
           }
         }
         
         // 2. 尝试补充未识别的重量
         if (result.packageSize === 0 && result.selectedTastes.length > 0) {
-          logger.log('智能修正：尝试补充重量');
+          console.log('智能修正：尝试补充重量');
           // 假设每个口味250克
           result.packageSize = result.selectedTastes.length * 250;
           result.parsingDetails.weightExtraction = true;
-          logger.log('智能修正：补充重量:', result.packageSize);
+          console.log('智能修正：补充重量:', result.packageSize);
         }
       }
       
@@ -2205,7 +2216,7 @@ const OrderEntry = () => {
       
       // 标记解析成功
       result.success = !!result.customerName || result.selectedTastes.length > 0 || result.packageSize > 0;
-      logger.log('解析结果:', result);
+      console.log('解析结果:', result);
       
       // 保存学习数据
       if (result.success) {
@@ -2237,8 +2248,8 @@ const OrderEntry = () => {
   };
   
   const handleSubmit = async (values) => {
-    logger.log('提交表单，values:', values);
-    logger.log('选中的口味:', selectedTastes);
+    console.log('提交表单，values:', values);
+    console.log('选中的口味:', selectedTastes);
     
     if (!values) {
       message.error('表单数据为空，请检查！');
@@ -2346,9 +2357,9 @@ const OrderEntry = () => {
     let materialCost = 0;
 
     // 调试：查看recipes和tastes数据
-    logger.log('Recipes:', recipes);
-    logger.log('Tastes:', tastes);
-    logger.log('Selected tastes:', selectedTastes);
+    console.log('Recipes:', recipes);
+    console.log('Tastes:', tastes);
+    console.log('Selected tastes:', selectedTastes);
 
     // 计算材料成本（使用配方管理中的对应口味成本）
     if (useCustomWeights) {
@@ -2360,11 +2371,11 @@ const OrderEntry = () => {
           const weight = tasteWeights[tasteId] || 0;
           // 从配方中获取对应口味的成本（元/g）
           const recipe = recipes.find(r => r.name === taste.name);
-          logger.log('Found recipe for', taste.name, ':', recipe);
+          console.log('Found recipe for', taste.name, ':', recipe);
           const unitPrice = recipe?.costPerGram || taste.unitPrice || taste.cost || 0;
-          logger.log('Unit price for', taste.name, ':', unitPrice);
+          console.log('Unit price for', taste.name, ':', unitPrice);
           materialCost += weight * unitPrice;
-          logger.log('Material cost so far:', materialCost);
+          console.log('Material cost so far:', materialCost);
         }
       });
     } else {
@@ -2377,23 +2388,23 @@ const OrderEntry = () => {
           const weightPerTaste = totalPackageWeight / selectedTastes.length;
           // 从配方中获取对应口味的成本（元/g）
           const recipe = recipes.find(r => r.name === taste.name);
-          logger.log('Found recipe for', taste.name, ':', recipe);
+          console.log('Found recipe for', taste.name, ':', recipe);
           const unitPrice = recipe?.costPerGram || taste.unitPrice || taste.cost || 0;
-          logger.log('Unit price for', taste.name, ':', unitPrice);
+          console.log('Unit price for', taste.name, ':', unitPrice);
           materialCost += weightPerTaste * unitPrice;
-          logger.log('Material cost so far:', materialCost);
+          console.log('Material cost so far:', materialCost);
         }
       });
     }
 
-    logger.log('Final material cost:', materialCost);
+    console.log('Final material cost:', materialCost);
 
     // 计算包装成本
     const packagingCost = calculatePackagingCost(independentPackagingCount, outerPackagingCount, cartonCount);
-    logger.log('Packaging cost:', packagingCost);
-    logger.log('Independent packaging count:', independentPackagingCount);
-    logger.log('Outer packaging count:', outerPackagingCount);
-    logger.log('Carton count:', cartonCount);
+    console.log('Packaging cost:', packagingCost);
+    console.log('Independent packaging count:', independentPackagingCount);
+    console.log('Outer packaging count:', outerPackagingCount);
+    console.log('Carton count:', cartonCount);
 
     // 计算运费
     let shippingCostTotal = actualShippingCost;
@@ -2408,6 +2419,9 @@ const OrderEntry = () => {
       profit = actualPrice - totalCost;
       profitRate = (profit / actualPrice * 100);
     }
+
+    // 获取定制信息
+    const tasteCustomInfo = JSON.parse(sessionStorage.getItem('tasteCustomInfo') || '{}');
 
     // 创建订单对象
     const order = {
@@ -2428,14 +2442,15 @@ const OrderEntry = () => {
       isFamilyBox,
       selectedTastes: selectedTastes.map(id => {
         const taste = tastes.find(t => t.id === id);
-        const customization = tasteCustomizations[id] || {};
+        const customInfo = tasteCustomInfo[id] || {};
         return {
           id,
           name: taste.name,
           weight: useCustomWeights ? (tasteWeights[id] || 0) : packageSize / selectedTastes.length,
-          isCustomized: customization.isCustomized || false,
-          customNote: customization.customNote || '',
-          needSeparateProduction: customization.needSeparateProduction || false
+          // 添加定制信息
+          isCustomized: customInfo.isCustomized || false,
+          customNote: customInfo.customNote || '',
+          needSeparateProduction: customInfo.needSeparateProduction || false
         };
       }),
       totalWeight,
@@ -2449,7 +2464,7 @@ const OrderEntry = () => {
       shipped: false // 初始化发货状态为未发货
     };
 
-    logger.log('Order object to be saved:', order);
+    console.log('Order object to be saved:', order);
 
     // 使用AppContext中的addOrder方法保存订单
     try {
@@ -2476,7 +2491,7 @@ const OrderEntry = () => {
       
       // 自学习功能：保存用户手动修改的内容作为学习数据
       if (parsePreview && parsePreview.originalText) {
-        logger.log('开始自学习：比较解析结果和用户修改');
+        console.log('开始自学习：比较解析结果和用户修改');
         
         // 构建结构化的正确数据（作为学习目标）
         const correctData = {
@@ -2491,9 +2506,9 @@ const OrderEntry = () => {
         };
         
         // 保存学习数据：原始格式文本 -> 正确结构化数据的映射
-        logger.log('检测到用户手动修改，保存学习数据');
-        logger.log('原始文本格式:', parsePreview.originalText);
-        logger.log('正确结构化数据:', correctData);
+        console.log('检测到用户手动修改，保存学习数据');
+        console.log('原始文本格式:', parsePreview.originalText);
+        console.log('正确结构化数据:', correctData);
         
         // 保存修正记录：使用原始格式作为输入，正确数据作为输出
         await saveCorrection(
@@ -2513,7 +2528,7 @@ const OrderEntry = () => {
           formatLearning: true
         });
         
-        logger.log('自学习数据保存成功');
+        console.log('自学习数据保存成功');
       }
       
       form.resetFields();
@@ -2523,6 +2538,9 @@ const OrderEntry = () => {
       setHasManuallyEditedPackaging(false); // 重置手动编辑标记
       setCalculation({ totalWeight: 0, totalCost: 0, profit: 0, profitRate: 0 });
       setParsePreview(null); // 清空解析预览
+      
+      // 清空定制信息
+      sessionStorage.removeItem('tasteCustomInfo');
       
       // 滚动到页面顶部的基本信息部分
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2534,29 +2552,29 @@ const OrderEntry = () => {
       }
       
       // 清空口味输入框
-      logger.log('=== 尝试清空口味输入框 ===');
-      logger.log('tasteInputRef:', tasteInputRef);
-      logger.log('tasteInputRef.current:', tasteInputRef.current);
+      console.log('=== 尝试清空口味输入框 ===');
+      console.log('tasteInputRef:', tasteInputRef);
+      console.log('tasteInputRef.current:', tasteInputRef.current);
       
       // 方法1：使用ref
       if (tasteInputRef.current) {
-        logger.log('使用ref清空输入框');
+        console.log('使用ref清空输入框');
         // 对于React组件，直接设置value可能不工作，我们跳过这一步
         // 因为表单会被重置，React会自动更新UI
-        logger.log('口味输入框ref存在:', tasteInputRef.current);
+        console.log('口味输入框ref存在:', tasteInputRef.current);
       } else {
-        logger.log('未找到口味输入框ref');
+        console.log('未找到口味输入框ref');
         
         // 方法2：使用更通用的DOM选择器
-        logger.log('尝试使用DOM选择器');
+        console.log('尝试使用DOM选择器');
         const inputs = document.querySelectorAll('input');
-        logger.log('找到的input元素数量:', inputs.length);
+        console.log('找到的input元素数量:', inputs.length);
         
         let found = false;
         inputs.forEach((input, index) => {
-          logger.log(`Input ${index} placeholder:`, input.placeholder);
+          console.log(`Input ${index} placeholder:`, input.placeholder);
           if (input.placeholder.includes('输入多个口味名称')) {
-            logger.log('找到口味输入框，清空它');
+            console.log('找到口味输入框，清空它');
             input.value = '';
             // 强制触发input事件
             const event = new Event('input', { bubbles: true });
@@ -2566,13 +2584,13 @@ const OrderEntry = () => {
         });
         
         if (found) {
-          logger.log('通过DOM选择器成功清空口味输入框');
+          console.log('通过DOM选择器成功清空口味输入框');
         } else {
-          logger.log('未找到口味输入框');
+          console.log('未找到口味输入框');
         }
       }
       
-      logger.log('=== 清空口味输入框操作完成 ===');
+      console.log('=== 清空口味输入框操作完成 ===');
     } catch (error) {
       console.error('订单保存失败:', error);
       message.error('订单保存失败，请重试！');
@@ -3154,96 +3172,74 @@ const OrderEntry = () => {
                 已选择 {selectedTastes.length} 个口味
               </p>
               <div className="taste-grid">
-                {tastes.map(taste => {
-                  const isSelected = selectedTastes.includes(taste.id);
-                  const customization = tasteCustomizations[taste.id] || {};
-                  
-                  return (
-                    <div key={taste.id}>
-                      <div className="taste-item">
-                        <Checkbox
-                          className="taste-checkbox"
-                          checked={isSelected}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedTastes([...selectedTastes, taste.id]);
-                              // 初始化重量为0
-                              setTasteWeights(prev => ({
-                                ...prev,
-                                [taste.id]: 0
-                              }));
-                            } else {
-                              setSelectedTastes(selectedTastes.filter(id => id !== taste.id));
-                              // 移除重量记录
-                              const newWeights = { ...tasteWeights };
-                              delete newWeights[taste.id];
-                              setTasteWeights(newWeights);
-                              // 移除定制信息
-                              const newCustomizations = { ...tasteCustomizations };
-                              delete newCustomizations[taste.id];
-                              setTasteCustomizations(newCustomizations);
-                            }
-                          }}
-                        />
-                        <span className="taste-name">{taste.name}</span>
-                        <span style={{ marginLeft: 'auto', color: '#999', fontSize: '12px' }}>
-                          {(taste.unitPrice || taste.cost || 0).toFixed(2)}元/克
-                        </span>
-                        {useCustomWeights && isSelected && (
-                          <InputNumber
-                            style={{ marginLeft: 8, width: 80 }}
-                            value={tasteWeights[taste.id] || 0}
-                            onChange={(value) => {
-                              setTasteWeights(prev => ({
-                                ...prev,
-                                [taste.id]: value || 0
-                              }));
-                            }}
-                            min={0}
-                            step={1}
-                            placeholder="克"
-                          />
-                        )}
-                        {isSelected && (
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<span style={{ fontSize: '16px' }}>🔧</span>}
-                            onClick={() => handleOpenCustomModal(taste)}
-                            style={{ marginLeft: 8, padding: '0 4px' }}
-                            title="定制此口味"
-                          />
-                        )}
-                      </div>
-                      {isSelected && customization.customNote && (
-                        <div style={{ 
-                          marginLeft: 32, 
-                          marginTop: 4, 
-                          fontSize: '12px', 
-                          color: '#faad14',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px'
-                        }}>
-                          <span>💬</span>
-                          <span>{customization.customNote}</span>
-                          {customization.needSeparateProduction && (
-                            <span style={{ 
-                              marginLeft: 8, 
-                              padding: '0 6px', 
-                              background: 'rgba(250, 173, 20, 0.1)',
-                              border: '1px solid rgba(250, 173, 20, 0.3)',
-                              borderRadius: '4px',
-                              fontSize: '11px'
-                            }}>
-                              需单独制作
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                {tastes.map(taste => (
+                  <div key={taste.id} className="taste-item">
+                    <Checkbox
+                      className="taste-checkbox"
+                      checked={selectedTastes.includes(taste.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedTastes([...selectedTastes, taste.id]);
+                          // 初始化重量为0
+                          setTasteWeights(prev => ({
+                            ...prev,
+                            [taste.id]: 0
+                          }));
+                        } else {
+                          setSelectedTastes(selectedTastes.filter(id => id !== taste.id));
+                          // 移除重量记录
+                          const newWeights = { ...tasteWeights };
+                          delete newWeights[taste.id];
+                          setTasteWeights(newWeights);
+                        }
+                      }}
+                    />
+                    <span className="taste-name">{taste.name}</span>
+                    {selectedTastes.includes(taste.id) && (
+                      <Button
+                        type="link"
+                        size="small"
+                        icon={<span>🔧</span>}
+                        onClick={() => handleOpenCustomModal(taste.id)}
+                        style={{ marginLeft: 8, padding: '0 4px' }}
+                        title="定制此口味"
+                      />
+                    )}
+                    <span style={{ marginLeft: 'auto', color: '#999', fontSize: '12px' }}>
+                      {(taste.unitPrice || taste.cost || 0).toFixed(2)}元/克
+                    </span>
+                    {useCustomWeights && selectedTastes.includes(taste.id) && (
+                      <InputNumber
+                        style={{ marginLeft: 8, width: 80 }}
+                        value={tasteWeights[taste.id] || 0}
+                        onChange={(value) => {
+                          setTasteWeights(prev => ({
+                            ...prev,
+                            [taste.id]: value || 0
+                          }));
+                        }}
+                        min={0}
+                        step={1}
+                        placeholder="克"
+                      />
+                    )}
+                    {/* 显示定制信息 */}
+                    {selectedTastes.includes(taste.id) && (() => {
+                      const customInfo = JSON.parse(sessionStorage.getItem('tasteCustomInfo') || '{}')[taste.id];
+                      if (customInfo && customInfo.customNote) {
+                        return (
+                          <div style={{ marginLeft: 24, marginTop: 4, fontSize: '12px', color: '#faad14' }}>
+                            💬 {customInfo.customNote}
+                            {customInfo.needSeparateProduction && (
+                              <span style={{ marginLeft: 8, color: '#ff4d4f' }}>⚠️ 需单独制作</span>
+                            )}
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -3323,8 +3319,8 @@ const OrderEntry = () => {
       {/* 定制面板 Modal */}
       <Modal
         title={
-          <span style={{ color: '#ffd89b', fontSize: '16px' }}>
-            🔧 定制此口味 - {currentCustomizingTaste?.name || ''}
+          <span style={{ color: '#ffd89b' }}>
+            🔧 定制此口味 - {currentCustomizingTaste?.name}
           </span>
         }
         open={customModalVisible}
@@ -3333,160 +3329,76 @@ const OrderEntry = () => {
         width={600}
         okText="确定"
         cancelText="取消"
-        className="custom-order-modal"
-        style={{ top: 20 }}
-        modalRender={(modal) => (
-          <div style={{
-            background: 'rgba(15, 20, 37, 0.98)',
-            borderRadius: '8px',
-            border: '1px solid rgba(255, 216, 155, 0.3)',
-            overflow: 'hidden'
-          }}>
-            {modal}
-          </div>
-        )}
       >
-        <div style={{ padding: '16px 0', background: 'transparent' }}>
-          {/* 定制说明输入 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ display: 'block', marginBottom: 8, color: '#ffd89b', fontWeight: 'bold' }}>
-              定制说明：
-            </label>
+        <Space direction="vertical" style={{ width: '100%' }} size="large">
+          {/* 定制说明输入框 */}
+          <div>
+            <div style={{ marginBottom: 8, color: '#f8f9fa', fontWeight: 'bold' }}>定制说明：</div>
             <Input.TextArea
               value={currentCustomizingTaste?.customNote || ''}
               onChange={(e) => {
-                setCurrentCustomizingTaste({
-                  ...currentCustomizingTaste,
-                  customNote: e.target.value
-                });
+                if (currentCustomizingTaste) {
+                  setCurrentCustomizingTaste({
+                    ...currentCustomizingTaste,
+                    customNote: e.target.value
+                  });
+                }
               }}
               placeholder="请输入定制说明，如：少糖、不要奥利奥等"
               rows={3}
-              style={{ 
-                fontSize: '14px',
-                background: 'rgba(42, 53, 85, 0.6)',
-                border: '1px solid rgba(255, 216, 155, 0.3)',
-                color: '#f8f9fa'
-              }}
+              style={{ fontSize: '14px' }}
             />
           </div>
 
           {/* 快速标签 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ display: 'block', marginBottom: 8, color: '#ffd89b', fontWeight: 'bold' }}>
-              💡 快速标签（点击添加到说明中）：
-            </label>
-            <div style={{ 
-              display: 'flex', 
-              flexWrap: 'wrap', 
-              gap: '8px',
-              padding: '12px',
-              background: 'rgba(42, 53, 85, 0.6)',
-              borderRadius: '8px',
-              border: '1px solid rgba(255, 216, 155, 0.2)'
-            }}>
+          <div>
+            <div style={{ marginBottom: 8, color: '#f8f9fa', fontWeight: 'bold' }}>💡 快速标签（点击添加到说明中）：</div>
+            <Space wrap>
               {customTags.map(tag => (
                 <Button
                   key={tag}
                   size="small"
                   onClick={() => handleQuickTagClick(tag)}
-                  style={{
-                    background: 'rgba(255, 216, 155, 0.15)',
-                    border: '1px solid rgba(255, 216, 155, 0.4)',
-                    color: '#ffd89b',
-                    fontWeight: '500'
-                  }}
+                  style={{ borderRadius: '4px' }}
                 >
                   {tag}
                 </Button>
               ))}
-            </div>
+            </Space>
           </div>
 
           {/* 添加新标签 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ display: 'block', marginBottom: 8, color: '#ffd89b', fontWeight: 'bold' }}>
-              💬 添加新标签：
-            </label>
-            <div style={{ display: 'flex', gap: '8px' }}>
+          <div>
+            <div style={{ marginBottom: 8, color: '#f8f9fa', fontWeight: 'bold' }}>💬 添加新标签：</div>
+            <Space.Compact style={{ width: '100%' }}>
               <Input
                 value={newTagInput}
                 onChange={(e) => setNewTagInput(e.target.value)}
                 placeholder="输入新标签名称"
                 onPressEnter={handleAddNewTag}
-                style={{ 
-                  flex: 1,
-                  background: 'rgba(42, 53, 85, 0.6)',
-                  border: '1px solid rgba(255, 216, 155, 0.3)',
-                  color: '#f8f9fa'
-                }}
               />
-              <Button
-                type="primary"
-                onClick={handleAddNewTag}
-                style={{
-                  background: 'rgba(255, 216, 155, 0.2)',
-                  border: '1px solid rgba(255, 216, 155, 0.4)',
-                  color: '#ffd89b',
-                  fontWeight: '500'
-                }}
-              >
+              <Button type="primary" onClick={handleAddNewTag}>
                 + 添加为快速标签
               </Button>
-            </div>
+            </Space.Compact>
           </div>
 
           {/* 我的常用标签 */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ display: 'block', marginBottom: 8, color: '#ffd89b', fontWeight: 'bold' }}>
-              📝 我的常用标签（点击 × 删除）：
-            </label>
-            <div style={{ 
-              display: 'flex', 
-              flexWrap: 'wrap', 
-              gap: '8px',
-              padding: '12px',
-              background: 'rgba(42, 53, 85, 0.6)',
-              borderRadius: '8px',
-              border: '1px solid rgba(255, 216, 155, 0.2)',
-              minHeight: '60px'
-            }}>
-              {customTags.length > 0 ? (
-                customTags.map(tag => (
-                  <div
-                    key={tag}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '6px 10px',
-                      background: 'rgba(255, 216, 155, 0.15)',
-                      border: '1px solid rgba(255, 216, 155, 0.4)',
-                      borderRadius: '4px',
-                      color: '#ffd89b',
-                      fontSize: '13px',
-                      fontWeight: '500'
-                    }}
-                  >
-                    <span>{tag}</span>
-                    <span
-                      onClick={() => handleDeleteTag(tag)}
-                      style={{
-                        cursor: 'pointer',
-                        color: '#ff4d4f',
-                        fontWeight: 'bold',
-                        marginLeft: '4px',
-                        fontSize: '16px'
-                      }}
-                    >
-                      ×
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <span style={{ color: '#999', fontSize: '13px' }}>暂无常用标签</span>
-              )}
-            </div>
+          <div>
+            <div style={{ marginBottom: 8, color: '#f8f9fa', fontWeight: 'bold' }}>📝 我的常用标签（点击 × 删除）：</div>
+            <Space wrap>
+              {customTags.map(tag => (
+                <Tag
+                  key={tag}
+                  closable
+                  onClose={() => handleDeleteTag(tag)}
+                  color="blue"
+                  style={{ fontSize: '13px', padding: '4px 8px' }}
+                >
+                  {tag}
+                </Tag>
+              ))}
+            </Space>
           </div>
 
           {/* 是否需要单独制作 */}
@@ -3494,22 +3406,23 @@ const OrderEntry = () => {
             <Checkbox
               checked={currentCustomizingTaste?.needSeparateProduction || false}
               onChange={(e) => {
-                setCurrentCustomizingTaste({
-                  ...currentCustomizingTaste,
-                  needSeparateProduction: e.target.checked
-                });
+                if (currentCustomizingTaste) {
+                  setCurrentCustomizingTaste({
+                    ...currentCustomizingTaste,
+                    needSeparateProduction: e.target.checked
+                  });
+                }
               }}
-              style={{ color: '#f8f9fa' }}
             >
-              <span style={{ color: '#ffd89b', fontWeight: 'bold' }}>
+              <span style={{ color: '#f8f9fa', fontWeight: 'bold' }}>
                 ☑️ 此口味需单独制作
               </span>
             </Checkbox>
-            <div style={{ marginLeft: 24, marginTop: 4, fontSize: '12px', color: '#d1d5db' }}>
-              （勾选后不会与其他订单混合）
+            <div style={{ marginLeft: 24, marginTop: 4, color: '#9ca3af', fontSize: '12px' }}>
+              勾选后不会与其他订单混合制作
             </div>
           </div>
-        </div>
+        </Space>
       </Modal>
     </div>
   );

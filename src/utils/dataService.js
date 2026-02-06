@@ -896,11 +896,18 @@ const DataService = {
           let tasteStock = storage.get('tasteStock', {});
           
           order.selectedTastes.forEach(taste => {
+            // 跳过定制且需要单独制作的口味，这些口味不影响批量生产的库存
+            if (taste.isCustomized && taste.needSeparateProduction) {
+              console.log(`跳过定制口味库存扣减: ${taste.name} (定制单独制作)`);
+              return;
+            }
+            
             if (taste.name && taste.weight) {
               // 减少对应口味的库存
               if (tasteStock[taste.name]) {
                 tasteStock[taste.name] -= taste.weight;
                 if (tasteStock[taste.name] < 0) tasteStock[taste.name] = 0;
+                console.log(`扣减口味库存: ${taste.name} -${taste.weight}g, 剩余: ${tasteStock[taste.name]}g`);
               }
             }
           });
@@ -962,6 +969,12 @@ const DataService = {
           let tasteStock = storage.get('tasteStock', {});
           
           order.selectedTastes.forEach(taste => {
+            // 跳过定制且需要单独制作的口味，这些口味不影响批量生产的库存
+            if (taste.isCustomized && taste.needSeparateProduction) {
+              console.log(`跳过定制口味库存恢复: ${taste.name} (定制单独制作)`);
+              return;
+            }
+            
             if (taste.name && taste.weight) {
               // 恢复对应口味的库存
               if (tasteStock[taste.name]) {
@@ -969,6 +982,7 @@ const DataService = {
               } else {
                 tasteStock[taste.name] = taste.weight;
               }
+              console.log(`恢复口味库存: ${taste.name} +${taste.weight}g, 当前: ${tasteStock[taste.name]}g`);
             }
           });
           

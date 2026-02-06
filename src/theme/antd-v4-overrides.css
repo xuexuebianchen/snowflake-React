@@ -1,0 +1,205 @@
+/* ===================================
+   Ant Design v4 主题覆盖管理器
+   集中管理所有需要覆盖的样式
+   =================================== */
+
+/* 
+  使用说明：
+  1. 所有主题相关的CSS覆盖都在这个文件中
+  2. 修改主题时，只需要修改下面的CSS变量
+  3. 这个文件必须在 antd.css 之后导入
+*/
+
+/* ===================================
+   CSS 变量定义 - 修改主题从这里开始
+   =================================== */
+
+:root {
+  /* 主色调 */
+  --theme-primary-bg: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%);
+  --theme-primary-bg-hover: linear-gradient(135deg, #ffe4b5 0%, #ffd89b 100%);
+  --theme-primary-text: #000000;
+  --theme-primary-text-hover: #000000;
+  
+  /* 次要按钮 */
+  --theme-default-bg: rgba(255, 216, 155, 0.25);
+  --theme-default-bg-hover: rgba(255, 216, 155, 0.35);
+  --theme-default-text: #ffd89b;
+  --theme-default-border: rgba(255, 216, 155, 0.6);
+  
+  /* 其他颜色 */
+  --theme-text-primary: #f8f9fa;
+  --theme-text-secondary: #d1d5db;
+  --theme-bg-card: rgba(42, 53, 85, 0.6);
+}
+
+/* ===================================
+   主按钮样式覆盖 - 超级优先级
+   =================================== */
+
+/* 基础样式 - 所有尺寸 */
+.ant-btn-primary,
+.ant-btn-primary.ant-btn-sm,
+.ant-btn-primary.ant-btn-lg,
+button.ant-btn-primary,
+button.ant-btn-primary.ant-btn-sm,
+button.ant-btn-primary.ant-btn-lg,
+button[class*="ant-btn-primary"] {
+  background: var(--theme-primary-bg) !important;
+  border: none !important;
+  color: var(--theme-primary-text) !important;
+  -webkit-text-fill-color: var(--theme-primary-text) !important;
+  font-weight: 800 !important;
+}
+
+/* 悬停状态 */
+.ant-btn-primary:hover,
+.ant-btn-primary.ant-btn-sm:hover,
+.ant-btn-primary.ant-btn-lg:hover,
+button.ant-btn-primary:hover,
+button.ant-btn-primary.ant-btn-sm:hover,
+button.ant-btn-primary.ant-btn-lg:hover {
+  background: var(--theme-primary-bg-hover) !important;
+  color: var(--theme-primary-text-hover) !important;
+  -webkit-text-fill-color: var(--theme-primary-text-hover) !important;
+}
+
+/* 聚焦和激活状态 */
+.ant-btn-primary:focus,
+.ant-btn-primary:active,
+.ant-btn-primary.ant-btn-sm:focus,
+.ant-btn-primary.ant-btn-sm:active,
+button.ant-btn-primary:focus,
+button.ant-btn-primary:active,
+button.ant-btn-primary.ant-btn-sm:focus,
+button.ant-btn-primary.ant-btn-sm:active {
+  color: var(--theme-primary-text) !important;
+  -webkit-text-fill-color: var(--theme-primary-text) !important;
+}
+
+/* ===================================
+   按钮内所有元素 - 文字和图标
+   =================================== */
+
+/* 按钮内的所有元素 */
+.ant-btn-primary *,
+.ant-btn-primary > span,
+.ant-btn-primary .anticon,
+.ant-btn-primary > .anticon,
+.ant-btn-primary > span > .anticon,
+.ant-btn-primary svg,
+.ant-btn-primary.ant-btn-sm *,
+.ant-btn-primary.ant-btn-sm > span,
+.ant-btn-primary.ant-btn-sm .anticon,
+.ant-btn-primary.ant-btn-sm svg,
+button.ant-btn-primary *,
+button.ant-btn-primary > span,
+button.ant-btn-primary .anticon,
+button.ant-btn-primary svg,
+button.ant-btn-primary.ant-btn-sm *,
+button.ant-btn-primary.ant-btn-sm > span,
+button.ant-btn-primary.ant-btn-sm .anticon,
+button.ant-btn-primary.ant-btn-sm svg {
+  color: var(--theme-primary-text) !important;
+  -webkit-text-fill-color: var(--theme-primary-text) !important;
+  fill: var(--theme-primary-text) !important;
+}
+
+/* 悬停状态下的所有元素 */
+.ant-btn-primary:hover *,
+.ant-btn-primary:hover > span,
+.ant-btn-primary:hover .anticon,
+.ant-btn-primary:hover svg,
+.ant-btn-primary.ant-btn-sm:hover *,
+.ant-btn-primary.ant-btn-sm:hover > span,
+.ant-btn-primary.ant-btn-sm:hover .anticon,
+.ant-btn-primary.ant-btn-sm:hover svg,
+button.ant-btn-primary:hover *,
+button.ant-btn-primary:hover > span,
+button.ant-btn-primary:hover .anticon,
+button.ant-btn-primary:hover svg,
+button.ant-btn-primary.ant-btn-sm:hover *,
+button.ant-btn-primary.ant-btn-sm:hover > span,
+button.ant-btn-primary.ant-btn-sm:hover .anticon,
+button.ant-btn-primary.ant-btn-sm:hover svg {
+  color: var(--theme-primary-text-hover) !important;
+  -webkit-text-fill-color: var(--theme-primary-text-hover) !important;
+  fill: var(--theme-primary-text-hover) !important;
+}
+
+/* ===================================
+   SVG 图标特殊处理
+   =================================== */
+
+/* SVG 路径元素 */
+.ant-btn-primary svg path,
+.ant-btn-primary.ant-btn-sm svg path,
+button.ant-btn-primary svg path,
+button.ant-btn-primary.ant-btn-sm svg path {
+  fill: var(--theme-primary-text) !important;
+}
+
+.ant-btn-primary:hover svg path,
+.ant-btn-primary.ant-btn-sm:hover svg path,
+button.ant-btn-primary:hover svg path,
+button.ant-btn-primary.ant-btn-sm:hover svg path {
+  fill: var(--theme-primary-text-hover) !important;
+}
+
+/* ===================================
+   默认按钮样式覆盖
+   =================================== */
+
+.ant-btn-default,
+button.ant-btn-default {
+  background: var(--theme-default-bg) !important;
+  border: 2px solid var(--theme-default-border) !important;
+  color: var(--theme-default-text) !important;
+  font-weight: 700 !important;
+}
+
+.ant-btn-default:hover,
+button.ant-btn-default:hover {
+  background: var(--theme-default-bg-hover) !important;
+  color: var(--theme-default-text) !important;
+}
+
+.ant-btn-default *,
+.ant-btn-default > span,
+button.ant-btn-default *,
+button.ant-btn-default > span {
+  color: var(--theme-default-text) !important;
+}
+
+/* ===================================
+   使用属性选择器作为后备方案
+   =================================== */
+
+button[class*="ant-btn-primary"] {
+  color: var(--theme-primary-text) !important;
+  -webkit-text-fill-color: var(--theme-primary-text) !important;
+}
+
+button[class*="ant-btn-primary"] > span,
+button[class*="ant-btn-primary"] > *,
+button[class*="ant-btn-primary"] .anticon,
+button[class*="ant-btn-primary"] svg {
+  color: var(--theme-primary-text) !important;
+  -webkit-text-fill-color: var(--theme-primary-text) !important;
+  fill: var(--theme-primary-text) !important;
+}
+
+/* ===================================
+   修改主题的步骤：
+   
+   1. 修改上面的 CSS 变量（:root 部分）
+   2. 保存文件
+   3. 刷新浏览器（Ctrl + F5）
+   
+   示例：如果想要蓝色主题
+   --theme-primary-bg: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+   --theme-primary-text: #ffffff;
+   
+   就这么简单！
+   =================================== */
+

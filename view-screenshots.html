@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单粘贴格式截图查看器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .info h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .screenshot-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .screenshot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        
+        .screenshot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+        }
+        
+        .screenshot-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: pointer;
+        }
+        
+        .screenshot-footer {
+            padding: 15px;
+            background: #f8f9fa;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .close:hover {
+            color: #bbb;
+        }
+        
+        .nav-buttons {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 40px;
+            color: white;
+            cursor: pointer;
+            padding: 20px;
+            user-select: none;
+            transition: 0.3s;
+        }
+        
+        .nav-buttons:hover {
+            color: #667eea;
+        }
+        
+        .prev {
+            left: 20px;
+        }
+        
+        .next {
+            right: 20px;
+        }
+        
+        .counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 18px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 订单粘贴格式截图分析</h1>
+        
+        <div class="info">
+            <h2>📊 截图信息</h2>
+            <p><strong>总数：</strong>19张截图</p>
+            <p><strong>用途：</strong>订单录入中的粘贴识别格式参考</p>
+            <p><strong>拍摄时间：</strong>2026-01-22 ~ 2026-01-23</p>
+            <p><strong>说明：</strong>点击任意截图可放大查看，使用左右箭头键或点击按钮切换</p>
+        </div>
+        
+        <div class="gallery" id="gallery"></div>
+    </div>
+    
+    <!-- 模态框 -->
+    <div id="modal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <span class="nav-buttons prev" onclick="changeImage(-1)">&#10094;</span>
+        <span class="nav-buttons next" onclick="changeImage(1)">&#10095;</span>
+        <img class="modal-content" id="modalImg">
+        <div class="counter" id="counter"></div>
+    </div>
+    
+    <script>
+        const screenshots = [
+            { name: 'ScreenShot_2026-01-22_061259_873.png', time: '06:12:59', desc: '截图 #1' },
+            { name: 'ScreenShot_2026-01-22_061314_253.png', time: '06:13:14', desc: '截图 #2' },
+            { name: 'ScreenShot_2026-01-22_061318_668.png', time: '06:13:18', desc: '截图 #3' },
+            { name: 'ScreenShot_2026-01-22_061322_695.png', time: '06:13:22', desc: '截图 #4' },
+            { name: 'ScreenShot_2026-01-22_061329_546.png', time: '06:13:29', desc: '截图 #5' },
+            { name: 'ScreenShot_2026-01-22_061333_980.png', time: '06:13:33', desc: '截图 #6' },
+            { name: 'ScreenShot_2026-01-22_061337_529.png', time: '06:13:37', desc: '截图 #7' },
+            { name: 'ScreenShot_2026-01-22_061341_566.png', time: '06:13:41', desc: '截图 #8' },
+            { name: 'ScreenShot_2026-01-22_061345_602.png', time: '06:13:45', desc: '截图 #9' },
+            { name: 'ScreenShot_2026-01-22_061349_704.png', time: '06:13:49', desc: '截图 #10' },
+            { name: 'ScreenShot_2026-01-22_061357_835.png', time: '06:13:57', desc: '截图 #11' },
+            { name: 'ScreenShot_2026-01-22_061402_073.png', time: '06:14:02', desc: '截图 #12' },
+            { name: 'ScreenShot_2026-01-22_061406_338.png', time: '06:14:06', desc: '截图 #13' },
+            { name: 'ScreenShot_2026-01-22_061410_942.png', time: '06:14:10', desc: '截图 #14' },
+            { name: 'ScreenShot_2026-01-22_061415_326.png', time: '06:14:15', desc: '截图 #15' },
+            { name: 'ScreenShot_2026-01-22_061419_730.png', time: '06:14:19', desc: '截图 #16' },
+            { name: 'ScreenShot_2026-01-22_061424_272.png', time: '06:14:24', desc: '截图 #17' },
+            { name: 'ScreenShot_2026-01-22_061430_525.png', time: '06:14:30', desc: '截图 #18' },
+            { name: 'ScreenShot_2026-01-23_044531_192.png', time: '04:45:31', desc: '截图 #19' }
+        ];
+        
+        let currentIndex = 0;
+        
+        // 生成画廊
+        const gallery = document.getElementById('gallery');
+        screenshots.forEach((screenshot, index) => {
+            const card = document.createElement('div');
+            card.className = 'screenshot-card';
+            card.innerHTML = `
+                <div class="screenshot-header">
+                    ${screenshot.desc} - ${screenshot.time}
+                </div>
+                <img src="新建文件夹/${screenshot.name}" 
+                     alt="${screenshot.desc}" 
+                     class="screenshot-img"
+                     onclick="openModal(${index})">
+                <div class="screenshot-footer">
+                    文件名: ${screenshot.name}
+                </div>
+            `;
+            gallery.appendChild(card);
+        });
+        
+        // 打开模态框
+        function openModal(index) {
+            currentIndex = index;
+            const modal = document.getElementById('modal');
+            const modalImg = document.getElementById('modalImg');
+            const counter = document.getElementById('counter');
+            
+            modal.style.display = 'block';
+            modalImg.src = '新建文件夹/' + screenshots[index].name;
+            counter.textContent = `${index + 1} / ${screenshots.length}`;
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        // 切换图片
+        function changeImage(direction) {
+            currentIndex += direction;
+            if (currentIndex < 0) currentIndex = screenshots.length - 1;
+            if (currentIndex >= screenshots.length) currentIndex = 0;
+            
+            const modalImg = document.getElementById('modalImg');
+            const counter = document.getElementById('counter');
+            
+            modalImg.src = '新建文件夹/' + screenshots[currentIndex].name;
+            counter.textContent = `${currentIndex + 1} / ${screenshots.length}`;
+        }
+        
+        // 键盘导航
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('modal');
+            if (modal.style.display === 'block') {
+                if (e.key === 'ArrowLeft') changeImage(-1);
+                if (e.key === 'ArrowRight') changeImage(1);
+                if (e.key === 'Escape') closeModal();
+            }
+        });
+        
+        // 点击模态框背景关闭
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
+

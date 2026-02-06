@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, Button, Drawer, Modal, message, ConfigProvider } from 'antd';
+import { Layout, Menu, Button, Drawer, ConfigProvider } from 'antd';
 import {  
   DashboardOutlined,  
   ShoppingCartOutlined,  
@@ -15,8 +15,9 @@ import {
 } from '@ant-design/icons';
 import { AppProvider } from './contexts/AppContext';
 import { updateOrderTastes } from './utils/updateOrderTastes';
+import firebaseSyncService from './utils/firebaseSync';
 import nightMarketTheme from './theme/chineseNightMarket';
-import './App.css';
+// App.css 已在 index.js 中导入，确保在 antd.css 之后
 import './theme/animations.css';
 
 import Dashboard from './pages/Dashboard';
@@ -56,6 +57,18 @@ function AppContent() {
   const location = useLocation();
 
 
+
+  // 初始化 Firebase 实时同步
+  useEffect(() => {
+    console.log('🚀 启动 Firebase 实时同步服务...');
+    // Firebase 同步服务会自动初始化并开始监听
+    // 无需手动操作，数据会自动同步
+    
+    return () => {
+      // 组件卸载时清理
+      firebaseSyncService.cleanup();
+    };
+  }, []);
 
   // 批量更新历史订单中的口味名称
   useEffect(() => {

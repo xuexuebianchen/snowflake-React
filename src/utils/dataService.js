@@ -629,16 +629,6 @@ const DataService = {
         const success = storage.set('orders', orders);
         if (success) {
           eventBus.publishDataChange('orders', 'create', fixedOrder);
-          
-          // 创建新订单通知，使用packageSize作为规格
-          const notificationData = {
-            title: '新订单创建',
-            content: `客户 ${fixedOrder.customerName} 提交了新订单，规格为 ${fixedOrder.packageSize}G，口味为 ${fixedOrder.selectedTastes?.map(taste => taste.name).join(', ') || ''}，请及时处理。`,
-            type: 'info',
-            category: 'order',
-            relatedId: fixedOrder.id
-          };
-          DataService.notifications.create(notificationData);
         }
         return success;
       } catch (error) {
@@ -680,16 +670,6 @@ const DataService = {
           storage.set('orders', orders);
           eventBus.publishDataChange('orders', 'create', apiData);
           
-          // 创建新订单通知，使用packageSize作为规格
-          const notificationData = {
-            title: '新订单创建',
-            content: `客户 ${apiData.customerName} 提交了新订单，规格为 ${apiData.packageSize}G，口味为 ${apiData.selectedTastes?.map(taste => taste.name).join(', ') || ''}，请及时处理。`,
-            type: 'info',
-            category: 'order',
-            relatedId: apiData.id
-          };
-          DataService.notifications.create(notificationData);
-          
           return apiData;
         }
         
@@ -699,16 +679,6 @@ const DataService = {
         const success = storage.set('orders', orders);
         if (success) {
           eventBus.publishDataChange('orders', 'create', fixedOrder);
-          
-          // 创建新订单通知，使用packageSize作为规格
-          const notificationData = {
-            title: '新订单创建',
-            content: `客户 ${fixedOrder.customerName} 提交了新订单，规格为 ${fixedOrder.packageSize}G，口味为 ${fixedOrder.selectedTastes?.map(taste => taste.name).join(', ') || ''}，请及时处理。`,
-            type: 'info',
-            category: 'order',
-            relatedId: fixedOrder.id
-          };
-          DataService.notifications.create(notificationData);
         }
         return success ? fixedOrder : null;
       } catch (error) {
@@ -1135,6 +1105,22 @@ const DataService = {
         
         // 同步更新所有相关数据
         if (updates.name && updates.name !== oldTaste.name) {
+          // 更新口味库存中的键名
+          try {
+            const tasteStock = storage.get('tasteStock', {});
+            if (tasteStock[oldTaste.name] !== undefined) {
+              // 将旧名称的库存值转移到新名称
+              tasteStock[updates.name] = tasteStock[oldTaste.name];
+              // 删除旧名称的键
+              delete tasteStock[oldTaste.name];
+              // 保存更新后的口味库存
+              storage.set('tasteStock', tasteStock);
+              console.log(`口味库存已更新: ${oldTaste.name} -> ${updates.name}`);
+            }
+          } catch (error) {
+            console.error('更新口味库存键名失败:', error);
+          }
+          
           // 更新订单中的口味名称
           const orders = storage.get('orders', []);
           const updatedOrders = orders.map(order => {
@@ -2169,15 +2155,7 @@ const DataService = {
         records.push(record);
         const success = storage.set('productionRecords', records);
         if (success) {
-          // 创建生产记录通知
-          const notificationData = {
-            title: '生产记录创建',
-            content: `成功创建生产记录，订单ID：${record.orderId || '无'}，生产时间：${record.productionDate || new Date().toLocaleDateString()}，数量：${record.quantity || 1}。`,
-            type: 'info',
-            category: 'production',
-            relatedId: record.id
-          };
-          DataService.notifications.create(notificationData);
+          eventBus.publishDataChange('productionRecords', 'create', record);
         }
         return success;
       } catch (error) {
@@ -2304,15 +2282,7 @@ const DataService = {
         plans.push(plan);
         const success = storage.set('productionPlans', plans);
         if (success) {
-          // 创建生产计划通知
-          const notificationData = {
-            title: '生产计划创建',
-            content: `成功创建生产计划，计划日期：${plan.planDate || new Date().toLocaleDateString()}，预计产量：${plan.estimatedQuantity || 0}。`,
-            type: 'info',
-            category: 'production',
-            relatedId: plan.id
-          };
-          DataService.notifications.create(notificationData);
+          eventBus.publishDataChange('productionPlans', 'create', plan);
         }
         return success;
       } catch (error) {

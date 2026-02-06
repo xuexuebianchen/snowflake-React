@@ -272,7 +272,7 @@ export const antdNightMarketTheme = {
       boxShadow: nightMarketShadows.cardSoft,
     },
     Button: {
-      primaryColor: nightMarketColors.nightSkyDark,
+      primaryColor: '#000000',  // 纯黑色文字，确保最高对比度
       primaryBg: nightMarketColors.warmLight,
       defaultBg: 'rgba(255, 216, 155, 0.1)',
       defaultColor: nightMarketColors.warmLight,

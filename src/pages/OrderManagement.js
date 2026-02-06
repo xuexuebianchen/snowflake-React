@@ -459,7 +459,8 @@ const OrderManagement = () => {
   };
 
   const columns = [
-    {   title: '客户姓名',
+    {
+      title: <span style={{ color: '#ffd89b' }}>客户姓名</span>,
       dataIndex: 'customerName',
       key: 'customerName',
       sorter: (a, b) => a.customerName.localeCompare(b.customerName),
@@ -482,56 +483,82 @@ const OrderManagement = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div>{customerName}</div>
+                <div style={{ color: '#ffd89b' }}>{customerName}</div>
                 {record.phoneNumber && (
-                  <div style={{ fontSize: '12px', color: '#1890ff', marginTop: 2 }}>
+                  <div style={{ fontSize: '12px', color: '#3b82f6', marginTop: 2 }}>
                     {record.phoneNumber}
                   </div>
                 )}
               </div>
               {orderCount >= 2 && (
-                <Tooltip title={isExpanded ? '收起' : `查看全部 ${orderCount} 个订单`}>
+                <Tooltip 
+                  title={isExpanded ? '收起' : `查看全部 ${orderCount} 个订单`} 
+                  color="rgba(15, 20, 37, 0.9)"
+                  overlayStyle={{ border: '1px solid rgba(255, 216, 155, 0.3)' }}
+                >
                   <Button
-                    type="text"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      const newExpandedRows = new Set(expandedRows);
-                      if (newExpandedRows.has(customerKey)) {
-                        newExpandedRows.delete(customerKey);
-                      } else {
-                        newExpandedRows.add(customerKey);
-                      }
-                      setExpandedRows(newExpandedRows);
-                    }}
-                    style={{ padding: 0, color: '#1890ff' }}
-                  >
-                    {isExpanded ? (
-                      <><UpOutlined /></>
-                    ) : (
-                      <><DownOutlined /></>
-                    )}
-                  </Button>
+                  type="default"
+                  size="small"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const newExpandedRows = new Set(expandedRows);
+                    if (newExpandedRows.has(customerKey)) {
+                      newExpandedRows.delete(customerKey);
+                    } else {
+                      newExpandedRows.add(customerKey);
+                    }
+                    setExpandedRows(newExpandedRows);
+                  }}
+                  style={{ 
+                    background: 'rgba(42, 53, 85, 0.8)', 
+                    border: '1px solid rgba(255, 216, 155, 0.3)', 
+                    color: '#ffd89b',
+                    borderRadius: '8px',
+                    padding: '2px 8px',
+                    fontSize: '12px'
+                  }}
+                >
+                  {isExpanded ? (
+                    <><UpOutlined style={{ color: '#ffd89b' }} /></>
+                  ) : (
+                    <><DownOutlined style={{ color: '#ffd89b' }} /></>
+                  )}
+                </Button>
                 </Tooltip>
               )}
             </div>
-            <div style={{ fontSize: '12px', color: '#888' }}>
+            <div style={{ fontSize: '12px', color: '#d1d5db' }}>
               订单数: {orderCount} | 最近: {record.orderDate || (record.createdAt ? dayjs(record.createdAt).format('YYYY/MM/DD') : '未知')}
             </div>
             {isExpanded && (
-              <div style={{ marginTop: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 4, fontSize: '12px' }}>
-                <p style={{ marginBottom: 4, fontWeight: '500' }}>全部订单:</p>
+              <div style={{ 
+                marginTop: 8, 
+                padding: 12, 
+                backgroundColor: 'rgba(15, 20, 37, 0.8)', 
+                borderRadius: 8, 
+                fontSize: '12px',
+                border: '1px solid rgba(255, 216, 155, 0.1)'
+              }}>
+                <p style={{ marginBottom: 8, fontWeight: '500', color: '#ffd89b' }}>全部订单:</p>
                 {filteredOrders.filter(order => 
                   order.customerName === customerName && 
                   order.phoneNumber === record.phoneNumber
                 ).map((order, index) => (
-                  <div key={order.id} style={{ marginBottom: 4, paddingLeft: 12, borderLeft: '2px solid #1890ff' }}>
-                    <div>
+                  <div key={order.id} style={{ 
+                    marginBottom: 6, 
+                    paddingLeft: 12, 
+                    borderLeft: '2px solid #3b82f6',
+                    padding: '8px',
+                    background: 'rgba(42, 53, 85, 0.6)',
+                    borderRadius: '4px'
+                  }}>
+                    <div style={{ color: '#f8f9fa' }}>
                       <span>订单 {index + 1}: </span>
                       <span>{order.orderDate || dayjs(order.createdAt).format('YYYY/MM/DD')}</span>
                       <span style={{ marginLeft: 12 }}>{order.packageSize}g</span>
-                      <span style={{ marginLeft: 12 }}>¥{order.actualPrice?.toFixed(2) || '0.00'}</span>
+                      <span style={{ marginLeft: 12, color: '#ffd89b' }}>¥{order.actualPrice?.toFixed(2) || '0.00'}</span>
                     </div>
-                    <div style={{ marginTop: 2, color: '#666' }}>
+                    <div style={{ marginTop: 4, color: '#d1d5db' }}>
                       {order.isFamilyBox ? '全家福' : order.selectedTastes?.map(taste => taste.name).join('、') || '无口味信息'}
                     </div>
                   </div>
@@ -543,7 +570,7 @@ const OrderManagement = () => {
       }
     },
     {
-      title: '最近下单日期',
+      title: <span style={{ color: '#ffd89b' }}>最近下单日期</span>,
       dataIndex: 'lastOrderDate',
       key: 'lastOrderDate',
       render: (_, record) => {
@@ -557,9 +584,9 @@ const OrderManagement = () => {
           }
         }
         if (stats?.lastOrderDate) {
-          return stats.lastOrderDate.toLocaleDateString('zh-CN');
+          return <span style={{ color: '#f8f9fa' }}>{stats.lastOrderDate.toLocaleDateString('zh-CN')}</span>;
         }
-        return '-';
+        return <span style={{ color: '#9ca3af' }}>-</span>;
       },
       sorter: (a, b) => {
         const customerKeyA = `${a.customerName}_${a.phoneNumber || ''}`;
@@ -584,21 +611,31 @@ const OrderManagement = () => {
       }
     },
     {
-      title: '规格',
+      title: <span style={{ color: '#ffd89b' }}>规格</span>,
       dataIndex: 'packageSize',
       key: 'packageSize',
-      render: (size) => `${size}g`,
+      render: (size) => <span style={{ color: '#f8f9fa' }}>{size}g</span>,
       sorter: (a, b) => a.packageSize - b.packageSize
     },
     {
-      title: '口味',
+      title: <span style={{ color: '#ffd89b' }}>口味</span>,
       key: 'tastes',
       render: (order) => {
         // 如果是全家福订单，只显示"全家福"标签
         if (order.isFamilyBox) {
           return (
             <Space size="small">
-              <Tag color="purple">全家福</Tag>
+              <Tag 
+                color="#9333ea" 
+                style={{ 
+                  borderRadius: '8px',
+                  padding: '2px 8px',
+                  fontSize: '12px',
+                  color: '#ffffff'
+                }}
+              >
+                全家福
+              </Tag>
             </Space>
           );
         }
@@ -611,27 +648,47 @@ const OrderManagement = () => {
         return (
           <Space size="small">
             {showTastes.map(taste => (
-              <Tag key={taste?.id || Math.random()} color="blue">
-                {taste?.name || '未知口味'}
+              <Tag 
+                key={taste?.id || Math.random()} 
+                color="#3b82f6"
+                style={{ 
+                  borderRadius: '8px',
+                  padding: '2px 8px',
+                  fontSize: '12px'
+                }}
+              >
+                <span style={{ color: '#ffffff' }}>{taste?.name || '未知口味'}</span>
                 {taste?.weight > 0 && (
-                  <span style={{ marginLeft: '4px', color: '#1890ff' }}>{taste.weight}g</span>
+                  <span style={{ marginLeft: '4px', color: '#ffffff' }}>{taste.weight}g</span>
                 )}
               </Tag>
             ))}
             {tastes.length > 1 && (
-              <Tooltip title={isExpanded ? '收起' : `查看全部 ${tastes.length} 种口味`}>
+              <Tooltip 
+                title={isExpanded ? '收起' : `查看全部 ${tastes.length} 种口味`} 
+                color="rgba(15, 20, 37, 0.9)"
+                overlayStyle={{ border: '1px solid rgba(255, 216, 155, 0.3)' }}
+              >
                 <Button
-                    type="text"
+                    type="default"
+                    size="small"
                     onClick={(e) => {
                       e.preventDefault();
                       toggleExpand(order.id);
                     }}
-                    style={{ padding: 0, color: '#1890ff' }}
+                    style={{ 
+                      background: 'rgba(42, 53, 85, 0.8)', 
+                      border: '1px solid rgba(255, 216, 155, 0.3)', 
+                      color: '#ffd89b',
+                      borderRadius: '8px',
+                      padding: '2px 8px',
+                      fontSize: '12px'
+                    }}
                   >
                     {isExpanded ? (
-                      <><UpOutlined />收起</>
+                      <><UpOutlined style={{ color: '#ffd89b' }} />收起</>
                     ) : (
-                      <><DownOutlined />+{tastes.length - 1}</>
+                      <><DownOutlined style={{ color: '#ffd89b' }} />+{tastes.length - 1}</>
                     )}
                   </Button>
               </Tooltip>
@@ -641,7 +698,7 @@ const OrderManagement = () => {
       }
     },
     {
-      title: '价格',
+      title: <span style={{ color: '#ffd89b' }}>价格</span>,
       dataIndex: 'actualPrice',
       key: 'actualPrice',
       render: (price, record) => {
@@ -649,10 +706,15 @@ const OrderManagement = () => {
         return (
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>{price ? `¥${price.toFixed(2)}` : '¥0.00'}</span>
-              <Tooltip title={isExpanded ? '收起' : '查看详细成本'}>
+              <span style={{ color: '#ffd89b', fontSize: '16px', fontWeight: '500' }}>{price ? `¥${price.toFixed(2)}` : '¥0.00'}</span>
+              <Tooltip 
+                title={isExpanded ? '收起' : '查看详细成本'} 
+                color="rgba(15, 20, 37, 0.9)"
+                overlayStyle={{ border: '1px solid rgba(255, 216, 155, 0.3)' }}
+              >
                 <Button
-                  type="text"
+                  type="default"
+                  size="small"
                   onClick={(e) => {
                     e.preventDefault();
                     const newExpandedRows = new Set(expandedRows);
@@ -663,26 +725,40 @@ const OrderManagement = () => {
                     }
                     setExpandedRows(newExpandedRows);
                   }}
-                  style={{ padding: 0, color: '#1890ff' }}
+                  style={{ 
+                    background: 'rgba(42, 53, 85, 0.8)', 
+                    border: '1px solid rgba(255, 216, 155, 0.3)', 
+                    color: '#ffd89b',
+                    borderRadius: '8px',
+                    padding: '2px 8px',
+                    fontSize: '12px'
+                  }}
                 >
                   {isExpanded ? (
-                    <><UpOutlined /></>
+                    <><UpOutlined style={{ color: '#ffd89b' }} /></>
                   ) : (
-                    <><DownOutlined /></>
+                    <><DownOutlined style={{ color: '#ffd89b' }} /></>
                   )}
                 </Button>
               </Tooltip>
             </div>
             {isExpanded && (
-              <div style={{ marginTop: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 4, fontSize: '12px' }}>
-                <div style={{ marginBottom: 8 }}>
-                  <h5 style={{ marginBottom: 4, fontWeight: '500' }}>详细成本信息</h5>
+              <div style={{ 
+                marginTop: 12, 
+                padding: 16, 
+                backgroundColor: 'rgba(15, 20, 37, 0.8)', 
+                borderRadius: 8, 
+                fontSize: '12px',
+                border: '1px solid rgba(255, 216, 155, 0.1)'
+              }}>
+                <div style={{ marginBottom: 12 }}>
+                  <h5 style={{ marginBottom: 8, fontWeight: '500', color: '#ffd89b' }}>详细成本信息</h5>
                   {record.selectedTastes && record.selectedTastes.map(taste => (
-                    <div key={taste?.id || Math.random()} style={{ marginBottom: 4 }}>
+                    <div key={taste?.id || Math.random()} style={{ marginBottom: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span>{taste?.name || '未知口味'}</span>
+                        <span style={{ color: '#f8f9fa' }}>{taste?.name || '未知口味'}</span>
                         <Button
-                          type="text"
+                          type="default"
                           size="small"
                           onClick={(e) => {
                             e.preventDefault();
@@ -694,22 +770,29 @@ const OrderManagement = () => {
                             }
                             setExpandedRows(newExpandedRows);
                           }}
-                          style={{ padding: 0, color: '#1890ff', fontSize: '10px' }}
+                          style={{ 
+                            background: 'rgba(42, 53, 85, 0.8)', 
+                            border: '1px solid rgba(255, 216, 155, 0.3)', 
+                            color: '#ffd89b',
+                            borderRadius: '8px',
+                            padding: '2px 8px',
+                            fontSize: '10px'
+                          }}
                         >
                           {expandedRows.has(`taste_${record.id}_${taste?.id || Math.random()}`) ? '收起' : '展开'}
                         </Button>
                       </div>
                       {expandedRows.has(`taste_${record.id}_${taste?.id || Math.random()}`) && (
-                        <div style={{ marginLeft: 16, marginTop: 4 }}>
+                        <div style={{ marginLeft: 16, marginTop: 8, padding: 8, background: 'rgba(42, 53, 85, 0.6)', borderRadius: '4px' }}>
                           {(() => {
                             const actualWeight = taste?.weight || 0;
                             const costDetails = calculateTasteCostDetails(taste?.name || '', actualWeight);
                             if (costDetails.length === 0) {
-                              return <div style={{ color: '#999' }}>暂无原材料信息</div>;
+                              return <div style={{ color: '#9ca3af' }}>暂无原材料信息</div>;
                             }
                             return costDetails.map((ingredient, index) => (
-                              <div key={index}>
-                                {ingredient.material} {(ingredient.actualAmount || 0).toFixed(1)}g 成本：¥{(ingredient.cost || 0).toFixed(2)}
+                              <div key={index} style={{ color: '#f8f9fa', marginBottom: 4 }}>
+                                {ingredient.material} {(ingredient.actualAmount || 0).toFixed(1)}g 成本：<span style={{ color: '#ffd89b' }}>¥{(ingredient.cost || 0).toFixed(2)}</span>
                               </div>
                             ));
                           })()}
@@ -718,16 +801,16 @@ const OrderManagement = () => {
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: 8 }}>
-                  <h5 style={{ marginBottom: 4, fontWeight: '500' }}>包装成本</h5>
+                <div style={{ marginTop: 12 }}>
+                  <h5 style={{ marginBottom: 8, fontWeight: '500', color: '#ffd89b' }}>包装成本</h5>
                   {(() => {
                     const packagingCosts = calculateActualPackagingCost(record);
                     if (packagingCosts.length === 0) {
-                      return <div style={{ color: '#999' }}>暂无包装成本信息</div>;
+                      return <div style={{ color: '#9ca3af' }}>暂无包装成本信息</div>;
                     }
                     return packagingCosts.map((item, index) => (
-                      <div key={index}>
-                        {item.type}（{item.count}个） 单价：¥{(item.unitPrice || 0).toFixed(2)} 总成本：¥{(item.totalCost || 0).toFixed(2)}
+                      <div key={index} style={{ color: '#f8f9fa', marginBottom: 4 }}>
+                        {item.type}（{item.count}个） 单价：<span style={{ color: '#ffd89b' }}>¥{(item.unitPrice || 0).toFixed(2)}</span> 总成本：<span style={{ color: '#ffd89b' }}>¥{(item.totalCost || 0).toFixed(2)}</span>
                       </div>
                     ));
                   })()}
@@ -740,68 +823,172 @@ const OrderManagement = () => {
       sorter: (a, b) => (a.actualPrice || 0) - (b.actualPrice || 0)
     },
     {
-      title: '重量',
+      title: <span style={{ color: '#ffd89b' }}>重量</span>,
       dataIndex: 'totalWeight',
       key: 'totalWeight',
-      render: (weight) => `${weight || 0}g`,
+      render: (weight) => <span style={{ color: '#f8f9fa' }}>{weight || 0}g</span>,
       sorter: (a, b) => (a.totalWeight || 0) - (b.totalWeight || 0)
     },
-    {   title: '状态',
+    {   title: <span style={{ color: '#ffd89b' }}>状态</span>,
         key: 'status',
         render: (order) => (
-          <Space>
-            {order.isShipping && <Tag color="green">包邮</Tag>}
-            {order.isFamilyBox && <Tag color="purple">全家福</Tag>}
-            {order.shipped && <Tag color="blue">已发货</Tag>}
-            {!order.shipped && <Tag color="orange">未发货</Tag>}
+          <Space size="small">
+            {order.isShipping && (
+              <Tag 
+                color="#10b981" 
+                style={{ 
+                  borderRadius: '8px',
+                  padding: '2px 8px',
+                  fontSize: '12px'
+                }}
+              >
+                包邮
+              </Tag>
+            )}
+            {order.isFamilyBox && (
+              <Tag 
+                color="#9333ea" 
+                style={{ 
+                  borderRadius: '8px',
+                  padding: '2px 8px',
+                  fontSize: '12px'
+                }}
+              >
+                全家福
+              </Tag>
+            )}
+            {order.shipped && (
+              <span 
+                style={{ 
+                  display: 'inline-block',
+                  borderRadius: '8px',
+                  padding: '4px 12px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  backgroundColor: '#047857',
+                  color: '#ffffff',
+                  border: 'none'
+                }}
+              >
+                已发货
+              </span>
+            )}
+            {!order.shipped && (
+              <span 
+                style={{ 
+                  display: 'inline-block',
+                  borderRadius: '8px',
+                  padding: '4px 12px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
+                  border: 'none'
+                }}
+              >
+                未发货
+              </span>
+            )}
           </Space>
         )
       },
     {
-      title: '创建时间',
+      title: <span style={{ color: '#ffd89b' }}>创建时间</span>,
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => new Date(date).toLocaleString(),
+      render: (date) => <span style={{ color: '#d1d5db' }}>{new Date(date).toLocaleString()}</span>,
       sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     },
-    {   title: '操作',
+    {   title: <span style={{ color: '#ffd89b' }}>操作</span>,
         key: 'actions',
         render: (text, record) => (
-          <Space>
+          <Space size="small" style={{ display: 'flex', alignItems: 'center' }}>
             <Button 
-              type="link" 
+              type="default" 
               icon={<EditOutlined />}
               onClick={() => handleEdit(record)}
+              style={{ 
+                background: 'rgba(42, 53, 85, 0.9)', 
+                border: '1px solid rgba(59, 130, 246, 0.5)', 
+                color: '#93c5fd',
+                borderRadius: '8px',
+                padding: '6px 16px',
+                fontSize: '13px',
+                minWidth: '90px',
+                textAlign: 'center',
+                height: '32px'
+              }}
             >
               编辑
             </Button>
             {record.id && (
               record.shipped ? (
-                <Button 
-                  type="link" 
-                  danger
-                  icon={<CheckCircleOutlined />}
+                <span
                   onClick={() => handleUnmarkAsShipped(record.id)}
+                  style={{ 
+                    display: 'inline-block',
+                    background: '#dc2626', 
+                    border: '1px solid #dc2626', 
+                    color: '#ffffff',
+                    borderRadius: '8px',
+                    padding: '6px 16px',
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    minWidth: '90px',
+                    textAlign: 'center',
+                    height: '32px',
+                    lineHeight: '20px'
+                  }}
                 >
                   取消发货
-                </Button>
+                </span>
               ) : (
-                <Button 
-                  type="link" 
-                  icon={<CheckCircleOutlined />}
+                <span
                   onClick={() => handleMarkAsShipped(record.id)}
+                  style={{ 
+                    display: 'inline-block',
+                    background: '#047857', 
+                    border: '1px solid #047857', 
+                    color: '#ffffff',
+                    borderRadius: '8px',
+                    padding: '6px 16px',
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                    minWidth: '90px',
+                    textAlign: 'center',
+                    height: '32px',
+                    lineHeight: '20px'
+                  }}
                 >
                   标记发货
-                </Button>
+                </span>
               )
             )}
             <Popconfirm
-              title="确定要删除这个订单吗？"
+              title={<span style={{ color: '#ffd89b' }}>确定要删除这个订单吗？</span>}
               onConfirm={() => record.id && handleDelete(record.id)}
               okText="确定"
               cancelText="取消"
+              okButtonProps={{ style: { background: '#ef4444', borderColor: '#ef4444' } }}
+              cancelButtonProps={{ style: { background: 'rgba(255, 216, 155, 0.1)', border: '1px solid rgba(255, 216, 155, 0.3)', color: '#ffd89b' } }}
+              overlayStyle={{ background: 'rgba(15, 20, 37, 0.95)', border: '1px solid rgba(255, 216, 155, 0.3)' }}
             >
-              <Button type="link" danger icon={<DeleteOutlined />}>
+              <Button 
+                type="default" 
+                icon={<DeleteOutlined />}
+                onClick={() => record.id && handleDelete(record.id)}
+                style={{ 
+                  background: 'rgba(42, 53, 85, 0.8)', 
+                  border: '1px solid rgba(239, 68, 68, 0.3)', 
+                  color: '#ef4444',
+                  borderRadius: '8px',
+                  padding: '6px 16px',
+                  fontSize: '13px',
+                  minWidth: '90px',
+                  textAlign: 'center',
+                  height: '32px'
+                }}
+              >
                 删除
               </Button>
             </Popconfirm>
@@ -811,13 +998,39 @@ const OrderManagement = () => {
   ];
 
   return (
-    <div className="page-container">
-      <h1>订单管理</h1>
+    <div className="page-container" style={{ 
+      minHeight: '100vh', 
+      padding: '24px', 
+      background: 'linear-gradient(180deg, #0f1425 0%, #1a1f3a 50%, #2a3555 100%)',
+      animation: 'pageSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
+    }}>
+      <h1 style={{ 
+        color: '#ffd89b', 
+        marginBottom: '24px', 
+        fontSize: '28px', 
+        textAlign: 'center',
+        textShadow: '0 2px 8px rgba(255, 216, 155, 0.3)'
+      }}>订单管理</h1>
       
-      <Card>
-        <Spin spinning={loading}>
-          <div className="filter-section">
-            <h3>筛选条件</h3>
+      <Card style={{ 
+        background: 'rgba(42, 53, 85, 0.6)', 
+        borderRadius: '8px',
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3)',
+        border: '1px solid rgba(255, 216, 155, 0.2)'
+      }}>
+        <Spin spinning={loading} tip="加载中..." tipStyle={{ color: '#ffd89b' }}>
+          <div className="filter-section" style={{ 
+            marginBottom: '24px', 
+            padding: '16px',
+            background: 'rgba(15, 20, 37, 0.8)',
+            borderRadius: '8px',
+            border: '1px solid rgba(255, 216, 155, 0.1)'
+          }}>
+            <h3 style={{ 
+              color: '#ffd89b', 
+              marginBottom: '16px',
+              fontSize: '18px'
+            }}>筛选条件</h3>
             <Form layout="inline" onFinish={(values) => setFilters(values)}>
               <Space size="middle">
                 <Form.Item name="customerName">
@@ -825,17 +1038,41 @@ const OrderManagement = () => {
                     id="customer-name" 
                     name="customer-name"
                     placeholder="客户姓名" 
-                    prefix={<SearchOutlined />}
-                    style={{ width: 200 }}
+                    prefix={<SearchOutlined style={{ color: '#ffd89b' }} />}
+                    style={{ 
+                      width: 200,
+                      background: 'rgba(42, 53, 85, 0.6)',
+                      border: '1px solid rgba(255, 216, 155, 0.3)',
+                      color: '#f8f9fa'
+                    }}
+                    placeholderStyle={{ color: '#9ca3af' }}
                   />
                 </Form.Item>
                 
                 <Form.Item name="dateRange">
-                  <RangePicker id="date-range" name="date-range" />
+                  <RangePicker 
+                    id="date-range" 
+                    name="date-range" 
+                    style={{ 
+                      background: 'rgba(42, 53, 85, 0.6)',
+                      border: '1px solid rgba(255, 216, 155, 0.3)',
+                      color: '#f8f9fa'
+                    }}
+                  />
                 </Form.Item>
                 
                 <Form.Item name="status">
-                  <Select id="status" name="status" style={{ width: 120 }} placeholder="所有状态">
+                  <Select 
+                    id="status" 
+                    name="status" 
+                    style={{ 
+                      width: 120,
+                      background: 'rgba(42, 53, 85, 0.6)',
+                      border: '1px solid rgba(255, 216, 155, 0.3)',
+                      color: '#f8f9fa'
+                    }}
+                    placeholder="所有状态"
+                  >
                     <Select.Option value="all">所有状态</Select.Option>
                     <Select.Option value="shipping">包邮</Select.Option>
                     <Select.Option value="family">家庭装</Select.Option>
@@ -843,11 +1080,26 @@ const OrderManagement = () => {
                 </Form.Item>
                 
                 <Form.Item>
-                  <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>
+                  <Button 
+                    type="primary" 
+                    htmlType="submit" 
+                    icon={<FilterOutlined />}
+                    style={{ 
+                      background: '#ffd89b',
+                      borderColor: '#ffd89b',
+                      color: '#000000',
+                      boxShadow: '0 4px 20px rgba(255, 216, 155, 0.3), 0 0 40px rgba(255, 216, 155, 0.1)'
+                    }}
+                  >
                     筛选
                   </Button>
                   <Button 
-                    style={{ marginLeft: 8 }} 
+                    style={{ 
+                      marginLeft: 8, 
+                      background: 'rgba(255, 216, 155, 0.1)',
+                      border: '1px solid rgba(255, 216, 155, 0.3)',
+                      color: '#ffd89b'
+                    }} 
                     icon={<ReloadOutlined />}
                     onClick={() => {
                       setFilters({ customerName: '', dateRange: null, status: 'all' });
@@ -860,14 +1112,32 @@ const OrderManagement = () => {
             </Form>
           </div>
 
-          <Divider />
+          <Divider style={{ 
+            background: 'rgba(255, 216, 155, 0.2)',
+            margin: '24px 0'
+          }} />
 
           {/* 批量操作按钮 */}
-          <div className="batch-operations" style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-start', gap: 8 }}>
+          <div className="batch-operations" style={{ 
+            marginBottom: 16, 
+            display: 'flex', 
+            justifyContent: 'flex-start', 
+            gap: 12,
+            padding: '16px',
+            background: 'rgba(15, 20, 37, 0.8)',
+            borderRadius: '8px',
+            border: '1px solid rgba(255, 216, 155, 0.1)'
+          }}>
             <Button 
               type="primary" 
               onClick={handleBatchMarkAsShipped}
               disabled={selectedRowKeys.length === 0}
+              style={{ 
+                background: '#ffd89b',
+                borderColor: '#ffd89b',
+                color: '#000000',
+                boxShadow: '0 4px 20px rgba(255, 216, 155, 0.3), 0 0 40px rgba(255, 216, 155, 0.1)'
+              }}
             >
               批量标记发货
             </Button>
@@ -875,18 +1145,31 @@ const OrderManagement = () => {
               type="default" 
               onClick={handleBatchUnmarkAsShipped}
               disabled={selectedRowKeys.length === 0}
+              style={{ 
+                background: 'rgba(255, 216, 155, 0.1)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#ffd89b'
+              }}
             >
               批量取消标记发货
             </Button>
             {selectedRowKeys.length > 0 && (
-              <span style={{ lineHeight: '32px', color: '#666' }}>
+              <span style={{ 
+                lineHeight: '32px', 
+                color: '#ffd89b',
+                fontSize: '14px'
+              }}>
                 已选择 {selectedRowKeys.length} 个订单
               </span>
             )}
           </div>
 
           <div className="table-section">
-            <h3>订单列表</h3>
+            <h3 style={{ 
+              color: '#ffd89b', 
+              marginBottom: '16px',
+              fontSize: '18px'
+            }}>订单列表</h3>
             <Table
               columns={columns}
               dataSource={filteredOrders}
@@ -894,86 +1177,202 @@ const OrderManagement = () => {
               rowSelection={{
                 selectedRowKeys,
                 onChange: (keys) => setSelectedRowKeys(keys),
-                type: 'checkbox'
+                type: 'checkbox',
+                selections: [
+                  Table.SELECTION_ALL,
+                  Table.SELECTION_INVERT
+                ],
+                className: 'custom-table-selection'
               }}
               pagination={{
                 showSizeChanger: true,
                 showQuickJumper: true,
-                showTotal: (total) => `共 ${total} 条记录`
+                showTotal: (total) => `共 ${total} 条记录`,
+                style: { color: '#ffd89b' },
+                itemStyle: { color: '#ffd89b' },
+                prevIcon: <UpOutlined style={{ color: '#ffd89b' }} />,
+                nextIcon: <DownOutlined style={{ color: '#ffd89b' }} />
               }}
               scroll={{ x: 'max-content' }}
+              style={{ 
+                background: 'rgba(15, 20, 37, 0.8)',
+                borderRadius: '8px',
+                border: '1px solid rgba(255, 216, 155, 0.2)'
+              }}
+              className="custom-order-table"
             />
           </div>
         </Spin>
       </Card>
 
       <Modal
-        title="编辑订单"
+        title={<span style={{ 
+          color: '#ffd89b', 
+          fontSize: '18px',
+          textShadow: '0 2px 8px rgba(255, 216, 155, 0.3)'
+        }}>编辑订单</span>}
         open={!!editingOrder}
         onCancel={() => {
           setEditingOrder(null);
           form.resetFields();
         }}
         footer={[
-          <Button key="cancel" onClick={() => {
-            setEditingOrder(null);
-            form.resetFields();
-          }}>
+          <Button 
+            key="cancel" 
+            onClick={() => {
+              setEditingOrder(null);
+              form.resetFields();
+            }}
+            style={{
+              background: 'rgba(255, 216, 155, 0.1)',
+              border: '1px solid rgba(255, 216, 155, 0.3)',
+              color: '#ffd89b'
+            }}
+          >
             取消
           </Button>,
-          <Button key="save" type="primary" onClick={handleSave}>
+          <Button 
+            key="save" 
+            type="primary" 
+            onClick={handleSave}
+            style={{
+              background: '#ffd89b',
+              borderColor: '#ffd89b',
+              color: '#000000',
+              boxShadow: '0 4px 20px rgba(255, 216, 155, 0.3), 0 0 40px rgba(255, 216, 155, 0.1)'
+            }}
+          >
             保存
           </Button>
         ]}
         width={600}
+        style={{
+          borderRadius: '8px'
+        }}
+        bodyStyle={{
+          background: 'rgba(15, 20, 37, 0.95)',
+          color: '#f8f9fa',
+          border: '1px solid rgba(255, 216, 155, 0.2)'
+        }}
+        headerStyle={{
+          background: 'rgba(42, 53, 85, 0.8)',
+          borderBottom: '1px solid rgba(255, 216, 155, 0.2)',
+          borderRadius: '8px 8px 0 0'
+        }}
+        footerStyle={{
+          background: 'rgba(42, 53, 85, 0.8)',
+          borderTop: '1px solid rgba(255, 216, 155, 0.2)',
+          borderRadius: '0 0 8px 8px'
+        }}
       >
         <Form form={form} layout="vertical">
           <Form.Item
-            label="客户姓名"
+            label={<span style={{ color: '#ffd89b' }}>客户姓名</span>}
             name="customerName"
             rules={[{ required: true, message: '请输入客户姓名' }]}
           >
-            <Input id="edit-customer-name" name="edit-customer-name" />
+            <Input 
+              id="edit-customer-name" 
+              name="edit-customer-name" 
+              style={{ 
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+              placeholderStyle={{ color: '#9ca3af' }}
+            />
           </Form.Item>
 
           <Form.Item
-            label="电话号码"
+            label={<span style={{ color: '#ffd89b' }}>电话号码</span>}
             name="phoneNumber"
             rules={[{ pattern: /^1[3-9]\d{9}$/, message: '请输入有效的电话号码' }]}
           >
-            <Input id="edit-phone-number" name="edit-phone-number" type="tel" placeholder="请输入客户电话号码" />
+            <Input 
+              id="edit-phone-number" 
+              name="edit-phone-number" 
+              type="tel" 
+              placeholder="请输入客户电话号码" 
+              style={{ 
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+              placeholderStyle={{ color: '#9ca3af' }}
+            />
           </Form.Item>
 
           <Form.Item
-            label="订单日期"
+            label={<span style={{ color: '#ffd89b' }}>订单日期</span>}
             name="orderDate"
             rules={[{ required: true, message: '请选择订单日期' }]}
           >
-            <Input id="edit-order-date" name="edit-order-date" type="date" />
+            <Input 
+              id="edit-order-date" 
+              name="edit-order-date" 
+              type="date" 
+              style={{ 
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+              placeholderStyle={{ color: '#9ca3af' }}
+            />
           </Form.Item>
 
           <Form.Item
-            label="包装规格（克）"
+            label={<span style={{ color: '#ffd89b' }}>包装规格（克）</span>}
             name="packageSize"
             rules={[{ required: true, message: '请输入包装规格' }]}
           >
-            <Input id="edit-package-size" name="edit-package-size" type="number" step="1" />
+            <Input 
+              id="edit-package-size" 
+              name="edit-package-size" 
+              type="number" 
+              step="1" 
+              style={{ 
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+              placeholderStyle={{ color: '#9ca3af' }}
+            />
           </Form.Item>
 
           <Form.Item
-            label="售价（元）"
+            label={<span style={{ color: '#ffd89b' }}>售价（元）</span>}
             name="price"
             rules={[{ required: true, message: '请输入售价' }]}
           >
-            <InputNumber id="edit-price" name="edit-price" min={0} step={0.01} style={{ width: '100%' }} />
+            <InputNumber 
+              id="edit-price" 
+              name="edit-price" 
+              min={0} 
+              step={0.01} 
+              style={{ 
+                width: '100%',
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+            />
           </Form.Item>
 
           <Form.Item
-            label="运费类型"
+            label={<span style={{ color: '#ffd89b' }}>运费类型</span>}
             name="shippingType"
             rules={[{ required: true, message: '请选择运费类型' }]}
           >
-            <Select id="edit-shipping-type" name="edit-shipping-type" style={{ width: '100%' }}>
+            <Select 
+              id="edit-shipping-type" 
+              name="edit-shipping-type" 
+              style={{ 
+                width: '100%',
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+            >
               <Select.Option value="free">包邮</Select.Option>
               <Select.Option value="default">默认运费 (¥{shippingCost.toFixed(2)})</Select.Option>
               <Select.Option value="remote">偏远地区运费 (¥{remoteShippingCost.toFixed(2)})</Select.Option>
@@ -984,15 +1383,31 @@ const OrderManagement = () => {
             name="isFamilyBox"
             valuePropName="checked"
           >
-            <Checkbox id="edit-is-family-box" name="edit-is-family-box">家庭装</Checkbox>
+            <Checkbox 
+              id="edit-is-family-box" 
+              name="edit-is-family-box"
+              style={{ color: '#ffd89b' }}
+            >
+              家庭装
+            </Checkbox>
           </Form.Item>
 
           <Form.Item
-            label="选择的口味"
+            label={<span style={{ color: '#ffd89b' }}>选择的口味</span>}
             name="tastes"
             rules={[{ required: true, message: '请至少选择一个口味' }]}
           >
-            <Select id="edit-tastes" name="edit-tastes" mode="multiple" style={{ width: '100%' }}>
+            <Select 
+              id="edit-tastes" 
+              name="edit-tastes" 
+              mode="multiple" 
+              style={{ 
+                width: '100%',
+                background: 'rgba(42, 53, 85, 0.6)',
+                border: '1px solid rgba(255, 216, 155, 0.3)',
+                color: '#f8f9fa'
+              }}
+            >
               {orders.map(order => (
                 (order.selectedTastes || []).map(taste => (
                   <Select.Option key={taste?.id || Math.random()} value={taste?.id || ''}>
@@ -1003,48 +1418,105 @@ const OrderManagement = () => {
             </Select>
           </Form.Item>
 
-          <Divider />
+          <Divider style={{ 
+            background: 'rgba(255, 216, 155, 0.2)',
+            margin: '24px 0'
+          }} />
 
           <div className="form-section">
-            <h3>包装信息</h3>
-            <div className="grid-container">
+            <h3 style={{ color: '#ffd89b', marginBottom: '16px' }}>包装信息</h3>
+            <div className="grid-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
               <Form.Item
-                label="独立包装数量"
+                label={<span style={{ color: '#ffd89b' }}>独立包装数量</span>}
                 name="independentPackagingCount"
               >
-                <Input id="edit-independent-packaging-count" name="edit-independent-packaging-count" type="number" step="1" min="0" />
+                <Input 
+                  id="edit-independent-packaging-count" 
+                  name="edit-independent-packaging-count" 
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  style={{ 
+                    background: 'rgba(42, 53, 85, 0.6)',
+                    border: '1px solid rgba(255, 216, 155, 0.3)',
+                    color: '#f8f9fa'
+                  }}
+                  placeholderStyle={{ color: '#9ca3af' }}
+                />
               </Form.Item>
 
               <Form.Item
-                label="外包装数量"
+                label={<span style={{ color: '#ffd89b' }}>外包装数量</span>}
                 name="outerPackagingCount"
               >
-                <Input id="edit-outer-packaging-count" name="edit-outer-packaging-count" type="number" step="1" min="0" />
+                <Input 
+                  id="edit-outer-packaging-count" 
+                  name="edit-outer-packaging-count" 
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  style={{ 
+                    background: 'rgba(42, 53, 85, 0.6)',
+                    border: '1px solid rgba(255, 216, 155, 0.3)',
+                    color: '#f8f9fa'
+                  }}
+                  placeholderStyle={{ color: '#9ca3af' }}
+                />
               </Form.Item>
 
               <Form.Item
-                label="纸箱数量"
+                label={<span style={{ color: '#ffd89b' }}>纸箱数量</span>}
                 name="cartonCount"
               >
-                <Input id="edit-carton-count" name="edit-carton-count" type="number" step="1" min="0" />
+                <Input 
+                  id="edit-carton-count" 
+                  name="edit-carton-count" 
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  style={{ 
+                    background: 'rgba(42, 53, 85, 0.6)',
+                    border: '1px solid rgba(255, 216, 155, 0.3)',
+                    color: '#f8f9fa'
+                  }}
+                  placeholderStyle={{ color: '#9ca3af' }}
+                />
               </Form.Item>
             </div>
 
             <Form.Item
-              label="外包装类型"
+              label={<span style={{ color: '#ffd89b' }}>外包装类型</span>}
               name="outerPackagingType"
             >
-              <Select id="edit-outer-packaging-type" name="edit-outer-packaging-type" style={{ width: '100%' }}>
+              <Select 
+                id="edit-outer-packaging-type" 
+                name="edit-outer-packaging-type" 
+                style={{ 
+                  width: '100%',
+                  background: 'rgba(42, 53, 85, 0.6)',
+                  border: '1px solid rgba(255, 216, 155, 0.3)',
+                  color: '#f8f9fa'
+                }}
+              >
                 <Select.Option value="外包装">外包装</Select.Option>
                 <Select.Option value="100G包装">100G包装</Select.Option>
               </Select>
             </Form.Item>
 
             <Form.Item
-              label="纸箱包装类型"
+              label={<span style={{ color: '#ffd89b' }}>纸箱包装类型</span>}
               name="cartonPackagingType"
             >
-              <Select id="edit-carton-packaging-type" name="edit-carton-packaging-type" style={{ width: '100%' }}>
+              <Select 
+                id="edit-carton-packaging-type" 
+                name="edit-carton-packaging-type" 
+                style={{ 
+                  width: '100%',
+                  background: 'rgba(42, 53, 85, 0.6)',
+                  border: '1px solid rgba(255, 216, 155, 0.3)',
+                  color: '#f8f9fa'
+                }}
+              >
                 <Select.Option value="纸皮箱">纸皮箱</Select.Option>
                 <Select.Option value="100G纸箱">100G纸箱</Select.Option>
               </Select>

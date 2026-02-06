@@ -328,8 +328,10 @@ const Settings = () => {
       saveTastes([...tastes, newTaste]);
       message.success('口味添加成功！');
       
-      // 为新口味自动创建配方
-      autoAddRecipeForNewTaste(values.name);
+      // 为新口味自动创建配方（延迟执行确保口味已保存）
+      setTimeout(() => {
+        autoAddRecipeForNewTaste(values.name);
+      }, 100);
     }
     tasteForm.resetFields();
   };
@@ -490,12 +492,21 @@ const Settings = () => {
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
-        recipes.push(newRecipe);
-        DataService.recipes.saveAll(recipes);
-        message.success(`已为新口味"${tasteName}"自动创建配方！`);
+        
+        // 使用 create 方法而不是 saveAll，这样会触发正确的事件
+        const success = DataService.recipes.create(newRecipe);
+        if (success) {
+          message.success(`已为新口味"${tasteName}"自动创建配方！`);
+          console.log('配方创建成功:', newRecipe);
+        } else {
+          console.error('配方创建失败');
+        }
+      } else {
+        console.log(`配方"${tasteName}"已存在，跳过创建`);
       }
     } catch (error) {
       console.error('自动添加配方失败:', error);
+      message.error('自动创建配方失败：' + error.message);
     }
   };
 
@@ -530,7 +541,9 @@ const Settings = () => {
       message.success('口味添加成功！');
       
       // 为新口味自动创建配方
-      autoAddRecipeForNewTaste(newTaste.name);
+      setTimeout(() => {
+        autoAddRecipeForNewTaste(newTaste.name);
+      }, 100);
       return;
     }
     

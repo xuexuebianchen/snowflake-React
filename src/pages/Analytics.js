@@ -424,11 +424,24 @@ const Analytics = () => {
     }
     
     return (
-      <div style={{ padding: '16px', backgroundColor: '#f0f2f5', borderTop: '1px solid #e8e8e8' }}>
+      <div style={{ 
+        padding: '20px', 
+        backgroundColor: 'rgba(26, 31, 58, 0.8)', 
+        borderTop: '2px solid rgba(255, 216, 155, 0.3)',
+        borderRadius: '8px',
+        margin: '8px 0'
+      }}>
         <div style={{ marginBottom: '16px' }}>
-          <h4 style={{ marginBottom: '8px' }}>购买详情</h4>
+          <h4 style={{ 
+            marginBottom: '12px', 
+            color: '#ffd89b',
+            fontSize: '15px',
+            fontWeight: '600',
+            borderBottom: '1px solid rgba(255, 216, 155, 0.2)',
+            paddingBottom: '8px'
+          }}>购买详情</h4>
           {record.selectedTastes && record.selectedTastes.length > 0 ? (
-            <ul style={{ listStyle: 'none', padding: 0 }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {record.selectedTastes.map((taste, index) => {
                 let totalCost = 0;
                 const weight = taste.weight || 0;
@@ -460,29 +473,65 @@ const Analytics = () => {
                   totalCost = weight * (typeof costPerGram === 'number' ? costPerGram : 0);
                 }
                 return (
-                  <li key={index} style={{ marginBottom: '4px' }}>
-                    {taste.name} {weight || 0}g 成本：¥{totalCost.toFixed(4)}
+                  <li key={index} style={{ 
+                    marginBottom: '8px',
+                    padding: '8px 12px',
+                    backgroundColor: 'rgba(42, 53, 85, 0.6)',
+                    borderRadius: '6px',
+                    borderLeft: '3px solid rgba(255, 216, 155, 0.5)',
+                    color: '#f8f9fa',
+                    fontSize: '14px'
+                  }}>
+                    <span style={{ color: '#ffd89b', fontWeight: '600' }}>{taste.name}</span>
+                    {' '}
+                    <span style={{ color: '#d1d5db' }}>{weight || 0}g</span>
+                    {' '}
+                    <span style={{ color: '#9ca3af' }}>成本：</span>
+                    <span style={{ color: '#52c41a', fontWeight: '600' }}>¥{totalCost.toFixed(4)}</span>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <div>暂无口味信息</div>
+            <div style={{ color: '#9ca3af', fontStyle: 'italic' }}>暂无口味信息</div>
           )}
         </div>
         
         <div>
-          <h4 style={{ marginBottom: '8px' }}>包装详情</h4>
+          <h4 style={{ 
+            marginBottom: '12px', 
+            color: '#ffd89b',
+            fontSize: '15px',
+            fontWeight: '600',
+            borderBottom: '1px solid rgba(255, 216, 155, 0.2)',
+            paddingBottom: '8px'
+          }}>包装详情</h4>
           {packagingCosts.length > 0 ? (
-            <ul style={{ listStyle: 'none', padding: 0 }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {packagingCosts.map((item, index) => (
-                <li key={index} style={{ marginBottom: '4px' }}>
-                  {item.type}（{item.count}个） 单价：¥{item.unitPrice.toFixed(4)} 总成本：¥{item.totalCost.toFixed(4)}
+                <li key={index} style={{ 
+                  marginBottom: '8px',
+                  padding: '8px 12px',
+                  backgroundColor: 'rgba(42, 53, 85, 0.6)',
+                  borderRadius: '6px',
+                  borderLeft: '3px solid rgba(24, 144, 255, 0.5)',
+                  color: '#f8f9fa',
+                  fontSize: '14px'
+                }}>
+                  <span style={{ color: '#69c0ff', fontWeight: '600' }}>{item.type}</span>
+                  {' '}
+                  <span style={{ color: '#d1d5db' }}>（{item.count}个）</span>
+                  {' '}
+                  <span style={{ color: '#9ca3af' }}>单价：</span>
+                  <span style={{ color: '#ffd89b' }}>¥{item.unitPrice.toFixed(4)}</span>
+                  {' '}
+                  <span style={{ color: '#9ca3af' }}>总成本：</span>
+                  <span style={{ color: '#52c41a', fontWeight: '600' }}>¥{item.totalCost.toFixed(4)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <div>暂无包装信息</div>
+            <div style={{ color: '#9ca3af', fontStyle: 'italic' }}>暂无包装信息</div>
           )}
         </div>
       </div>
@@ -916,8 +965,21 @@ const Analytics = () => {
                   return orderDate === record.date;
                 });
                 return (
-                  <div style={{ padding: '16px', backgroundColor: '#f9f9f9', border: '1px solid #e8e8e8' }}>
-                    <div style={{ marginBottom: '8px', fontWeight: 'bold' }}>
+                  <div style={{ 
+                    padding: '20px', 
+                    backgroundColor: 'rgba(26, 31, 58, 0.8)', 
+                    border: '2px solid rgba(255, 216, 155, 0.3)',
+                    borderRadius: '8px',
+                    margin: '8px 0'
+                  }}>
+                    <div style={{ 
+                      marginBottom: '16px', 
+                      fontWeight: 'bold',
+                      color: '#ffd89b',
+                      fontSize: '16px',
+                      borderBottom: '1px solid rgba(255, 216, 155, 0.2)',
+                      paddingBottom: '8px'
+                    }}>
                       该日期订单详情（共 {dateOrders.length} 个订单）
                     </div>
                     {dateOrders.length > 0 ? (
@@ -934,7 +996,7 @@ const Analytics = () => {
                         }}
                       />
                     ) : (
-                      <div style={{ padding: '16px', textAlign: 'center', color: '#999' }}>
+                      <div style={{ padding: '16px', textAlign: 'center', color: '#9ca3af' }}>
                         暂无订单数据
                       </div>
                     )}

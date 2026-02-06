@@ -42,6 +42,34 @@ const RecipeManagement = () => {
       console.error('加载口味库存失败:', error);
     }
   }, []);
+
+  // 监听口味变化，同步更新口味库存的键名
+  useEffect(() => {
+    // 检查是否有口味名称变化的情况
+    const savedTasteStock = localStorage.getItem('tasteStock');
+    if (!savedTasteStock || tastes.length === 0) return;
+
+    try {
+      const currentStock = JSON.parse(savedTasteStock);
+      const currentStockKeys = Object.keys(currentStock);
+      const currentTasteNames = tastes.map(t => t.name);
+      
+      // 检查是否有旧的口味名称不在当前口味列表中
+      const hasChanges = currentStockKeys.some(key => !currentTasteNames.includes(key));
+      
+      if (hasChanges) {
+        // 尝试从 dataService 中获取口味更新历史
+        // 这里我们需要一个更智能的方式来映射旧名称到新名称
+        // 暂时我们保留所有库存数据，不删除任何条目
+        // 只有当用户手动清空时才删除
+        
+        // 更新 state
+        setTasteStock(currentStock);
+      }
+    } catch (error) {
+      console.error('同步口味库存失败:', error);
+    }
+  }, [tastes]);
   
   // 计算材料单价映射
   const materialPrices = useMemo(() => {
@@ -619,7 +647,7 @@ const RecipeManagement = () => {
       
       {/* 成本计算详情模态框 */}
       <Modal
-        title="成本计算详情"
+        title={<span style={{ color: '#ffd89b' }}>成本计算详情</span>}
         open={costDetailsVisible}
         onCancel={() => {
           setCostDetailsVisible(false);
@@ -627,56 +655,98 @@ const RecipeManagement = () => {
         }}
         footer={null}
         width={800}
+        wrapClassName="cost-details-modal"
+        styles={{
+          body: {
+            background: 'rgba(26, 31, 58, 0.95)',
+            padding: '24px'
+          },
+          header: {
+            background: 'rgba(42, 53, 85, 0.95)',
+            borderBottom: '2px solid rgba(255, 216, 155, 0.3)'
+          },
+          content: {
+            background: 'rgba(26, 31, 58, 0.98)',
+            border: '2px solid rgba(255, 216, 155, 0.3)',
+            boxShadow: '0 12px 48px rgba(0, 0, 0, 0.8)'
+          }
+        }}
+        style={{
+          top: 20
+        }}
       >
         {selectedRecipeForCost && (
           <div>
             <div style={{ marginBottom: 24 }}>
-              <h4>{selectedRecipeForCost.name}</h4>
-              <div style={{ display: 'flex', gap: 24, marginTop: 8 }}>
-                <div>
-                  <Text type="secondary">总重量:</Text>
-                  <br />
-                  <Text strong>{selectedRecipeForCost.totalWeight.toFixed(1)}g</Text>
+              <h4 style={{ color: '#ffd89b', fontSize: '20px', fontWeight: '600', marginBottom: '16px' }}>
+                {selectedRecipeForCost.name}
+              </h4>
+              <div style={{ display: 'flex', gap: 24, marginTop: 12 }}>
+                <div style={{ 
+                  flex: 1, 
+                  background: 'rgba(42, 53, 85, 0.6)', 
+                  padding: '16px', 
+                  borderRadius: '8px',
+                  border: '1px solid rgba(255, 216, 155, 0.3)'
+                }}>
+                  <Text style={{ color: '#d1d5db', fontSize: '14px', display: 'block', marginBottom: '8px' }}>总重量</Text>
+                  <Text strong style={{ color: '#ffd89b', fontSize: '18px' }}>{selectedRecipeForCost.totalWeight.toFixed(1)}g</Text>
                 </div>
-                <div>
-                  <Text type="secondary">总成本:</Text>
-                  <br />
-                  <Text strong style={{ color: '#1890ff' }}>¥{selectedRecipeForCost.totalCost.toFixed(2)}</Text>
+                <div style={{ 
+                  flex: 1, 
+                  background: 'rgba(42, 53, 85, 0.6)', 
+                  padding: '16px', 
+                  borderRadius: '8px',
+                  border: '1px solid rgba(24, 144, 255, 0.4)'
+                }}>
+                  <Text style={{ color: '#d1d5db', fontSize: '14px', display: 'block', marginBottom: '8px' }}>总成本</Text>
+                  <Text strong style={{ color: '#69c0ff', fontSize: '18px' }}>¥{selectedRecipeForCost.totalCost.toFixed(2)}</Text>
                 </div>
-                <div>
-                  <Text type="secondary">成本/克:</Text>
-                  <br />
-                  <Text strong style={{ color: '#1890ff' }}>¥{selectedRecipeForCost.costPerGram.toFixed(4)}</Text>
+                <div style={{ 
+                  flex: 1, 
+                  background: 'rgba(42, 53, 85, 0.6)', 
+                  padding: '16px', 
+                  borderRadius: '8px',
+                  border: '1px solid rgba(82, 196, 26, 0.4)'
+                }}>
+                  <Text style={{ color: '#d1d5db', fontSize: '14px', display: 'block', marginBottom: '8px' }}>成本/克</Text>
+                  <Text strong style={{ color: '#95de64', fontSize: '18px' }}>¥{selectedRecipeForCost.costPerGram.toFixed(4)}</Text>
                 </div>
               </div>
             </div>
             
-            <Divider orientation="left">材料成本明细</Divider>
+            <Divider style={{ 
+              borderColor: 'rgba(255, 216, 155, 0.3)', 
+              margin: '24px 0' 
+            }}>
+              <span style={{ color: '#ffd89b', fontWeight: '600', fontSize: '16px' }}>材料成本明细</span>
+            </Divider>
             
             <Table
               columns={[
                 {
                   title: '材料名称',
                   dataIndex: 'material',
-                  key: 'material'
+                  key: 'material',
+                  render: (text) => <span style={{ color: '#ffd89b', fontWeight: '600' }}>{text}</span>
                 },
                 {
                   title: '用量(g)',
                   dataIndex: 'amount',
                   key: 'amount',
-                  render: (amount) => amount.toFixed(1)
+                  render: (amount) => <span style={{ color: '#95de64', fontWeight: '600' }}>{amount.toFixed(1)}</span>
                 },
                 {
                   title: '单价(元/g)',
                   dataIndex: 'unitPrice',
                   key: 'unitPrice',
-                  render: (price) => `¥${price.toFixed(4)}`
+                  render: (price) => <span style={{ color: '#ffc53d', fontWeight: '600' }}>¥{price.toFixed(4)}</span>
                 },
                 {
                   title: '成本(元)',
                   dataIndex: 'cost',
                   key: 'cost',
-                  render: (cost) => `¥${cost.toFixed(2)}`
+                  render: (cost) => <span style={{ color: '#ff7875', fontWeight: '600' }}>¥{cost.toFixed(2)}</span>
                 }
               ]}
               dataSource={selectedRecipeForCost.ingredients.map(ing => ({
@@ -686,32 +756,101 @@ const RecipeManagement = () => {
               }))}
               rowKey="material"
               pagination={false}
+              size="middle"
+              style={{ marginBottom: '24px' }}
             />
             
-            <Divider orientation="left">计算方式</Divider>
-            <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8, fontSize: 14, lineHeight: 1.8 }}>
-              <p><strong>总成本计算:</strong></p>
-              <ul>
+            <Divider style={{ 
+              borderColor: 'rgba(255, 216, 155, 0.3)', 
+              margin: '24px 0' 
+            }}>
+              <span style={{ color: '#ffd89b', fontWeight: '600', fontSize: '16px' }}>计算方式</span>
+            </Divider>
+            <div style={{ 
+              background: 'linear-gradient(135deg, rgba(42, 53, 85, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%)', 
+              padding: 20, 
+              borderRadius: 12, 
+              fontSize: 14, 
+              lineHeight: 1.8,
+              border: '2px solid rgba(255, 216, 155, 0.3)',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)'
+            }}>
+              <p style={{ 
+                fontWeight: 'bold', 
+                color: '#ffd89b', 
+                fontSize: '15px',
+                marginBottom: '12px',
+                borderBottom: '2px solid rgba(255, 216, 155, 0.5)',
+                paddingBottom: '8px'
+              }}>总成本计算:</p>
+              <ul style={{ 
+                listStyle: 'none', 
+                padding: 0, 
+                margin: '0 0 16px 0' 
+              }}>
                 {selectedRecipeForCost.ingredients.map((ing, index) => {
                   const unitPrice = materialPrices[ing.material] || 0;
                   const cost = unitPrice * ing.amount;
                   return (
-                    <li key={index}>
-                      {ing.material} × {ing.amount.toFixed(1)}g × ¥{unitPrice.toFixed(4)}/g = ¥{cost.toFixed(2)}
+                    <li key={index} style={{ 
+                      color: '#f8f9fa', 
+                      marginBottom: '8px',
+                      padding: '10px 14px',
+                      background: 'rgba(42, 53, 85, 0.6)',
+                      borderRadius: '8px',
+                      borderLeft: '4px solid rgba(255, 216, 155, 0.6)',
+                      transition: 'all 0.3s ease'
+                    }}>
+                      <span style={{ fontWeight: '600', color: '#ffd89b' }}>{ing.material}</span>
+                      {' × '}
+                      <span style={{ color: '#95de64', fontWeight: '600' }}>{ing.amount.toFixed(1)}g</span>
+                      {' × '}
+                      <span style={{ color: '#ffc53d', fontWeight: '600' }}>¥{unitPrice.toFixed(4)}/g</span>
+                      {' = '}
+                      <span style={{ fontWeight: 'bold', color: '#ff7875', fontSize: '15px' }}>¥{cost.toFixed(2)}</span>
                     </li>
                   );
                 })}
               </ul>
-              <p style={{ marginTop: 8, fontWeight: 'bold' }}>
-                总成本 = {selectedRecipeForCost.ingredients.map((ing, index) => {
-                  const unitPrice = materialPrices[ing.material] || 0;
-                  const cost = unitPrice * ing.amount;
-                  return `¥${cost.toFixed(2)}`;
-                }).join(' + ')} = ¥{selectedRecipeForCost.totalCost.toFixed(2)}
-              </p>
-              <p style={{ marginTop: 8, fontWeight: 'bold' }}>
-                成本/克 = 总成本 ÷ 总重量 = ¥{selectedRecipeForCost.totalCost.toFixed(2)} ÷ {selectedRecipeForCost.totalWeight.toFixed(1)}g = ¥{selectedRecipeForCost.costPerGram.toFixed(4)}/g
-              </p>
+              <div style={{ 
+                background: 'rgba(24, 144, 255, 0.15)', 
+                padding: '14px 18px', 
+                borderRadius: '10px',
+                border: '2px solid rgba(24, 144, 255, 0.4)',
+                marginBottom: '12px',
+                boxShadow: '0 2px 8px rgba(24, 144, 255, 0.2)'
+              }}>
+                <p style={{ 
+                  marginTop: 0, 
+                  marginBottom: 0,
+                  fontWeight: 'bold', 
+                  color: '#f8f9fa',
+                  fontSize: '15px'
+                }}>
+                  总成本 = {selectedRecipeForCost.ingredients.map((ing, index) => {
+                    const unitPrice = materialPrices[ing.material] || 0;
+                    const cost = unitPrice * ing.amount;
+                    return `¥${cost.toFixed(2)}`;
+                  }).join(' + ')} = <span style={{ color: '#69c0ff', fontSize: '20px', fontWeight: '800' }}>¥{selectedRecipeForCost.totalCost.toFixed(2)}</span>
+                </p>
+              </div>
+              <div style={{ 
+                background: 'rgba(82, 196, 26, 0.15)', 
+                padding: '14px 18px', 
+                borderRadius: '10px',
+                border: '2px solid rgba(82, 196, 26, 0.4)',
+                boxShadow: '0 2px 8px rgba(82, 196, 26, 0.2)'
+              }}>
+                <p style={{ 
+                  marginTop: 0, 
+                  marginBottom: 0,
+                  fontWeight: 'bold', 
+                  color: '#f8f9fa',
+                  fontSize: '15px'
+                }}>
+                  成本/克 = 总成本 ÷ 总重量 = ¥{selectedRecipeForCost.totalCost.toFixed(2)} ÷ {selectedRecipeForCost.totalWeight.toFixed(1)}g = <span style={{ color: '#95de64', fontSize: '20px', fontWeight: '800' }}>¥{selectedRecipeForCost.costPerGram.toFixed(4)}/g</span>
+                </p>
+              </div>
             </div>
           </div>
         )}

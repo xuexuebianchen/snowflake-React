@@ -579,7 +579,7 @@ body::before {
 .ant-btn-primary {
   background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%) !important;
   border: none !important;
-  color: #0f1425 !important;
+  color: #000000 !important;
   font-weight: 800 !important;
   letter-spacing: 0.5px !important;
 }
@@ -588,16 +588,29 @@ body::before {
   background: linear-gradient(135deg, #ffe4b5 0%, #ffd89b 100%) !important;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(255, 216, 155, 0.4), 0 0 20px rgba(255, 216, 155, 0.3) !important;
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 .ant-btn-primary:active {
   transform: translateY(0);
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 .ant-btn-primary:focus {
-  color: #0f1425 !important;
+  color: #000000 !important;
+}
+
+/* 强制覆盖Ant Design v4的默认样式 */
+.ant-btn-primary,
+.ant-btn-primary:hover,
+.ant-btn-primary:focus,
+.ant-btn-primary:active,
+.ant-btn-primary[disabled] {
+  color: #000000 !important;
+}
+
+.ant-btn-primary > span {
+  color: #000000 !important;
 }
 
 .ant-btn-default {
@@ -624,7 +637,7 @@ body::before {
 .ant-btn-primary span,
 .ant-btn-primary > *,
 .ant-btn-primary .anticon {
-  color: #0f1425 !important;
+  color: #000000 !important;
   font-weight: 800 !important;
 }
 
@@ -697,10 +710,11 @@ body::before {
   font-size: 14px;
 }
 
-/* 表格展开行 */
+/* 表格展开行样式优化 - 销售分析专用 */
 .ant-table-expanded-row > td {
-  background: rgba(42, 53, 85, 0.7) !important;
-  padding: 16px !important;
+  background: rgba(26, 31, 58, 0.9) !important;
+  padding: 20px !important;
+  border: none !important;
 }
 
 .ant-table-expanded-row .ant-table {
@@ -708,17 +722,81 @@ body::before {
 }
 
 .ant-table-expanded-row .ant-table-thead > tr > th {
-  background: rgba(255, 216, 155, 0.1) !important;
+  background: rgba(42, 53, 85, 0.8) !important;
   color: #ffd89b !important;
+  border-bottom: 2px solid rgba(255, 216, 155, 0.3) !important;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .ant-table-expanded-row .ant-table-tbody > tr {
-  background: rgba(42, 53, 85, 0.4) !important;
+  background: rgba(42, 53, 85, 0.6) !important;
 }
 
 .ant-table-expanded-row .ant-table-tbody > tr:hover {
-  background: rgba(255, 216, 155, 0.1) !important;
+  background: rgba(255, 216, 155, 0.15) !important;
 }
+
+.ant-table-expanded-row .ant-table-tbody > tr > td {
+  color: #f8f9fa !important;
+  border-bottom: 1px solid rgba(255, 216, 155, 0.1) !important;
+}
+
+/* 嵌套展开行（订单详情内的详情） */
+.ant-table-expanded-row .ant-table-expanded-row > td {
+  background: rgba(26, 31, 58, 0.95) !important;
+  padding: 20px !important;
+}
+
+.ant-table-expanded-row .ant-table-expanded-row h4 {
+  color: #ffd89b !important;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 216, 155, 0.2);
+  padding-bottom: 8px;
+}
+
+.ant-table-expanded-row .ant-table-expanded-row ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ant-table-expanded-row .ant-table-expanded-row li {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background: rgba(42, 53, 85, 0.6);
+  border-radius: 6px;
+  color: #f8f9fa;
+  font-size: 14px;
+}
+
+/* 确保展开行内所有文本可读 */
+.ant-table-expanded-row * {
+  color: #f8f9fa !important;
+}
+
+.ant-table-expanded-row h1,
+.ant-table-expanded-row h2,
+.ant-table-expanded-row h3,
+.ant-table-expanded-row h4,
+.ant-table-expanded-row h5,
+.ant-table-expanded-row h6 {
+  color: #ffd89b !important;
+}
+
+.ant-table-expanded-row .ant-tag {
+  background: rgba(24, 144, 255, 0.2) !important;
+  border: 1px solid rgba(24, 144, 255, 0.4) !important;
+  color: #69c0ff !important;
+}
+
+.ant-table-expanded-row strong {
+  color: #ffd89b !important;
+  font-weight: 600;
+}
+
 
 /* 表格空状态 */
 .ant-table-placeholder {
@@ -1031,6 +1109,85 @@ body::before {
 .ant-modal-footer {
   border-top: 1px solid rgba(200, 200, 200, 0.3) !important;
   background: rgba(240, 242, 245, 0.95) !important;
+}
+
+/* 配方管理成本计算详情模态框 - 深色主题 */
+.cost-details-modal.ant-modal-wrap .ant-modal-content {
+  background: rgba(26, 31, 58, 0.98) !important;
+  border: 2px solid rgba(255, 216, 155, 0.3) !important;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-modal-header {
+  background: rgba(42, 53, 85, 0.95) !important;
+  border-bottom: 2px solid rgba(255, 216, 155, 0.3) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-modal-title {
+  color: #ffd89b !important;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-modal-body {
+  background: rgba(26, 31, 58, 0.95) !important;
+  color: #f8f9fa !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-modal-close {
+  color: #ffd89b !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-modal-close:hover {
+  color: #ffe4b5 !important;
+  background: rgba(255, 216, 155, 0.1) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-modal-close-x {
+  color: #ffd89b !important;
+}
+
+/* 成本详情模态框内的表格样式 */
+.cost-details-modal.ant-modal-wrap .ant-table {
+  background: transparent !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-table-thead > tr > th {
+  background: rgba(42, 53, 85, 0.8) !important;
+  color: #ffd89b !important;
+  border-bottom: 2px solid rgba(255, 216, 155, 0.3) !important;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-table-tbody > tr {
+  background: rgba(42, 53, 85, 0.5) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-table-tbody > tr:hover {
+  background: rgba(255, 216, 155, 0.15) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-table-tbody > tr > td {
+  color: #f8f9fa !important;
+  border-bottom: 1px solid rgba(255, 216, 155, 0.1) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-table-container {
+  background: transparent !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-table-content {
+  background: transparent !important;
+}
+
+/* 成本详情模态框内的Divider */
+.cost-details-modal.ant-modal-wrap .ant-divider {
+  border-color: rgba(255, 216, 155, 0.3) !important;
+}
+
+.cost-details-modal.ant-modal-wrap .ant-divider-inner-text {
+  color: #ffd89b !important;
 }
 
 /* 抽屉样式 */
@@ -1560,7 +1717,7 @@ a:hover {
   color: inherit;
 }
 
-/* Table在模态框中的样式 */
+/* 模态框中的表格 */
 .ant-modal-body .ant-table-thead > tr > th {
   background: rgba(240, 242, 245, 0.95) !important;
   color: #1a1f3a !important;
@@ -1576,6 +1733,28 @@ a:hover {
 
 .ant-modal-body .ant-table-tbody > tr > td {
   color: #1a1f3a !important;
+}
+
+/* 配方管理成本计算详情模态框 - 深色主题 */
+.ant-modal-body .ant-table-thead > tr > th {
+  background: rgba(42, 53, 85, 0.8) !important;
+  color: #ffd89b !important;
+  border-bottom: 2px solid rgba(255, 216, 155, 0.3) !important;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ant-modal-body .ant-table-tbody > tr {
+  background: rgba(42, 53, 85, 0.5) !important;
+}
+
+.ant-modal-body .ant-table-tbody > tr:hover {
+  background: rgba(255, 216, 155, 0.15) !important;
+}
+
+.ant-modal-body .ant-table-tbody > tr > td {
+  color: #f8f9fa !important;
+  border-bottom: 1px solid rgba(255, 216, 155, 0.1) !important;
 }
 
 /* 确保所有按钮文本可读 */
@@ -1954,7 +2133,7 @@ body > .ant-select-dropdown {
 
 .ant-btn-primary:hover {
   background: #ffe4b5 !important;
-  color: #1a1f3a !important;
+  color: #000000 !important;
 }
 
 /* 卡片悬停 */
@@ -2703,7 +2882,7 @@ button.ant-btn.ant-btn-primary,
 .ant-btn.ant-btn-primary {
   background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%) !important;
   border: none !important;
-  color: #0f1425 !important;
+  color: #000000 !important;
   font-weight: 900 !important;
   letter-spacing: 0.8px !important;
   text-shadow: none !important;
@@ -2712,7 +2891,7 @@ button.ant-btn.ant-btn-primary,
 
 button.ant-btn.ant-btn-primary:hover,
 .ant-btn.ant-btn-primary:hover {
-  color: #0f1425 !important;
+  color: #000000 !important;
   background: linear-gradient(135deg, #ffe4b5 0%, #ffd89b 100%) !important;
 }
 
@@ -2720,7 +2899,7 @@ button.ant-btn.ant-btn-primary:active,
 button.ant-btn.ant-btn-primary:focus,
 .ant-btn.ant-btn-primary:active,
 .ant-btn.ant-btn-primary:focus {
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 /* 强制所有主按钮内的文字和图�?*/
@@ -2728,7 +2907,7 @@ button.ant-btn.ant-btn-primary span,
 button.ant-btn.ant-btn-primary > *,
 .ant-btn.ant-btn-primary span,
 .ant-btn.ant-btn-primary > * {
-  color: #0f1425 !important;
+  color: #000000 !important;
   font-weight: 900 !important;
 }
 
@@ -2778,12 +2957,12 @@ button.ant-btn,
 /* 表格内的按钮 */
 .ant-table button.ant-btn-primary,
 .ant-table .ant-btn-primary {
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 .ant-table button.ant-btn-primary span,
 .ant-table .ant-btn-primary span {
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 .ant-table button.ant-btn-default,
@@ -2799,12 +2978,12 @@ button.ant-btn,
 /* 卡片内的按钮 */
 .ant-card button.ant-btn-primary,
 .ant-card .ant-btn-primary {
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 .ant-card button.ant-btn-primary span,
 .ant-card .ant-btn-primary span {
-  color: #0f1425 !important;
+  color: #000000 !important;
 }
 
 .ant-card button.ant-btn-default,
@@ -2815,4 +2994,216 @@ button.ant-btn,
 .ant-card button.ant-btn-default span,
 .ant-card .ant-btn-default span {
   color: #ffd89b !important;
+}
+
+/* ===================================
+   Ant Design v4 按钮颜色强制覆盖 - 超级优先�?   针对 antd.css 的默认样式进行覆�?   =================================== */
+
+/* 覆盖 Ant Design v4 的默认按钮颜�?*/
+.ant-btn-primary,
+.ant-btn-primary:link,
+.ant-btn-primary:visited,
+.ant-btn-primary:hover,
+.ant-btn-primary:active,
+.ant-btn-primary:focus,
+button.ant-btn-primary,
+button.ant-btn-primary:link,
+button.ant-btn-primary:visited,
+button.ant-btn-primary:hover,
+button.ant-btn-primary:active,
+button.ant-btn-primary:focus {
+  color: #000000 !important;
+  background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%) !important;
+  border-color: transparent !important;
+}
+
+/* 覆盖按钮内所有元素的颜色 */
+.ant-btn-primary *,
+.ant-btn-primary span,
+.ant-btn-primary i,
+.ant-btn-primary svg,
+.ant-btn-primary .anticon,
+button.ant-btn-primary *,
+button.ant-btn-primary span,
+button.ant-btn-primary i,
+button.ant-btn-primary svg,
+button.ant-btn-primary .anticon {
+  color: #000000 !important;
+}
+
+/* 覆盖悬停状�?*/
+.ant-btn-primary:hover *,
+.ant-btn-primary:hover span,
+.ant-btn-primary:hover i,
+.ant-btn-primary:hover svg,
+.ant-btn-primary:hover .anticon,
+button.ant-btn-primary:hover *,
+button.ant-btn-primary:hover span,
+button.ant-btn-primary:hover i,
+button.ant-btn-primary:hover svg,
+button.ant-btn-primary:hover .anticon {
+  color: #000000 !important;
+}
+
+/* 覆盖聚焦和激活状�?*/
+.ant-btn-primary:focus *,
+.ant-btn-primary:active *,
+button.ant-btn-primary:focus *,
+button.ant-btn-primary:active * {
+  color: #000000 !important;
+}
+
+/* ===================================
+   按钮文字颜色终极修复 - 2026-02-01 23:45
+   专门针对按钮内的文本节点
+   =================================== */
+
+/* 强制覆盖按钮内的文本颜色 - 使用更具体的选择�?*/
+.ant-btn-primary,
+.ant-btn-primary:hover,
+.ant-btn-primary:focus,
+.ant-btn-primary:active,
+.ant-btn-primary:visited {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* 强制覆盖按钮内span的文本颜�?*/
+.ant-btn-primary > span,
+.ant-btn-primary:hover > span,
+.ant-btn-primary:focus > span,
+.ant-btn-primary:active > span {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* 强制覆盖按钮内所有文本节�?*/
+.ant-btn-primary > span > *,
+.ant-btn-primary > * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* 使用属性选择器强制覆�?*/
+button[class*="ant-btn-primary"],
+button[class*="ant-btn-primary"]:hover,
+button[class*="ant-btn-primary"]:focus {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+button[class*="ant-btn-primary"] > span,
+button[class*="ant-btn-primary"] > * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ===================================
+   定制订单 Modal 深色主题样式
+   =================================== */
+
+/* 定制订单 Modal 整体样式 */
+.custom-order-modal .ant-modal-content {
+  background: rgba(15, 20, 37, 0.98) !important;
+  border: 2px solid rgba(255, 216, 155, 0.4) !important;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8) !important;
+}
+
+.custom-order-modal .ant-modal-header {
+  background: rgba(26, 31, 58, 0.95) !important;
+  border-bottom: 2px solid rgba(255, 216, 155, 0.3) !important;
+}
+
+.custom-order-modal .ant-modal-title {
+  color: #ffd89b !important;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.custom-order-modal .ant-modal-body {
+  background: rgba(15, 20, 37, 0.98) !important;
+  color: #f8f9fa !important;
+}
+
+.custom-order-modal .ant-modal-footer {
+  background: rgba(26, 31, 58, 0.95) !important;
+  border-top: 2px solid rgba(255, 216, 155, 0.3) !important;
+}
+
+.custom-order-modal .ant-modal-close {
+  color: #ffd89b !important;
+}
+
+.custom-order-modal .ant-modal-close:hover {
+  color: #ffe4b5 !important;
+  background: rgba(255, 216, 155, 0.1) !important;
+}
+
+/* 定制 Modal 内的所有文本 */
+.custom-order-modal .ant-modal-body * {
+  color: #f8f9fa !important;
+}
+
+.custom-order-modal .ant-modal-body label {
+  color: #ffd89b !important;
+  font-weight: bold;
+}
+
+/* 定制 Modal 内的输入框 */
+.custom-order-modal .ant-input,
+.custom-order-modal .ant-input-textarea textarea {
+  background: rgba(42, 53, 85, 0.8) !important;
+  border: 1px solid rgba(255, 216, 155, 0.4) !important;
+  color: #f8f9fa !important;
+}
+
+.custom-order-modal .ant-input::placeholder,
+.custom-order-modal .ant-input-textarea textarea::placeholder {
+  color: #9ca3af !important;
+}
+
+.custom-order-modal .ant-input:hover,
+.custom-order-modal .ant-input-textarea textarea:hover {
+  border-color: rgba(255, 216, 155, 0.6) !important;
+  background: rgba(42, 53, 85, 0.9) !important;
+}
+
+.custom-order-modal .ant-input:focus,
+.custom-order-modal .ant-input-textarea textarea:focus {
+  border-color: #ffd89b !important;
+  box-shadow: 0 0 0 2px rgba(255, 216, 155, 0.2) !important;
+  background: rgba(42, 53, 85, 0.95) !important;
+}
+
+/* 定制 Modal 内的按钮 */
+.custom-order-modal .ant-btn-default {
+  background: rgba(255, 216, 155, 0.2) !important;
+  border: 1px solid rgba(255, 216, 155, 0.4) !important;
+  color: #ffd89b !important;
+  font-weight: 600;
+}
+
+.custom-order-modal .ant-btn-default:hover {
+  background: rgba(255, 216, 155, 0.3) !important;
+  border-color: rgba(255, 216, 155, 0.6) !important;
+  color: #ffe4b5 !important;
+}
+
+/* 定制 Modal 内的复选框 */
+.custom-order-modal .ant-checkbox-wrapper {
+  color: #f8f9fa !important;
+}
+
+.custom-order-modal .ant-checkbox-inner {
+  background: rgba(42, 53, 85, 0.8) !important;
+  border-color: rgba(255, 216, 155, 0.4) !important;
+}
+
+.custom-order-modal .ant-checkbox-checked .ant-checkbox-inner {
+  background: #ffd89b !important;
+  border-color: #ffd89b !important;
+}
+
+.custom-order-modal .ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #1a1f3a !important;
 }
